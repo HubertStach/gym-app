@@ -38,10 +38,11 @@ function upsertMeasurement(
   now: Date = new Date(),
 ): BodyMeasurement {
   fromDateKey(input.date); // throws on a malformed date key
-  const values = Object.fromEntries(MEASUREMENT_FIELDS.map((f) => [f, input[f] ?? null])) as Record<
-    MeasurementField,
-    number | null
-  >;
+  // NaN/Infinity count as "no value" (SQLite would silently store NULL).
+  const finiteOrNull = (v: number | null | undefined) => (Number.isFinite(v) ? v! : null);
+  const values = Object.fromEntries(
+    MEASUREMENT_FIELDS.map((f) => [f, finiteOrNull(input[f])]),
+  ) as Record<MeasurementField, number | null>;
   if (MEASUREMENT_FIELDS.every((f) => values[f] === null)) throw new EmptyMeasurementError();
   const row = { ...values, note: input.note ?? null };
   return db

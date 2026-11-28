@@ -1,8 +1,12 @@
 import { eq } from 'drizzle-orm';
 
+import { toDateKey } from '@/domain/dates';
+
 import { newId } from '../ids';
 import { userProfile } from '../schema';
 import type { AppDb, NewUserProfile, UserProfile } from '../types';
+import { bodyRepo } from './bodyRepo';
+import { settingsRepo, type Settings } from './settingsRepo';
 
 export type ProfileInput = Pick<NewUserProfile, 'name' | 'sex' | 'birthDate' | 'heightCm' | 'goal'>;
 
@@ -32,4 +36,20 @@ function upsert(db: AppDb, input: ProfileInput, now: Date = new Date()): UserPro
   });
 }
 
-export const profileRepo = { get, upsert, getQuery };
+export type OnboardingInput = {
+  profile: ProfileInput;
+  weightKg: number;
+  weightUnit: Settings['weightUnit'];
+};
+
+/** Profile + first body measurement (today) + unit setting, all or nothing. */
+function completeOnboarding(db: AppDb, input: OnboardingInput, now: Date = new Date()) {
+  return db.transaction((tx) => {
+    const profile = upsert(tx, input.profile, now);
+    bodyRepo.upsertMeasurement(tx, { date: toDateKey(now), weightKg: input.weightKg }, now);
+    settingsRepo.set(tx, 'weightUnit', input.weightUnit);
+    return profile;
+  });
+}
+
+export const profileRepo = { get, upsert, completeOnboarding, getQuery };

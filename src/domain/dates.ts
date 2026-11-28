@@ -45,6 +45,24 @@ export function formatDayLong(key: DateKey): string {
   return format(fromDateKey(key), 'EEEE, d MMMM', { locale: pl });
 }
 
+/** "2026-12-01" → "01.12.2026" (form inputs). */
+export function formatDisplayDate(key: DateKey): string {
+  return format(fromDateKey(key), 'dd.MM.yyyy');
+}
+
+/** User input "1.12.2026" / "01.12.2026" → "2026-12-01"; invalid or impossible dates → null. */
+export function parseDisplayDate(input: string): DateKey | null {
+  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(input.trim());
+  if (!m) return null;
+  const key = `${m[3]}-${m[2]!.padStart(2, '0')}-${m[1]!.padStart(2, '0')}`;
+  try {
+    fromDateKey(key);
+    return key;
+  } catch {
+    return null;
+  }
+}
+
 /** "2026-12-01" → "01.12" */
 export function formatShort(key: DateKey): string {
   return format(fromDateKey(key), 'dd.MM');

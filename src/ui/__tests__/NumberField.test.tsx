@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { useState } from 'react';
+import { Text } from 'react-native';
 
 import { pl } from '@/i18n/pl';
 
@@ -61,6 +63,36 @@ test('negative is accepted with allowNegative', async () => {
   const { onChangeValue, type } = await setup({ allowNegative: true });
   await type('-2,5');
   expect(onChangeValue).toHaveBeenCalledWith(-2.5);
+});
+
+test('commitOn="change" commits valid keystrokes and keeps the typed text', async () => {
+  function Controlled() {
+    const [v, setV] = useState<number | null>(null);
+    return (
+      <>
+        <NumberField testID="nf" value={v} onChangeValue={setV} commitOn="change" />
+        <Text testID="out">{String(v)}</Text>
+      </>
+    );
+  }
+  await render(<Controlled />);
+  const input = screen.getByTestId('nf');
+  await fireEvent.changeText(input, '82');
+  expect(screen.getByTestId('out')).toHaveTextContent('82');
+  await fireEvent.changeText(input, '82,');
+  expect(input.props.value).toBe('82,'); // not reformatted while typing
+  await fireEvent.changeText(input, '82,5');
+  expect(screen.getByTestId('out')).toHaveTextContent('82.5');
+  await fireEvent.changeText(input, '');
+  expect(screen.getByTestId('out')).toHaveTextContent('null');
+});
+
+test('external value change updates the text', async () => {
+  const { rerender } = await render(
+    <NumberField testID="nf" value={80} onChangeValue={() => {}} />,
+  );
+  await rerender(<NumberField testID="nf" value={77.5} onChangeValue={() => {}} />);
+  expect(screen.getByTestId('nf').props.value).toBe('77,5');
 });
 
 test('unchanged value does not fire onChangeValue', async () => {

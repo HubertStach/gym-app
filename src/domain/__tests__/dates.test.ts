@@ -1,9 +1,11 @@
 import {
   addDaysKey,
   formatDayLong,
+  formatDisplayDate,
   formatShort,
   fromDateKey,
   isoWeekday,
+  parseDisplayDate,
   rangeKeys,
   startOfWeekKey,
   toDateKey,
@@ -122,6 +124,16 @@ describe('formatting', () => {
   test('formatDayLong in Polish', () => {
     expect(formatDayLong('2026-12-01')).toBe('wtorek, 1 grudnia');
     expect(formatDayLong('2026-03-29')).toBe('niedziela, 29 marca');
+  });
+
+  test('formatDisplayDate / parseDisplayDate', () => {
+    expect(formatDisplayDate('2026-12-01')).toBe('01.12.2026');
+    expect(parseDisplayDate('01.12.2026')).toBe('2026-12-01');
+    expect(parseDisplayDate(' 1.2.1990 ')).toBe('1990-02-01');
+    expect(parseDisplayDate('29.02.2028')).toBe('2028-02-29');
+    for (const bad of ['29.02.2026', '32.01.2026', '01.13.2026', '2026-12-01', '1.12.26', '']) {
+      expect(parseDisplayDate(bad)).toBeNull();
+    }
   });
 
   test('formatShort', () => {

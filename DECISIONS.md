@@ -73,3 +73,12 @@ Szablon wpisu:
 - `weightChange(points, days, today)`: punkt bazowy = ostatni pomiar ≤ dziś − `days`; brak (krótsza historia) → null.
 - `movingAverage`: okno kalendarzowe (date − windowDays, date], nie liczba punktów.
 - Hooki zwracają `{ data, isLoading, error }` (`liveResult`), a repozytoria wystawiają buildery zapytań (`*Query`), używane zarówno przez funkcje repo, jak i `useLiveQuery` — jedno źródło zapytania.
+
+## 2026-11-28 — T2.2 Onboarding: przekierowanie, daty, dostęp do repozytoriów
+
+- Przekierowanie: `Stack.Protected` w `_layout.tsx` (brak profilu → tylko `onboarding`; jest profil → reszta). Po zapisie `useProfile` (live query) przełącza guard, router sam przechodzi na „Dziś”. `(tabs)` powstanie w T2.3 — do tego czasu „Dziś” = `index`.
+- Ekrany wołają repozytoria przez `runRepo(fn, ...args)` (`src/data/run.ts`), które wstawia `db` — ekran nie importuje `db`.
+- Data urodzenia wpisywana tekstem `DD.MM.RRRR` (`parseDisplayDate`), bez natywnego date-pickera — brak nowej zależności.
+- `NumberField commitOn="change"` w formularzach: przycisk może zostać naciśnięty bez blur pola, więc zatwierdzanie tylko na blur gubiłoby wpisaną wartość.
+- `completeOnboarding` = profil + pierwszy pomiar + jednostka w jednej transakcji.
+- Pakiety: `react-hook-form@7.92`, `zod@4.6`, `@hookform/resolvers@7.0` (sekcja 2).

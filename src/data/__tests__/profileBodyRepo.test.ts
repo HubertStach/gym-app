@@ -1,6 +1,7 @@
 import { bodyMeasurements } from '@/data/schema';
 import { bodyRepo, EmptyMeasurementError } from '@/data/repositories/bodyRepo';
 import { profileRepo } from '@/data/repositories/profileRepo';
+import { settingsRepo } from '@/data/repositories/settingsRepo';
 import { createTestDb } from '@/test/createTestDb';
 
 const t0 = new Date(2026, 10, 1, 10);
@@ -27,6 +28,34 @@ describe('profileRepo', () => {
       updatedAt: t1,
     });
     expect(profileRepo.get(db)?.name).toBe('Ala K.');
+  });
+});
+
+describe('profileRepo.completeOnboarding', () => {
+  test('saves profile, today measurement and unit together', () => {
+    const db = createTestDb();
+    const now = new Date(2026, 10, 28, 23, 30); // late evening: date key must stay local
+    profileRepo.completeOnboarding(
+      db,
+      { profile: { name: 'Jan', heightCm: 180 }, weightKg: 82.5, weightUnit: 'lb' },
+      now,
+    );
+    expect(profileRepo.get(db)?.name).toBe('Jan');
+    expect(bodyRepo.getByDate(db, '2026-11-28')?.weightKg).toBe(82.5);
+    expect(settingsRepo.get(db, 'weightUnit', 'kg')).toBe('lb');
+  });
+
+  test('rolls back everything when a step fails', () => {
+    const db = createTestDb();
+    expect(() =>
+      profileRepo.completeOnboarding(
+        db,
+        // NaN weight → SQLite stores NULL → measurement guard throws inside the transaction
+        { profile: { name: 'Jan', heightCm: 180 }, weightKg: Number.NaN, weightUnit: 'kg' },
+        new Date(2026, 10, 28),
+      ),
+    ).toThrow();
+    expect(profileRepo.get(db)).toBeNull();
   });
 });
 
