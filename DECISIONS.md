@@ -54,3 +54,9 @@ Szablon wpisu:
 ## 2026-11-28 — T1.1 Pusta migracja `0000_init` i hook `useDbMigrations`
 
 - Decyzja: pusta migracja testowa wygenerowana przez `drizzle-kit generate --custom --name=init` (zostaje w historii; schemat z T1.2 będzie `0001`). `useMigrations` opakowany w `src/data/hooks/useDbMigrations.ts`, żeby `_layout.tsx` nie importował `db`/drizzle (reguła 0.2).
+
+## 2026-11-28 — T1.2 `0000_init.sql` = no-op `PRAGMA user_version = 1`
+
+- Problem: migrator better-sqlite3 odrzuca migrację z samym komentarzem („contains no statements”).
+- Decyzja: pusta migracja custom (szablon do ręcznego uzupełnienia, nigdzie jeszcze niezastosowana) dostała jedną nieszkodliwą instrukcję. Od teraz migracje tylko generowane.
+- `AppDb = BaseSQLiteDatabase<'sync', unknown, typeof schema>` działa bez zmian dla obu sterowników (sprawdzane w `db.ts` przy kompilacji).

@@ -19,7 +19,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 - [x] T1.1 Konfiguracja SQLite + Drizzle
   - Bundle Androida buduje się bez ostrzeżeń o `.sql`; start na telefonie do sprawdzenia ręcznie (Expo Go).
-- [ ] T1.2 Schemat i pierwsza migracja
+- [x] T1.2 Schemat i pierwsza migracja
+  - Migracja schematu: `drizzle/0001_heavy_zarek.sql`.
 - [ ] T1.3 Seed
 - [ ] T1.4 Repozytorium ustawień i store aplikacji
 
