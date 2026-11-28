@@ -44,3 +44,13 @@ Szablon wpisu:
 - Problem: `core.autocrlf` na Windows daje CRLF przy checkout, a Prettier (domyślnie `endOfLine: lf`) zgłasza wtedy błędy lint.
 - Decyzja: `* text=auto eol=lf`.
 - Powód: lint zielony niezależnie od ustawień git na maszynie.
+
+## 2026-11-28 — T1.1 Drizzle stabilny (0.45 / kit 0.31), nie RC
+
+- Problem: dokumentacja Drizzle dla Expo instaluje `drizzle-orm@rc` (1.0 beta).
+- Decyzja: `drizzle-orm@^0.45.4`, `drizzle-kit@^0.31.11` — zgodnie z planem (`npm i drizzle-orm`).
+- Powód: stabilne API; RC może się zmieniać.
+
+## 2026-11-28 — T1.1 Pusta migracja `0000_init` i hook `useDbMigrations`
+
+- Decyzja: pusta migracja testowa wygenerowana przez `drizzle-kit generate --custom --name=init` (zostaje w historii; schemat z T1.2 będzie `0001`). `useMigrations` opakowany w `src/data/hooks/useDbMigrations.ts`, żeby `_layout.tsx` nie importował `db`/drizzle (reguła 0.2).

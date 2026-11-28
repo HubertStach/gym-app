@@ -20,6 +20,9 @@ export const pl = {
     empty: 'Brak danych',
     invalidNumber: 'Nieprawidłowa liczba',
   },
+  db: {
+    migrationError: 'Nie udało się przygotować bazy danych',
+  },
   devUi: {
     title: 'Galeria UI',
     light: 'Jasny',

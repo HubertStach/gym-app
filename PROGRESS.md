@@ -17,7 +17,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 ## FAZA 1 — Baza danych
 
-- [ ] T1.1 Konfiguracja SQLite + Drizzle
+- [x] T1.1 Konfiguracja SQLite + Drizzle
+  - Bundle Androida buduje się bez ostrzeżeń o `.sql`; start na telefonie do sprawdzenia ręcznie (Expo Go).
 - [ ] T1.2 Schemat i pierwsza migracja
 - [ ] T1.3 Seed
 - [ ] T1.4 Repozytorium ustawień i store aplikacji
