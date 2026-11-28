@@ -92,3 +92,11 @@ Szablon wpisu:
 - Prezentacja tylko w kg/cm — przeliczanie lb dla wszystkich widoków i pól w T8.2.
 - BMI z ostatniego pomiaru **z wagą** (`latestWeight`), bo najnowszy wpis może mieć same obwody.
 - Każda trasa aplikacji musi być wpisana w `Stack.Protected guard={hasProfile}` w `_layout.tsx` (niewpisane są dostępne bez profilu).
+
+## 2026-11-28 — T3.1 Repozytorium ćwiczeń
+
+- Unikalność nazwy w zod: `makeExerciseInputSchema(takenNames)` (nazwy innych niezarchiwizowanych, bez rozróżniania wielkości liter). Repo podaje nazwy z bazy; formularz T3.3 może użyć tego samego schematu.
+- `isUsed` = w historii **lub** w planie (`plan_exercises` ma FK bez kaskady — usunięcie ćwiczenia z planu by się nie udało). `hasHistory` = tylko sesje (blokada zmiany typu rejestracji).
+- Usuwanie wbudowanego → `BuiltInExerciseError` (zamiast `ExerciseInUseError` z planu — precyzyjniejszy komunikat). Pełna edycja wbudowanego też zablokowana; `updateNotes` działa dla wszystkich.
+- Blokada zmiany `trackingType` przy historii egzekwowana w repo (nie tylko w UI).
+- `normalizeForSearch` mapuje `ł→l` ręcznie (brak dekompozycji Unicode).

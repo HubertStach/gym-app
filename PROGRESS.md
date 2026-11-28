@@ -37,7 +37,7 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 ## FAZA 3 — Katalog ćwiczeń
 
-- [ ] T3.1 Repozytorium ćwiczeń
+- [x] T3.1 Repozytorium ćwiczeń
 - [ ] T3.2 Lista ćwiczeń
 - [ ] T3.3 Szczegóły i edytor ćwiczenia
 

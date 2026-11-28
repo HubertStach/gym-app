@@ -107,6 +107,17 @@ export const pl = {
       circumferenceRange: 'Obwód: 10–250 cm',
     },
   },
+  exercises: {
+    errors: {
+      nameLength: 'Nazwa musi mieć 2–60 znaków',
+      nameTaken: 'Ćwiczenie o tej nazwie już istnieje',
+      primaryRequired: 'Wybierz co najmniej jedną partię główną',
+      muscleOverlap: 'Partia nie może być jednocześnie główną i pomocniczą',
+      inUse: 'Ćwiczenie jest używane w planach lub historii — możesz je ukryć',
+      builtIn: 'Wbudowanego ćwiczenia nie można usunąć ani zmienić — możesz je ukryć',
+      trackingTypeLocked: 'Nie można zmienić typu rejestracji ćwiczenia z historią treningów',
+    },
+  },
   onboarding: {
     welcome: 'Witaj w GymApp',
     stepOf: (step: number, total: number) => `Krok ${step} z ${total}`,
