@@ -67,6 +67,9 @@
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
     },
-    "globalSetup": "<rootDir>/src/test/globalSetup.js"
+    "globalSetup": "<rootDir>/src/test/globalSetup.js",
+    "setupFiles": [
+      "<rootDir>/src/test/jestSetup.ts"
+    ]
   }
 }

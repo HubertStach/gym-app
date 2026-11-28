@@ -60,3 +60,9 @@ Szablon wpisu:
 - Problem: migrator better-sqlite3 odrzuca migrację z samym komentarzem („contains no statements”).
 - Decyzja: pusta migracja custom (szablon do ręcznego uzupełnienia, nigdzie jeszcze niezastosowana) dostała jedną nieszkodliwą instrukcję. Od teraz migracje tylko generowane.
 - `AppDb = BaseSQLiteDatabase<'sync', unknown, typeof schema>` działa bez zmian dla obu sterowników (sprawdzane w `db.ts` przy kompilacji).
+
+## 2026-11-28 — T1.3 Seed: migracje + seed w jednym hooku
+
+- Decyzja: `useDatabaseReady()` (`src/data/hooks`) wywołuje `migrate()` z `drizzle-orm/expo-sqlite/migrator`, a po nim `runSeed(db)`, i dopiero wtedy ustawia stan (to samo co `useMigrations`, plus seed). `runSeed(db, now = new Date())` — czas jako parametr. Przy ponownym seedzie partie mięśniowe wbudowanych ćwiczeń są podmieniane; `isArchived`/`notes` użytkownika zostają.
+- Powód: reguła lint `react-hooks/set-state-in-effect` odrzuca synchroniczny `setState` po `useMigrations`.
+- Testy: `expo-crypto` mockowany w `src/test/jestSetup.ts` (`randomUUID` z `node:crypto`), bo automock jest-expo zwraca `undefined`.

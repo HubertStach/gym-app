@@ -21,7 +21,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Bundle Androida buduje się bez ostrzeżeń o `.sql`; start na telefonie do sprawdzenia ręcznie (Expo Go).
 - [x] T1.2 Schemat i pierwsza migracja
   - Migracja schematu: `drizzle/0001_heavy_zarek.sql`.
-- [ ] T1.3 Seed
+- [x] T1.3 Seed
+  - `createTestDb({ seed })` — domyślnie z seedem.
 - [ ] T1.4 Repozytorium ustawień i store aplikacji
 
 ## FAZA 2 — Profil i pomiary ciała
