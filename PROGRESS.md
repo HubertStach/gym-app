@@ -28,7 +28,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 ## FAZA 2 — Profil i pomiary ciała
 
-- [ ] T2.1 Repozytoria profilu i pomiarów
+- [x] T2.1 Repozytoria profilu i pomiarów
+  - Dodatkowo `bodyRepo.getByDate` + `useMeasurementByDate` (potrzebne w T2.3 `body/edit?date=`).
 - [ ] T2.2 Onboarding
 - [ ] T2.3 Ekran profilu i pomiary
 

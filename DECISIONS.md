@@ -66,3 +66,10 @@ Szablon wpisu:
 - Decyzja: `useDatabaseReady()` (`src/data/hooks`) wywołuje `migrate()` z `drizzle-orm/expo-sqlite/migrator`, a po nim `runSeed(db)`, i dopiero wtedy ustawia stan (to samo co `useMigrations`, plus seed). `runSeed(db, now = new Date())` — czas jako parametr. Przy ponownym seedzie partie mięśniowe wbudowanych ćwiczeń są podmieniane; `isArchived`/`notes` użytkownika zostają.
 - Powód: reguła lint `react-hooks/set-state-in-effect` odrzuca synchroniczny `setState` po `useMigrations`.
 - Testy: `expo-crypto` mockowany w `src/test/jestSetup.ts` (`randomUUID` z `node:crypto`), bo automock jest-expo zwraca `undefined`.
+
+## 2026-11-28 — T2.1 Semantyka pomiarów i hooków
+
+- `bodyRepo.upsertMeasurement` **zastępuje** wartości wpisu z danego dnia (pominięte pola → null), żeby formularz edycji mógł wyczyścić pole; wpis bez żadnej wartości → `EmptyMeasurementError`.
+- `weightChange(points, days, today)`: punkt bazowy = ostatni pomiar ≤ dziś − `days`; brak (krótsza historia) → null.
+- `movingAverage`: okno kalendarzowe (date − windowDays, date], nie liczba punktów.
+- Hooki zwracają `{ data, isLoading, error }` (`liveResult`), a repozytoria wystawiają buildery zapytań (`*Query`), używane zarówno przez funkcje repo, jak i `useLiveQuery` — jedno źródło zapytania.
