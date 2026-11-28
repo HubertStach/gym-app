@@ -35,17 +35,32 @@ export default function RootLayout() {
 }
 
 function AppStack() {
+  const { colors } = useTheme();
   const { data: profile, isLoading, error } = useProfile();
   if (error) return <ErrorScreen title={pl.common.error} error={error} />;
   if (isLoading) return <Loading />;
   const hasProfile = profile !== null;
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.text,
+        contentStyle: { backgroundColor: colors.bg },
+      }}
+    >
       <Stack.Protected guard={!hasProfile}>
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
+      {/* Every app route must be listed here — unlisted routes are reachable without a profile. */}
       <Stack.Protected guard={hasProfile}>
-        <Stack.Screen name="index" options={{ title: pl.common.appName }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="profile-edit"
+          options={{ title: pl.profileScreen.editTitle, presentation: 'modal' }}
+        />
+        <Stack.Screen name="body/index" options={{ title: pl.body.listTitle }} />
+        <Stack.Screen name="body/edit" options={{ title: pl.body.editTitle }} />
+        <Stack.Screen name="dev-ui" />
       </Stack.Protected>
     </Stack>
   );

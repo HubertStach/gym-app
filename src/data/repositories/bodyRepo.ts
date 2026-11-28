@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lte } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNotNull, lte } from 'drizzle-orm';
 
 import { fromDateKey, type DateKey } from '@/domain/dates';
 
@@ -71,6 +71,19 @@ const listRangeQuery = (db: AppDb, from: DateKey, to: DateKey) =>
 const latestQuery = (db: AppDb) =>
   db.select().from(bodyMeasurements).orderBy(desc(bodyMeasurements.date)).limit(1);
 
+/** Newest entry that has a weight (entries may hold only circumferences). */
+const latestWeightQuery = (db: AppDb) =>
+  db
+    .select()
+    .from(bodyMeasurements)
+    .where(isNotNull(bodyMeasurements.weightKg))
+    .orderBy(desc(bodyMeasurements.date))
+    .limit(1);
+
+/** All entries, newest first (history list). */
+const listAllQuery = (db: AppDb) =>
+  db.select().from(bodyMeasurements).orderBy(desc(bodyMeasurements.date));
+
 export const bodyRepo = {
   upsertMeasurement,
   delete: remove,
@@ -79,7 +92,11 @@ export const bodyRepo = {
   listRange: (db: AppDb, from: DateKey, to: DateKey): BodyMeasurement[] =>
     listRangeQuery(db, from, to).all(),
   latest: (db: AppDb): BodyMeasurement | null => latestQuery(db).get() ?? null,
+  latestWeight: (db: AppDb): BodyMeasurement | null => latestWeightQuery(db).get() ?? null,
+  listAll: (db: AppDb): BodyMeasurement[] => listAllQuery(db).all(),
   getByDateQuery,
   listRangeQuery,
   latestQuery,
+  latestWeightQuery,
+  listAllQuery,
 };

@@ -37,8 +37,15 @@ export function makeOnboardingSchema(todayKey: DateKey) {
   });
 }
 
+/** Profile editor: onboarding rules without the first weight and unit (those live elsewhere). */
+export function makeProfileSchema(todayKey: DateKey) {
+  return makeOnboardingSchema(todayKey).omit({ weightKg: true, weightUnit: true });
+}
+
 export type OnboardingValues = z.input<ReturnType<typeof makeOnboardingSchema>>;
 export type OnboardingOutput = z.output<ReturnType<typeof makeOnboardingSchema>>;
+export type ProfileValues = z.input<ReturnType<typeof makeProfileSchema>>;
+export type ProfileOutput = z.output<ReturnType<typeof makeProfileSchema>>;
 
 /** Fields validated before leaving each step. */
 export const ONBOARDING_STEPS: (keyof OnboardingValues)[][] = [

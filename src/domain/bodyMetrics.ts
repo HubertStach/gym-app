@@ -51,6 +51,24 @@ export function weightChange(
   return { absKg, pct: (absKg / baseline.value) * 100 };
 }
 
+/**
+ * For each measurement with a weight: change vs the previous (older) measurement with a weight.
+ * Keyed by date; null for the first weighed entry. Entries without weight are omitted.
+ */
+export function weightDeltas(
+  measurements: { date: DateKey; weightKg: number | null }[],
+): Map<DateKey, number | null> {
+  const weighed = measurements
+    .filter((m): m is { date: DateKey; weightKg: number } => m.weightKg != null)
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+  const out = new Map<DateKey, number | null>();
+  weighed.forEach((m, i) => {
+    const prev = weighed[i - 1];
+    out.set(m.date, prev ? m.weightKg - prev.weightKg : null);
+  });
+  return out;
+}
+
 /** Weight from the last measurement with a weight on or before `dateKey`. */
 export function bodyweightOn(
   dateKey: DateKey,

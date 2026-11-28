@@ -1,5 +1,6 @@
 import {
   formatDecimal,
+  formatSignedDecimal,
   formatWeight,
   kgToLb,
   lbToKg,
@@ -45,6 +46,13 @@ describe('formatDecimal / formatWeight', () => {
     expect(formatDecimal(77.49999999)).toBe('77,5');
     expect(formatDecimal(1.005, 1)).toBe('1');
     expect(formatDecimal(-0.001)).toBe('0');
+  });
+
+  test('formatSignedDecimal', () => {
+    expect(formatSignedDecimal(0.5)).toBe('+0,5');
+    expect(formatSignedDecimal(-1.25)).toBe('−1,25');
+    expect(formatSignedDecimal(0)).toBe('0');
+    expect(formatSignedDecimal(-0.001)).toBe('0');
   });
 
   test('formats weight in kg and lb', () => {

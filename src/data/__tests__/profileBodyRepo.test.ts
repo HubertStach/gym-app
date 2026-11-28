@@ -109,6 +109,22 @@ describe('bodyRepo', () => {
     expect(bodyRepo.getByDate(db, '2026-11-16')).toBeNull();
   });
 
+  test('latestWeight skips newer entries without weight; listAll is newest first', () => {
+    const db = createTestDb();
+    bodyRepo.upsertMeasurement(db, { date: '2026-11-20', weightKg: 82 });
+    bodyRepo.upsertMeasurement(db, { date: '2026-11-28', waistCm: 84 });
+    expect(bodyRepo.latest(db)?.date).toBe('2026-11-28');
+    expect(bodyRepo.latestWeight(db)?.date).toBe('2026-11-20');
+    expect(bodyRepo.listAll(db).map((m) => m.date)).toEqual(['2026-11-28', '2026-11-20']);
+  });
+
+  test('NaN values count as empty', () => {
+    const db = createTestDb();
+    expect(() =>
+      bodyRepo.upsertMeasurement(db, { date: '2026-11-28', weightKg: Number.NaN }),
+    ).toThrow(EmptyMeasurementError);
+  });
+
   test('delete removes the entry', () => {
     const db = createTestDb();
     const m = bodyRepo.upsertMeasurement(db, { date: '2026-11-28', weightKg: 82 });

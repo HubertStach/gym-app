@@ -1,4 +1,4 @@
-import { bmi, bodyweightOn, movingAverage, weightChange } from '../bodyMetrics';
+import { bmi, bodyweightOn, movingAverage, weightChange, weightDeltas } from '../bodyMetrics';
 
 describe('bmi', () => {
   test('computes kg/m²', () => {
@@ -99,6 +99,25 @@ describe('weightChange', () => {
         '2026-03-01',
       ),
     ).toBeNull();
+  });
+});
+
+describe('weightDeltas', () => {
+  test('delta vs previous weighed entry, skipping entries without weight', () => {
+    const d = weightDeltas([
+      { date: '2026-11-28', weightKg: 81 },
+      { date: '2026-11-10', weightKg: 83 },
+      { date: '2026-11-20', weightKg: null },
+      { date: '2026-11-15', weightKg: 82.5 },
+    ]);
+    expect(d.get('2026-11-10')).toBeNull();
+    expect(d.get('2026-11-15')).toBeCloseTo(-0.5, 10);
+    expect(d.get('2026-11-28')).toBeCloseTo(-1.5, 10);
+    expect(d.has('2026-11-20')).toBe(false);
+  });
+
+  test('empty input', () => {
+    expect(weightDeltas([]).size).toBe(0);
   });
 });
 

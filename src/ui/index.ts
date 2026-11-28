@@ -3,6 +3,7 @@ export { AppText, type AppTextVariant } from './AppText';
 export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';
+export { ChoiceChips } from './ChoiceChips';
 export { confirmDialog } from './ConfirmDialog';
 export { EmptyState } from './EmptyState';
 export { Fab } from './Fab';

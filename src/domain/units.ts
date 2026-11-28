@@ -25,6 +25,13 @@ export function formatDecimal(value: number, maxFractionDigits = 2): string {
   return String(rounded === 0 ? 0 : rounded).replace('.', ',');
 }
 
+/** Change values: 0.5 → "+0,5", -0.5 → "−0,5" (typographic minus), ~0 → "0". */
+export function formatSignedDecimal(value: number, maxFractionDigits = 2): string {
+  const s = formatDecimal(Math.abs(value), maxFractionDigits);
+  if (s === '0') return s;
+  return `${value > 0 ? '+' : '−'}${s}`;
+}
+
 export function formatWeight(kg: number, unit: WeightUnit): string {
   return `${formatDecimal(unit === 'lb' ? kgToLb(kg) : kg)} ${unit}`;
 }

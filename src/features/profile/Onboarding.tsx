@@ -10,7 +10,7 @@ import { pl } from '@/i18n/pl';
 import {
   AppText,
   Button,
-  Chip,
+  ChoiceChips,
   NumberField,
   Screen,
   SegmentedControl,
@@ -25,12 +25,10 @@ import {
   type OnboardingOutput,
   type OnboardingValues,
 } from './onboardingSchema';
+import { GOAL_OPTIONS, SEX_OPTIONS } from './options';
 
 const t = pl.onboarding;
 const p = pl.profile;
-
-const SEX = ['male', 'female', 'other'] as const;
-const GOALS = ['strength', 'hypertrophy', 'fat_loss', 'general'] as const;
 
 const DEFAULTS: OnboardingValues = {
   name: '',
@@ -105,19 +103,12 @@ export function Onboarding() {
             control={control}
             name="sex"
             render={({ field }) => (
-              <View style={styles.group}>
-                <AppText variant="muted">{p.sex}</AppText>
-                <View style={styles.chips}>
-                  {SEX.map((s) => (
-                    <Chip
-                      key={s}
-                      label={p.sexOptions[s]}
-                      selected={field.value === s}
-                      onPress={() => field.onChange(field.value === s ? null : s)}
-                    />
-                  ))}
-                </View>
-              </View>
+              <ChoiceChips
+                label={p.sex}
+                options={SEX_OPTIONS}
+                value={field.value}
+                onChange={field.onChange}
+              />
             )}
           />
           <Controller
@@ -181,19 +172,12 @@ export function Onboarding() {
             control={control}
             name="goal"
             render={({ field }) => (
-              <View style={styles.group}>
-                <AppText variant="muted">{p.goal}</AppText>
-                <View style={styles.chips}>
-                  {GOALS.map((g) => (
-                    <Chip
-                      key={g}
-                      label={p.goalOptions[g]}
-                      selected={field.value === g}
-                      onPress={() => field.onChange(field.value === g ? null : g)}
-                    />
-                  ))}
-                </View>
-              </View>
+              <ChoiceChips
+                label={p.goal}
+                options={GOAL_OPTIONS}
+                value={field.value}
+                onChange={field.onChange}
+              />
             )}
           />
           <Controller
@@ -239,7 +223,6 @@ export function Onboarding() {
 
 const styles = StyleSheet.create({
   group: { gap: spacing.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   action: { flex: 1 },
 });

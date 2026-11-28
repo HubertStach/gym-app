@@ -32,7 +32,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Dodatkowo `bodyRepo.getByDate` + `useMeasurementByDate` (potrzebne w T2.3 `body/edit?date=`).
 - [x] T2.2 Onboarding
   - Test RNTL całego przepływu (blokada „Dalej”, zapis). Przejście na „Dziś” po zapisie — do sprawdzenia na telefonie.
-- [ ] T2.3 Ekran profilu i pomiary
+- [x] T2.3 Ekran profilu i pomiary
+  - Testy RNTL edytora pomiaru (nowy, edycja daty, zastąpienie, usuwanie). Odświeżanie profilu po dodaniu pomiaru (live query) — do sprawdzenia na telefonie.
 
 ## FAZA 3 — Katalog ćwiczeń
 

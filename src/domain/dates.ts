@@ -45,6 +45,12 @@ export function formatDayLong(key: DateKey): string {
   return format(fromDateKey(key), 'EEEE, d MMMM', { locale: pl });
 }
 
+/** Full years between birth date and today (birthday not reached yet → one less). */
+export function ageOn(birthKey: DateKey, todayKey: DateKey): number {
+  const years = Number(todayKey.slice(0, 4)) - Number(birthKey.slice(0, 4));
+  return todayKey.slice(5) < birthKey.slice(5) ? years - 1 : years;
+}
+
 /** "2026-12-01" → "01.12.2026" (form inputs). */
 export function formatDisplayDate(key: DateKey): string {
   return format(fromDateKey(key), 'dd.MM.yyyy');

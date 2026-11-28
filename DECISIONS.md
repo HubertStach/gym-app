@@ -82,3 +82,13 @@ Szablon wpisu:
 - `NumberField commitOn="change"` w formularzach: przycisk może zostać naciśnięty bez blur pola, więc zatwierdzanie tylko na blur gubiłoby wpisaną wartość.
 - `completeOnboarding` = profil + pierwszy pomiar + jednostka w jednej transakcji.
 - Pakiety: `react-hook-form@7.92`, `zod@4.6`, `@hookform/resolvers@7.0` (sekcja 2).
+
+## 2026-11-28 — T2.3 Profil i pomiary
+
+- `(tabs)` tworzone teraz z dwoma tabami (Dziś, Profil); pozostałe taby dochodzą z ich ekranami (T3.2, T6.3, T7.2). Kolor ikon tabów z motywu wg `focused` (w RN 0.88 `ColorValue` dopuszcza `null`/`number`, czego ikony nie przyjmują).
+- Na profilu na razie tylko link „Pomiary”; „Historia treningów” (T5.6) i „Ustawienia” (T8.2) dojdą razem z ekranami.
+- Edycja profilu: modal `profile-edit` z tą samą walidacją co onboarding (`makeProfileSchema` = onboarding bez wagi i jednostki).
+- `body/edit?date=`: istniejący wpis ma zablokowaną datę (inny dzień = inny wpis). Nowy wpis na dzień, który już ma pomiar → pytanie „Zastąpić?” zamiast cichego nadpisania.
+- Prezentacja tylko w kg/cm — przeliczanie lb dla wszystkich widoków i pól w T8.2.
+- BMI z ostatniego pomiaru **z wagą** (`latestWeight`), bo najnowszy wpis może mieć same obwody.
+- Każda trasa aplikacji musi być wpisana w `Stack.Protected guard={hasProfile}` w `_layout.tsx` (niewpisane są dostępne bez profilu).

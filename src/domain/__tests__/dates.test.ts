@@ -1,5 +1,6 @@
 import {
   addDaysKey,
+  ageOn,
   formatDayLong,
   formatDisplayDate,
   formatShort,
@@ -117,6 +118,19 @@ describe('startOfWeekKey', () => {
     ['2026-04-01', 1, '2026-03-30'],
   ] as const)('%p (start %p) → %p', (key, start, expected) => {
     expect(startOfWeekKey(key, start)).toBe(expected);
+  });
+});
+
+describe('ageOn', () => {
+  test.each([
+    ['1990-11-28', '2026-11-28', 36],
+    ['1990-11-29', '2026-11-28', 35],
+    ['1990-12-01', '2026-11-28', 35],
+    ['1990-01-01', '2026-11-28', 36],
+    ['2028-02-29', '2029-02-28', 0],
+    ['2028-02-29', '2029-03-01', 1],
+  ])('born %p, on %p → %p', (birth, today, age) => {
+    expect(ageOn(birth, today)).toBe(age);
   });
 });
 
