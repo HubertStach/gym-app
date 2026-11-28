@@ -1,15 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 
-// Placeholder until T0.4 (theme/UI kit) and T2.2 (onboarding redirect).
+import { pl } from '@/i18n/pl';
+import { AppText, Button, Screen } from '@/ui';
+
+// Placeholder until T2.2 (onboarding redirect) and T5.5/T6.4 ("Dziś").
 export default function Index() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>GymApp</Text>
-    </View>
+    <Screen contentStyle={{ alignItems: 'center', justifyContent: 'center' }}>
+      <AppText variant="title">{pl.common.appName}</AppText>
+      {__DEV__ ? (
+        <Button title={pl.devUi.title} variant="ghost" onPress={() => router.push('/dev-ui')} />
+      ) : null}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 32, fontWeight: '700' },
-});

@@ -10,7 +10,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - `lint` = `eslint .` (expo lint nie działa na tym Windows — DECISIONS.md).
 - [x] T0.3 Pliki dla agenta i szkielet katalogów
   - `git init` już był; dodano `.gitattributes` (LF), AGENTS.md = sekcja 12 + istniejące reguły Expo.
-- [ ] T0.4 Motyw i UI kit
+- [x] T0.4 Motyw i UI kit
+  - `useTheme()` w `src/ui/theme.ts` (+ `ThemeSchemeContext` do wymuszenia motywu — galeria, później T8.2). `ConfirmDialog` = funkcja `confirmDialog()` (Alert.alert). Galeria: `/dev-ui` (link na ekranie głównym w `__DEV__`).
 - [ ] T0.5 Moduł dat
 
 ## FAZA 1 — Baza danych
