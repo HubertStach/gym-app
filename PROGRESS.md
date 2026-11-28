@@ -23,7 +23,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Migracja schematu: `drizzle/0001_heavy_zarek.sql`.
 - [x] T1.3 Seed
   - `createTestDb({ seed })` — domyślnie z seedem.
-- [ ] T1.4 Repozytorium ustawień i store aplikacji
+- [x] T1.4 Repozytorium ustawień i store aplikacji
+  - Klucze typowane mapą `Settings`; uszkodzony JSON → fallback. Test hooka na prawdziwym `useLiveQuery` + better-sqlite3 (powiadomienia o zmianach nie działają w Jest).
 
 ## FAZA 2 — Profil i pomiary ciała
 

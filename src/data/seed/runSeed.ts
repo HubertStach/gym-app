@@ -1,7 +1,8 @@
 import { eq } from 'drizzle-orm';
 
 import { newId } from '../ids';
-import { appSettings, exerciseMuscles, exercises, muscleGroups } from '../schema';
+import { settingsRepo } from '../repositories/settingsRepo';
+import { exerciseMuscles, exercises, muscleGroups } from '../schema';
 import type { AppDb } from '../types';
 import { seedExercises } from './exercises';
 import { seedMuscleGroups } from './muscleGroups';
@@ -15,8 +16,7 @@ export const SEED_VERSION = 1;
  */
 export function runSeed(db: AppDb, now: Date = new Date()): void {
   db.transaction((tx) => {
-    const row = tx.select().from(appSettings).where(eq(appSettings.key, 'seedVersion')).get();
-    if (row && Number(JSON.parse(row.value)) >= SEED_VERSION) return;
+    if (settingsRepo.get(tx, 'seedVersion', 0) >= SEED_VERSION) return;
 
     for (const g of seedMuscleGroups) {
       tx.insert(muscleGroups)
@@ -61,9 +61,6 @@ export function runSeed(db: AppDb, now: Date = new Date()): void {
         .run();
     }
 
-    tx.insert(appSettings)
-      .values({ key: 'seedVersion', value: JSON.stringify(SEED_VERSION) })
-      .onConflictDoUpdate({ target: appSettings.key, set: { value: JSON.stringify(SEED_VERSION) } })
-      .run();
+    settingsRepo.set(tx, 'seedVersion', SEED_VERSION);
   });
 }
