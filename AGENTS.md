@@ -1,3 +1,26 @@
+# AGENTS.md — GymApp
+
+Pełna specyfikacja: PLAN.md. Realizuj zadania po kolei wg PROGRESS.md.
+
+## Komendy
+
+- Start: `npx expo start` (po zmianie babel/metro: `npx expo start -c`)
+- Sprawdzenie: `npm run typecheck && npm run lint && npm test`
+- Migracja po zmianie schematu: `npm run db:generate`
+- Zależności natywne: `npx expo install <pkg>`, potem `npx expo-doctor` (gdy `expo install` zawodzi na Windows — patrz DECISIONS.md)
+
+## Reguły
+
+- Ekrany (src/app) nie importują drizzle/db — tylko hooki z src/data/hooks i repozytoria.
+- Logika w src/domain = czyste funkcje z testami; czas przekazywany parametrem.
+- Wewnętrznie kg/cm/s/m; daty kalendarzowe `YYYY-MM-DD` lokalnie (toDateKey); ID = UUID.
+- Nigdy nie edytuj wygenerowanych migracji. Nie zmieniaj historii przy edycji planów.
+- Teksty UI tylko w src/i18n/pl.ts. Liczby z inputów przez parseDecimal.
+- Jedno zadanie = jeden commit `feat(Tx.y): ...` + aktualizacja PROGRESS.md.
+- Niejasność → najprostsze rozwiązanie + wpis w DECISIONS.md.
+
+---
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

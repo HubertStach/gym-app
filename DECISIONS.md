@@ -38,3 +38,9 @@ Szablon wpisu:
 ## 2026-11-28 — T0.2 Prettier nie formatuje PLAN.md, README.md, assets/
 
 - Decyzja: `.prettierignore` — dokumenty użytkownika i zasoby zostają w oryginalnym formacie.
+
+## 2026-11-28 — T0.3 `.gitattributes` z `eol=lf`
+
+- Problem: `core.autocrlf` na Windows daje CRLF przy checkout, a Prettier (domyślnie `endOfLine: lf`) zgłasza wtedy błędy lint.
+- Decyzja: `* text=auto eol=lf`.
+- Powód: lint zielony niezależnie od ustawień git na maszynie.

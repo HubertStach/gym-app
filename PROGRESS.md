@@ -1,0 +1,71 @@
+# PROGRESS.md — checklista zadań
+
+Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
+
+## FAZA 0 — Fundamenty
+
+- [x] T0.1 Inicjalizacja projektu
+  - Szablon już był w repo — użyty w katalogu głównym (DECISIONS.md).
+- [x] T0.2 Narzędzia jakości i testy
+  - `lint` = `eslint .` (expo lint nie działa na tym Windows — DECISIONS.md).
+- [x] T0.3 Pliki dla agenta i szkielet katalogów
+  - `git init` już był; dodano `.gitattributes` (LF), AGENTS.md = sekcja 12 + istniejące reguły Expo.
+- [ ] T0.4 Motyw i UI kit
+- [ ] T0.5 Moduł dat
+
+## FAZA 1 — Baza danych
+
+- [ ] T1.1 Konfiguracja SQLite + Drizzle
+- [ ] T1.2 Schemat i pierwsza migracja
+- [ ] T1.3 Seed
+- [ ] T1.4 Repozytorium ustawień i store aplikacji
+
+## FAZA 2 — Profil i pomiary ciała
+
+- [ ] T2.1 Repozytoria profilu i pomiarów
+- [ ] T2.2 Onboarding
+- [ ] T2.3 Ekran profilu i pomiary
+
+## FAZA 3 — Katalog ćwiczeń
+
+- [ ] T3.1 Repozytorium ćwiczeń
+- [ ] T3.2 Lista ćwiczeń
+- [ ] T3.3 Szczegóły i edytor ćwiczenia
+
+## FAZA 4 — Plany treningowe
+
+- [ ] T4.1 Repozytorium planów
+- [ ] T4.2 Lista planów
+- [ ] T4.3 Picker ćwiczeń
+- [ ] T4.4 Edytor planu
+
+## FAZA 5 — Rejestrowanie treningu
+
+- [ ] T5.1 Repozytorium sesji
+- [ ] T5.2 Ekran treningu — tabela serii
+- [ ] T5.3 Timer przerwy
+- [ ] T5.4 Akcje treningu, zakończenie i podsumowanie
+- [ ] T5.5 Start treningu i wznawianie
+- [ ] T5.6 Historia treningów
+
+## FAZA 6 — Kalendarz
+
+- [ ] T6.1 Domena i repozytorium harmonogramu
+- [ ] T6.2 Reguły harmonogramu
+- [ ] T6.3 Ekran kalendarza
+- [ ] T6.4 Pełny ekran „Dziś”
+
+## FAZA 7 — Analityka
+
+- [ ] T7.1 Zapytania analityczne
+- [ ] T7.2 Ekran analityki
+- [ ] T7.3 Progres ćwiczenia
+
+## FAZA 8 — Dopracowanie i wydanie
+
+- [ ] T8.1 Backup (eksport/import)
+- [ ] T8.2 Ustawienia
+- [ ] T8.3 Powiadomienia
+- [ ] T8.4 Jakość UX
+- [ ] T8.5 Scenariusze E2E
+- [ ] T8.6 Build i dystrybucja
