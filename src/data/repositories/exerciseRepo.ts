@@ -130,6 +130,25 @@ function getWithMuscles(db: AppDb, id: string): ExerciseWithMuscles | null {
   return { ...e, muscles: groupMuscles(musclesQuery(db, [id]).all()).get(id) ?? [] };
 }
 
+const exerciseQuery = (db: AppDb, id: string) =>
+  db.select().from(exercises).where(eq(exercises.id, id)).limit(1);
+
+/** Rows exist ⇔ the exercise is logged in some session. */
+const historyQuery = (db: AppDb, id: string) =>
+  db
+    .select({ id: sessionExercises.id })
+    .from(sessionExercises)
+    .where(eq(sessionExercises.exerciseId, id))
+    .limit(1);
+
+/** Rows exist ⇔ the exercise is in some plan. */
+const inPlanQuery = (db: AppDb, id: string) =>
+  db
+    .select({ id: planExercises.id })
+    .from(planExercises)
+    .where(eq(planExercises.exerciseId, id))
+    .limit(1);
+
 const muscleGroupsQuery = (db: AppDb) =>
   db.select().from(muscleGroups).orderBy(asc(muscleGroups.sortOrder));
 
@@ -213,25 +232,12 @@ function setArchived(db: AppDb, id: string, isArchived: boolean, now: Date = new
 
 /** Logged in any workout session. */
 function hasHistory(db: AppDb, id: string): boolean {
-  return !!db
-    .select({ id: sessionExercises.id })
-    .from(sessionExercises)
-    .where(eq(sessionExercises.exerciseId, id))
-    .limit(1)
-    .get();
+  return !!historyQuery(db, id).get();
 }
 
 /** In history or in any plan (plan_exercises has an FK without cascade). */
 function isUsed(db: AppDb, id: string): boolean {
-  return (
-    hasHistory(db, id) ||
-    !!db
-      .select({ id: planExercises.id })
-      .from(planExercises)
-      .where(eq(planExercises.exerciseId, id))
-      .limit(1)
-      .get()
-  );
+  return hasHistory(db, id) || !!inPlanQuery(db, id).get();
 }
 
 /** Only unused custom exercises can be deleted; otherwise archive (hide) them. */
@@ -250,6 +256,9 @@ export const exerciseRepo = {
   exercisesQuery,
   musclesQuery,
   muscleGroupsQuery,
+  exerciseQuery,
+  historyQuery,
+  inPlanQuery,
   list,
   getWithMuscles,
   takenNames,

@@ -39,8 +39,9 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 - [x] T3.1 Repozytorium ćwiczeń
 - [x] T3.2 Lista ćwiczeń
-  - FAB i tap w ćwiczenie podłączone w T3.3 (trasy `exercises/*`).
-- [ ] T3.3 Szczegóły i edytor ćwiczenia
+  - FAB i tap w ćwiczenie podłączone w T3.3 (trasy `exercises/*`) — zrobione.
+- [x] T3.3 Szczegóły i edytor ćwiczenia
+  - Testy RNTL: walidacja PL, tworzenie, blokada typu, tryb notatek, blokada usuwania.
 
 ## FAZA 4 — Plany treningowe
 

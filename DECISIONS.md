@@ -108,3 +108,11 @@ Szablon wpisu:
 - FAB „Dodaj ćwiczenie” i przejście do szczegółów podłączone w T3.3 razem z trasami `exercises/*` (typowane trasy nie pozwalają linkować do nieistniejących ekranów).
 - Segment „Plany” w zakładce Plany — tymczasowy EmptyState do T4.2.
 - Konfiguracja Jest przeniesiona do `jest.config.js`: rozszerza `transformIgnorePatterns` z jest-expo o `@shopify/flash-list` (ESM), zamiast nadpisywać listę presetu.
+
+## 2026-11-28 — T3.3 Szczegóły i edytor ćwiczenia
+
+- Typ rejestracji: `SegmentedControl` z krótkimi etykietami (Ciężar / Masa ciała / Czas / Dystans) + opis wybranej opcji pod spodem (pełne opisy z planu nie mieszczą się w 4 segmentach).
+- Przy historii zamiast kontrolki — opis typu i komunikat o blokadzie (repo i tak rzuca `TrackingTypeLockedError`).
+- Wbudowane ćwiczenie: „Edytuj” otwiera ten sam ekran w trybie „tylko notatki”.
+- „Usuń” dla użytego ćwiczenia: Alert z sugestią ukrycia (bez usuwania). Status użycia z hooka `useExerciseUsage` (live).
+- Sekcje „Rekordy” i „Ostatnie wykonania” — placeholdery do T7.3.

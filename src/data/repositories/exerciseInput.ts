@@ -54,3 +54,4 @@ export function makeExerciseInputSchema(takenNames: readonly string[]) {
 }
 
 export type ExerciseInput = z.input<ReturnType<typeof makeExerciseInputSchema>>;
+export type ExerciseOutput = z.output<ReturnType<typeof makeExerciseInputSchema>>;

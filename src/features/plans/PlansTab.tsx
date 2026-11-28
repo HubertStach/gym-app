@@ -1,9 +1,10 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ExerciseList } from '@/features/exercises/ExerciseList';
 import { pl } from '@/i18n/pl';
-import { EmptyState, SegmentedControl, spacing, useTheme } from '@/ui';
+import { EmptyState, Fab, SegmentedControl, spacing, useTheme } from '@/ui';
 
 const t = pl.plansTab;
 type Segment = 'plans' | 'exercises';
@@ -32,7 +33,14 @@ export function PlansTab() {
           message={t.plansComingMessage}
         />
       ) : (
-        <ExerciseList />
+        <>
+          <ExerciseList onPressExercise={(x) => router.push(`/exercises/${x.id}`)} />
+          <Fab
+            testID="exercise-add"
+            label={pl.exercises.add}
+            onPress={() => router.push('/exercises/edit')}
+          />
+        </>
       )}
     </View>
   );
