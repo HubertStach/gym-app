@@ -12,7 +12,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - `git init` już był; dodano `.gitattributes` (LF), AGENTS.md = sekcja 12 + istniejące reguły Expo.
 - [x] T0.4 Motyw i UI kit
   - `useTheme()` w `src/ui/theme.ts` (+ `ThemeSchemeContext` do wymuszenia motywu — galeria, później T8.2). `ConfirmDialog` = funkcja `confirmDialog()` (Alert.alert). Galeria: `/dev-ui` (link na ekranie głównym w `__DEV__`).
-- [ ] T0.5 Moduł dat
+- [x] T0.5 Moduł dat
+  - Testy w strefie `Europe/Warsaw` (jest `globalSetup`), DST 2026-03-29 i 2026-10-25. Pokrycie `src/domain` 100%.
 
 ## FAZA 1 — Baza danych
 
