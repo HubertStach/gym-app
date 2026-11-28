@@ -64,16 +64,5 @@
     "test:watch": "jest --watch",
     "db:generate": "drizzle-kit generate"
   },
-  "private": true,
-  "jest": {
-    "preset": "jest-expo",
-    "moduleNameMapper": {
-      "^@/assets/(.*)$": "<rootDir>/assets/$1",
-      "^@/(.*)$": "<rootDir>/src/$1"
-    },
-    "globalSetup": "<rootDir>/src/test/globalSetup.js",
-    "setupFiles": [
-      "<rootDir>/src/test/jestSetup.ts"
-    ]
-  }
+  "private": true
 }

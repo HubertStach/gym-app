@@ -100,3 +100,11 @@ Szablon wpisu:
 - Usuwanie wbudowanego → `BuiltInExerciseError` (zamiast `ExerciseInUseError` z planu — precyzyjniejszy komunikat). Pełna edycja wbudowanego też zablokowana; `updateNotes` działa dla wszystkich.
 - Blokada zmiany `trackingType` przy historii egzekwowana w repo (nie tylko w UI).
 - `normalizeForSearch` mapuje `ł→l` ręcznie (brak dekompozycji Unicode).
+
+## 2026-11-28 — T3.2 Lista ćwiczeń
+
+- Repo ćwiczeń rozbite na buildery zapytań + czystą funkcję `buildList` (filtr/sort). `exerciseRepo.list` i hook `useExerciseList` używają tej samej funkcji; hook subskrybuje `exercises` i `exercise_muscles` przez dwa `useLiveQuery`.
+- „Pokaż ukryte” = chip-przełącznik (jak pozostałe filtry), nie natywny Switch.
+- FAB „Dodaj ćwiczenie” i przejście do szczegółów podłączone w T3.3 razem z trasami `exercises/*` (typowane trasy nie pozwalają linkować do nieistniejących ekranów).
+- Segment „Plany” w zakładce Plany — tymczasowy EmptyState do T4.2.
+- Konfiguracja Jest przeniesiona do `jest.config.js`: rozszerza `transformIgnorePatterns` z jest-expo o `@shopify/flash-list` (ESM), zamiast nadpisywać listę presetu.

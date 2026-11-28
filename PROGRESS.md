@@ -38,7 +38,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 ## FAZA 3 — Katalog ćwiczeń
 
 - [x] T3.1 Repozytorium ćwiczeń
-- [ ] T3.2 Lista ćwiczeń
+- [x] T3.2 Lista ćwiczeń
+  - FAB i tap w ćwiczenie podłączone w T3.3 (trasy `exercises/*`).
 - [ ] T3.3 Szczegóły i edytor ćwiczenia
 
 ## FAZA 4 — Plany treningowe

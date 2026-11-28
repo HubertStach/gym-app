@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 
 import { normalizeForSearch } from '@/domain/text';
 
@@ -50,8 +50,14 @@ export type ExerciseFilter = {
   includeArchived?: boolean;
 };
 
-function musclesByExercise(db: AppDb, exerciseIds?: string[]) {
-  const rows = db
+const exercisesQuery = (db: AppDb, includeArchived = false) =>
+  db
+    .select()
+    .from(exercises)
+    .where(includeArchived ? undefined : eq(exercises.isArchived, false));
+
+const musclesQuery = (db: AppDb, exerciseIds?: string[]) =>
+  db
     .select({
       exerciseId: exerciseMuscles.exerciseId,
       muscleGroupId: exerciseMuscles.muscleGroupId,
@@ -61,14 +67,17 @@ function musclesByExercise(db: AppDb, exerciseIds?: string[]) {
     })
     .from(exerciseMuscles)
     .innerJoin(muscleGroups, eq(muscleGroups.id, exerciseMuscles.muscleGroupId))
-    .where(exerciseIds ? inArray(exerciseMuscles.exerciseId, exerciseIds) : undefined)
-    .all()
-    // primary first, then body order
-    .sort((a, b) =>
-      a.role === b.role ? a.sortOrder - b.sortOrder : a.role === 'primary' ? -1 : 1,
-    );
+    .where(exerciseIds ? inArray(exerciseMuscles.exerciseId, exerciseIds) : undefined);
+
+type MuscleRow = ExerciseMuscleInfo & { exerciseId: string; sortOrder: number };
+
+function groupMuscles(rows: readonly MuscleRow[]) {
+  // primary first, then body order
+  const sorted = [...rows].sort((a, b) =>
+    a.role === b.role ? a.sortOrder - b.sortOrder : a.role === 'primary' ? -1 : 1,
+  );
   const map = new Map<string, ExerciseMuscleInfo[]>();
-  for (const { exerciseId, muscleGroupId, role, namePl } of rows) {
+  for (const { exerciseId, muscleGroupId, role, namePl } of sorted) {
     const list = map.get(exerciseId) ?? [];
     list.push({ muscleGroupId, role, namePl });
     map.set(exerciseId, list);
@@ -77,16 +86,16 @@ function musclesByExercise(db: AppDb, exerciseIds?: string[]) {
 }
 
 /**
- * Filtering runs in JS after loading (< 500 exercises). With a muscle filter, exercises where
- * a selected muscle is primary come first; otherwise alphabetical (Polish collation).
+ * Pure: attaches muscles, filters and sorts (shared by `list` and the live hook).
+ * With a muscle filter, exercises where a selected muscle is primary come first;
+ * otherwise alphabetical (Polish collation).
  */
-function list(db: AppDb, filter: ExerciseFilter = {}): ExerciseWithMuscles[] {
-  const rows = db
-    .select()
-    .from(exercises)
-    .where(filter.includeArchived ? undefined : eq(exercises.isArchived, false))
-    .all();
-  const muscles = musclesByExercise(db);
+function buildList(
+  rows: readonly Exercise[],
+  muscleRows: readonly MuscleRow[],
+  filter: ExerciseFilter = {},
+): ExerciseWithMuscles[] {
+  const muscles = groupMuscles(muscleRows);
   const q = normalizeForSearch(filter.search ?? '');
   const muscleIds = filter.muscleIds?.length ? new Set(filter.muscleIds) : null;
   const equipment = filter.equipment?.length ? new Set(filter.equipment) : null;
@@ -95,6 +104,7 @@ function list(db: AppDb, filter: ExerciseFilter = {}): ExerciseWithMuscles[] {
     muscleIds && ms.some((m) => m.role === 'primary' && muscleIds.has(m.muscleGroupId)) ? 0 : 1;
 
   return rows
+    .filter((e) => filter.includeArchived || !e.isArchived)
     .map((e) => ({ ...e, muscles: muscles.get(e.id) ?? [] }))
     .filter(
       (e) =>
@@ -105,11 +115,23 @@ function list(db: AppDb, filter: ExerciseFilter = {}): ExerciseWithMuscles[] {
     .sort((a, b) => rank(a.muscles) - rank(b.muscles) || a.name.localeCompare(b.name, 'pl'));
 }
 
+/** Filtering runs in JS after loading (< 500 exercises). */
+function list(db: AppDb, filter: ExerciseFilter = {}): ExerciseWithMuscles[] {
+  return buildList(
+    exercisesQuery(db, filter.includeArchived).all(),
+    musclesQuery(db).all(),
+    filter,
+  );
+}
+
 function getWithMuscles(db: AppDb, id: string): ExerciseWithMuscles | null {
   const e = db.select().from(exercises).where(eq(exercises.id, id)).get();
   if (!e) return null;
-  return { ...e, muscles: musclesByExercise(db, [id]).get(id) ?? [] };
+  return { ...e, muscles: groupMuscles(musclesQuery(db, [id]).all()).get(id) ?? [] };
 }
+
+const muscleGroupsQuery = (db: AppDb) =>
+  db.select().from(muscleGroups).orderBy(asc(muscleGroups.sortOrder));
 
 /** Names of non-archived exercises other than `exceptId` (for the uniqueness rule). */
 function takenNames(db: AppDb, exceptId?: string): string[] {
@@ -224,6 +246,10 @@ function remove(db: AppDb, id: string): void {
 }
 
 export const exerciseRepo = {
+  buildList,
+  exercisesQuery,
+  musclesQuery,
+  muscleGroupsQuery,
   list,
   getWithMuscles,
   takenNames,

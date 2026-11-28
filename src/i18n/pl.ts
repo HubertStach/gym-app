@@ -52,7 +52,14 @@ export const pl = {
   },
   tabs: {
     today: 'Dziś',
+    plans: 'Plany',
     profile: 'Profil',
+  },
+  plansTab: {
+    plans: 'Plany',
+    exercises: 'Ćwiczenia',
+    plansComingTitle: 'Plany treningowe',
+    plansComingMessage: 'Tworzenie planów pojawi się wkrótce.',
   },
   profileScreen: {
     title: 'Profil',
@@ -108,6 +115,29 @@ export const pl = {
     },
   },
   exercises: {
+    searchPlaceholder: 'Szukaj ćwiczenia',
+    showHidden: 'Pokaż ukryte',
+    custom: 'Własne',
+    hidden: 'Ukryte',
+    emptyTitle: 'Brak ćwiczeń',
+    emptyMessage: 'Zmień wyszukiwanie lub filtry.',
+    add: 'Dodaj ćwiczenie',
+    trackingTypes: {
+      weight_reps: 'Ciężar + powtórzenia',
+      bodyweight_reps: 'Masa ciała + powtórzenia',
+      duration: 'Czas',
+      distance_duration: 'Dystans + czas',
+    },
+    equipment: {
+      barbell: 'Sztanga',
+      dumbbell: 'Hantle',
+      machine: 'Maszyna',
+      cable: 'Wyciąg',
+      bodyweight: 'Masa ciała',
+      kettlebell: 'Kettlebell',
+      band: 'Guma',
+      other: 'Inne',
+    },
     errors: {
       nameLength: 'Nazwa musi mieć 2–60 znaków',
       nameTaken: 'Ćwiczenie o tej nazwie już istnieje',

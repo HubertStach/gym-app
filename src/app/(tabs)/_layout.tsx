@@ -4,7 +4,7 @@ import { Tabs } from 'expo-router';
 import { pl } from '@/i18n/pl';
 import { useTheme } from '@/ui';
 
-// shortcut: only tabs whose screens exist; Plany/Kalendarz/Analityka join in T3.2/T6.3/T7.2.
+// shortcut: only tabs whose screens exist; Kalendarz/Analityka join in T6.3/T7.2.
 export default function TabLayout() {
   const { colors } = useTheme();
   return (
@@ -24,6 +24,19 @@ export default function TabLayout() {
           tabBarIcon: ({ focused, size }) => (
             <MaterialCommunityIcons
               name="calendar-today"
+              color={focused ? colors.primary : colors.textMuted}
+              size={size}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="plans"
+        options={{
+          title: pl.tabs.plans,
+          tabBarIcon: ({ focused, size }) => (
+            <MaterialCommunityIcons
+              name="clipboard-list-outline"
               color={focused ? colors.primary : colors.textMuted}
               size={size}
             />
