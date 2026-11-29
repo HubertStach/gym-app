@@ -10,6 +10,7 @@ export { EmptyState } from './EmptyState';
 export { Fab } from './Fab';
 export { IconButton, type IconName } from './IconButton';
 export { ListItem } from './ListItem';
+export { MuscleLegend, MuscleMap, genderForSex, type MuscleMapProps } from './MuscleMap';
 export { NumberField } from './NumberField';
 export { Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';

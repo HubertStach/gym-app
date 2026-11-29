@@ -144,7 +144,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
 ## FAZA V1 — Mapa mięśni
 - [x] V1.1 Biblioteka i mapowanie
   - `src/domain/muscleMap.ts` + testy (pokrycie wszystkich grup z seeda). Odstępstwa: DECISIONS.md.
-- [ ] V1.2 Komponent `MuscleMap`
+- [x] V1.2 Komponent `MuscleMap`
+  - `src/ui/MuscleMap.tsx` (`MuscleMap`, `MuscleLegend`, `genderForSex`), galeria w `/dev-ui`. Test dotknięcia na zamockowanej bibliotece (ścieżki SVG gubią handlery w Jest). [ ] test ręczny: mapa w galerii w obu motywach.
 - [ ] V1.3 Mapa w szczegółach ćwiczenia
 - [ ] V1.4 Mapa w analityce, podsumowaniu i edytorze planu
 

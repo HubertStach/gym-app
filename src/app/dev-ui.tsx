@@ -2,6 +2,7 @@ import { Redirect, Stack } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { exerciseMapData, volumeMapData } from '@/domain/muscleMap';
 import { pl } from '@/i18n/pl';
 import {
   AppText,
@@ -13,6 +14,8 @@ import {
   Fab,
   IconButton,
   ListItem,
+  MuscleLegend,
+  MuscleMap,
   NumberField,
   planColors,
   Screen,
@@ -24,6 +27,21 @@ import {
 } from '@/ui';
 
 const t = pl.devUi;
+
+const EXERCISE_DEMO = exerciseMapData([
+  { muscleGroupId: 'chest', role: 'primary' },
+  { muscleGroupId: 'triceps', role: 'secondary' },
+  { muscleGroupId: 'front_delts', role: 'secondary' },
+]);
+const HEAT_DEMO = volumeMapData(
+  new Map([
+    ['chest', 3],
+    ['lats', 7],
+    ['quads', 12],
+    ['glutes', 18],
+    ['biceps', 25],
+  ]),
+);
 
 // Temporary UI gallery (T0.4); removed from production in T8.4.
 export default function DevUiRoute() {
@@ -111,6 +129,14 @@ function Gallery({
           onPress={() => {}}
         />
         <ListItem title={t.listTitle} />
+      </Card>
+      <Card>
+        <AppText variant="heading">{t.mapExercise}</AppText>
+        <MuscleMap mode="exercise" data={EXERCISE_DEMO} />
+        <MuscleLegend mode="exercise" />
+        <AppText variant="heading">{t.mapHeat}</AppText>
+        <MuscleMap mode="heat" data={HEAT_DEMO} gender="female" />
+        <MuscleLegend mode="heat" />
       </Card>
       <Card>
         <EmptyState
