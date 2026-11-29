@@ -67,6 +67,14 @@ function AppStack() {
           options={{ title: pl.exercisePicker.titles.plan, presentation: 'modal' }}
         />
         <Stack.Screen name="plans/[id]" options={{ title: pl.plans.editorTitle }} />
+        <Stack.Screen
+          name="plans/exercise-config"
+          options={{
+            title: pl.plans.config.title,
+            presentation: 'formSheet',
+            sheetGrabberVisible: true,
+          }}
+        />
         <Stack.Screen name="dev-ui" />
       </Stack.Protected>
     </Stack>

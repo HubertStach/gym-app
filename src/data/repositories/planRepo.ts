@@ -125,6 +125,15 @@ const planExercisesQuery = (db: AppDb, planId: string) =>
     .where(eq(planExercises.planId, planId))
     .orderBy(asc(planExercises.sortOrder));
 
+/** One plan exercise with its exercise (config sheet). */
+const planExerciseDetailQuery = (db: AppDb, id: string) =>
+  db
+    .select({ pe: planExercises, exercise: exercises })
+    .from(planExercises)
+    .innerJoin(exercises, eq(exercises.id, planExercises.exerciseId))
+    .where(eq(planExercises.id, id))
+    .limit(1);
+
 function get(db: AppDb, id: string): PlanWithExercises | null {
   const plan = planQuery(db, id).get();
   if (!plan) return null;
@@ -371,6 +380,7 @@ export const planRepo = {
   lastDoneQuery,
   planQuery,
   planExercisesQuery,
+  planExerciseDetailQuery,
   list,
   get,
   create,

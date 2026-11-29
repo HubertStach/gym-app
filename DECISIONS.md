@@ -144,3 +144,13 @@ Szablon wpisu:
 - Caller: `usePickerResult(onResult)` (`useFocusEffect` + `consume()`).
 - Picker: `presentation: 'modal'`; tytuł zależny od `context` (`plan|workout|swap`).
 - `ExerciseList` dostał `extraData` (FlashList nie odświeża wierszy przy zmianie zaznaczenia bez niego).
+
+## 2026-11-29 — T4.4 Edytor planu
+
+- `weeklySetsPerMuscle` liczy z `setsPerMuscle(items: {exerciseId, sets}[])`; stopka edytora woła `setsPerMuscle` z `targetSets` (jedno wykonanie), analityka (T7) użyje wersji tygodniowej.
+- Pola tekstowe (nazwa, opis, notatka): stan lokalny + `useDebouncedCommit` (300 ms, flush na blur i przy wyjściu z ekranu). Pola liczbowe: zapis przy blur (`NumberField`).
+- Odrzucona wartość (np. min 15 przy max 12) zostaje w polu z błędem i jest dołączana do kolejnej zmiany — zakres 8–12 → 15–20 da się wpisać w dowolnej kolejności.
+- Pusta „własna przerwa” = błąd zakresu (przerwa nie jest opcjonalna).
+- Usunięcie ćwiczenia z planu bez potwierdzenia (łatwo dodać ponownie).
+- Konfiguracja: `presentation: 'formSheet'` z domyślnymi wysokościami (`[1.0]`) i uchwytem.
+- Nazwa ćwiczenia w edytorze nie odświeży się na żywo po jej zmianie w katalogu (live query śledzi tylko `plan_exercises`) — odświeży się po ponownym wejściu.
