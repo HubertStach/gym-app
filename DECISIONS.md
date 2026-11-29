@@ -245,3 +245,11 @@ Szablon wpisu:
 - Dzień bez planu: „Dzień odpoczynku” + „Rozpocznij trening” → arkusz z planami i pustym treningiem.
 - „Ostatni trening”: z `useSessionHistory` (czas, objętość) + liczba nowych rekordów z `useSessionInsights`; tap → szczegóły sesji.
 - `Sheet` (arkusz na RN `Modal`) przeniesiony do `src/ui`; testy ekranów z FAB/arkuszem używają `renderWithSafeArea` (`src/test/render.tsx`).
+
+## 2026-11-29 — T7.1 Zapytania analityczne
+
+- Jedno zapytanie `workingSetsQuery(from, to, exerciseId?)` (ukończone serie robocze z zakończonych sesji, w kolejności sesji) zasila wszystko; grupowanie per ćwiczenie/sesja w czystej `groupByExercise`, agregacje w `src/domain/analytics.ts`. `computeRecords` i `weeklySetsPerMuscle` już były (records.ts, muscleVolume.ts) — `toSetHistory` adaptuje dane.
+- `adherence`: liczy tylko wystąpienia „należne” (wykonane + opuszczone); przyszłe zaplanowane nie obniżają procentu.
+- `weekStreak`: bieżący tydzień bez treningu nie przerywa serii (jeszcze trwa).
+- `sessionsPerWeek` = treningi w zakresie / dni × 7.
+- `seriesChangePct` = zmiana pierwszy → ostatni punkt (mini-trend w „Sile”).

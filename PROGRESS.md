@@ -82,7 +82,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 ## FAZA 7 — Analityka
 
-- [ ] T7.1 Zapytania analityczne
+- [x] T7.1 Zapytania analityczne
+  - `analyticsRepo` (surowe wiersze + grupowanie), `src/domain/analytics.ts` (e1rm/topSet/volume/maxReps/maxDuration series, weeklyVolume, adherence, weekStreak, sessionsPerWeek, seriesChangePct), `src/test/factories.ts`. Test wydajności: 300 sesji / 6000 serii < 200 ms.
 - [ ] T7.2 Ekran analityki
 - [ ] T7.3 Progres ćwiczenia
 
