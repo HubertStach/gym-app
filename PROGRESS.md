@@ -160,7 +160,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `RestAlarm`, `RestDoneReceiver`, `RestActionReceiver`, zdarzenia `onAction` (KDoc ze scenariuszami). **Kotlin niezbudowany.** [ ] test ręczny: (1) przerwa 30 s z zablokowanym telefonem → wibracja i powiadomienie; (2) to samo po usunięciu aplikacji z ostatnich; (3) +15 s i Pomiń z ekranu blokady; (4) po odblokowaniu ten sam stan timera (wymaga V2.5).
 - [x] V2.4 Live Update (Android 16+)
   - Promocja przez extras, `canPostPromoted`/`openPromotedSettings`. **Kotlin niezbudowany; klucz `shortCriticalText` niepotwierdzony.** [ ] test ręczny (Android 16+): chip z czasem na pasku statusu; rozwinięta karta na ekranie blokady.
-- [ ] V2.5 Integracja z JS i uprawnienia
+- [x] V2.5 Integracja z JS i uprawnienia
+  - Kontroler + hook + ustawienia; usunięty alert przerwy z `expo-notifications`; testy (kontroler, `buildLiveContent`, hook, ustawienia). [ ] test ręczny: pełny trening z zablokowanym telefonem między seriami (patrz testy ręczne V2.2–V2.4).
 
 ## FAZA V3 — Widżet
 - [ ] V3.1 Instalacja i widżet „hello”

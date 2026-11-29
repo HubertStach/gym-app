@@ -415,3 +415,13 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - `canPostPromoted()` = `NotificationManager.canPostPromotedNotifications()` (SDK ≥ 36, inaczej `false`); `openPromotedSettings()` = `Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS`, z fallbackiem na ustawienia powiadomień aplikacji.
 - `compileSdk` = 37 (domyślne w RN 0.88), więc `expo-build-properties` niepotrzebne.
 - Gdy system odmówi promocji, powiadomienie działa jak zwykłe ongoing (bez błędów).
+
+## 2026-11-29 — V2.5 Integracja z JS
+
+- Architektura: `createLiveNotificationSync` (`features/workout/liveNotification.ts`, bez Reacta, testowany na mocku modułu) + `useLiveNotification`/`LiveNotificationSync` zamontowane w root layout. `restEndsAt` w `workoutUiStore` = źródło prawdy; zmiana w store → `startRest`/`adjustRest` (różnica całkowita i ≤ 30 s = „±15 s”) /`endRest`. Akcja z ekranu blokady (zdarzenie `onAction` lub `getState()` przy powrocie z tła) wygrywa, gdy `lastNativeActionAt` > ostatniej zmiany po stronie JS; zmiana store z natywnej strony nie odbija się echem (`knownEndsAt` ustawiane przed zapisem do store).
+- `buildLiveContent(session, now, texts)` — bez parametru `uiState` z planu (nic go nie używa); teksty przekazywane z `pl.workout.live` (domena bez i18n). Podtytuł „7/18 serii · 42 min” liczy tylko serie robocze; odświeżany po każdej zmianie serii i co minutę.
+- `showWorkout` w Kotlinie nie przerywa trwającej przerwy (zmiana względem V2.3), więc JS może odświeżać treść po każdej serii.
+- Po zabiciu procesu aplikacji w trakcie przerwy pierwszy `setSession` odtwarza timer ze stanu natywnego (`getState()`).
+- Usunięto z v1 (T8.3a): `scheduleRestEnd/cancelRestEnd/REST_ID`, kanał `rest`, ustawienie `restAlerts` i jego teksty (przypomnienia T8.3b zostają). Nowe ustawienia: `liveNotificationEnabled` (domyślnie włączone), `liveNotificationAsked`.
+- Zgoda na powiadomienia: przy pierwszym treningu `Alert` z wyjaśnieniem → `ensurePermission()` (raz; przełącznik w ustawieniach pyta ponownie). Na Androidzie 16+ wiersz „Live Update” w ustawieniach pojawia się, gdy `canPostPromoted()` = false.
+- Testu `hide` po `discard` w komponencie nie ma — `useLiveQuery` w Jest nie powiadamia o zmianach; zakończenie sesji → `hide` pokryte testem kontrolera.

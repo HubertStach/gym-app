@@ -9,8 +9,10 @@ export type Settings = {
   weekStartsOn: 1 | 7;
   theme: 'system' | 'light' | 'dark';
   seedVersion: number;
-  /** Local notification when a rest ends while the app is in the background. */
-  restAlerts: boolean;
+  /** Lock-screen notification with the workout chronometer / rest countdown (default on). */
+  liveNotificationEnabled: boolean;
+  /** The notification-permission explainer was shown once (first workout). */
+  liveNotificationAsked: boolean;
   /** Reminder on training days at `reminderTime` ("HH:mm"). */
   reminderEnabled: boolean;
   reminderTime: string;

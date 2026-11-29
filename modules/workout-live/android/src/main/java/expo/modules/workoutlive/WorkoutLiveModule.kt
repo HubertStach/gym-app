@@ -51,14 +51,14 @@ class WorkoutLiveModule : Module() {
 
     Function("showWorkout") { p: ShowWorkoutParams ->
       val s = WorkoutLiveStore.update(context) {
+        // a running rest survives content refreshes (the JS adapter refreshes after every set)
         it.copy(
-          mode = "workout",
+          mode = if (it.mode == "rest") "rest" else "workout",
           sessionId = p.sessionId,
           title = p.title,
           subtitle = p.subtitle,
           startedAt = p.startedAt.toLong(),
           colorArgb = p.colorArgb.toLong().toInt(),
-          restEndsAt = null,
         )
       }
       WorkoutNotifications.render(context, s)

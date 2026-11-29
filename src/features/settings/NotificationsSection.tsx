@@ -1,5 +1,6 @@
+import WorkoutLive from '@modules/workout-live';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { useSetting } from '@/data/hooks/useSetting';
 import { DEFAULT_REMINDER_TIME, settingsRepo } from '@/data/repositories/settingsRepo';
@@ -7,12 +8,12 @@ import { runRepo } from '@/data/run';
 import { parseTime } from '@/domain/reminders';
 import { ensurePermission } from '@/features/notifications/notifications';
 import { pl } from '@/i18n/pl';
-import { AppText, Card, spacing, Switch, TextField } from '@/ui';
+import { AppText, Button, Card, spacing, Switch, TextField } from '@/ui';
 
 const t = pl.settings;
 
 /** Turning a feature on asks for permission first; denied → stays off. */
-async function enable(key: 'restAlerts' | 'reminderEnabled', on: boolean) {
+async function enable(key: 'liveNotificationEnabled' | 'reminderEnabled', on: boolean) {
   if (on && !(await ensurePermission().catch(() => false))) {
     Alert.alert(t.permissionDenied);
     return;
@@ -21,7 +22,7 @@ async function enable(key: 'restAlerts' | 'reminderEnabled', on: boolean) {
 }
 
 export function NotificationsSection() {
-  const restAlerts = useSetting('restAlerts', false);
+  const liveNotification = useSetting('liveNotificationEnabled', true);
   const reminderEnabled = useSetting('reminderEnabled', false);
   const reminderTime = useSetting('reminderTime', DEFAULT_REMINDER_TIME);
   const [timeText, setTimeText] = useState(reminderTime);
@@ -37,14 +38,28 @@ export function NotificationsSection() {
     <Card>
       <AppText variant="heading">{t.notifications}</AppText>
       <View style={styles.row}>
-        <AppText style={styles.flex}>{t.restAlerts}</AppText>
+        <AppText style={styles.flex}>{t.liveNotification}</AppText>
         <Switch
-          testID="settings-rest-alerts"
-          accessibilityLabel={t.restAlerts}
-          value={restAlerts}
-          onValueChange={(on) => void enable('restAlerts', on)}
+          testID="settings-live-notification"
+          accessibilityLabel={t.liveNotification}
+          value={liveNotification}
+          onValueChange={(on) => void enable('liveNotificationEnabled', on)}
         />
       </View>
+      <AppText variant="caption">{t.liveNotificationHint}</AppText>
+      {Platform.OS === 'android' &&
+      Number(Platform.Version) >= 36 &&
+      !WorkoutLive.canPostPromoted() ? (
+        <View style={styles.row}>
+          <AppText style={styles.flex}>{t.livePromoted}</AppText>
+          <Button
+            testID="settings-live-promoted"
+            variant="secondary"
+            title={t.livePromotedOpen}
+            onPress={() => WorkoutLive.openPromotedSettings()}
+          />
+        </View>
+      ) : null}
       <View style={styles.row}>
         <AppText style={styles.flex}>{t.reminders}</AppText>
         <Switch

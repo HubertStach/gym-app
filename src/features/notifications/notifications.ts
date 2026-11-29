@@ -15,33 +15,20 @@ import type { Reminder } from '@/domain/reminders';
 import { pl } from '@/i18n/pl';
 
 const t = pl.notifications;
-export const REST_ID = 'rest-end';
 const REMINDER_PREFIX = 'reminder-';
-const CHANNEL_REST = 'rest';
 const CHANNEL_REMINDERS = 'reminders';
 
-/**
- * Once at startup: Android channels and the foreground policy. While the app is open the
- * rest bar vibrates itself, so the rest notification is shown only in the background.
- */
+/** Once at startup: Android channel for reminders and the foreground policy (reminders are shown). */
 export async function configureNotifications(): Promise<void> {
   setNotificationHandler({
-    handleNotification: async (n) => {
-      const isRest = n.request.identifier === REST_ID;
-      return {
-        shouldShowBanner: !isRest,
-        shouldShowList: !isRest,
-        shouldPlaySound: false,
-        shouldSetBadge: false,
-      };
-    },
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
   });
   if (Platform.OS === 'android') {
-    await setNotificationChannelAsync(CHANNEL_REST, {
-      name: t.channelRest,
-      importance: AndroidImportance.HIGH,
-      vibrationPattern: [0, 300, 200, 300],
-    });
     await setNotificationChannelAsync(CHANNEL_REMINDERS, {
       name: t.channelReminders,
       importance: AndroidImportance.DEFAULT,
@@ -55,26 +42,6 @@ export async function ensurePermission(): Promise<boolean> {
   if (current.granted) return true;
   if (!current.canAskAgain) return false;
   return (await requestPermissionsAsync()).granted;
-}
-
-/** Replaces the pending rest notification. */
-export async function scheduleRestEnd(endsAt: number): Promise<void> {
-  await cancelScheduledNotificationAsync(REST_ID);
-  await scheduleNotificationAsync({
-    identifier: REST_ID,
-    content: { title: t.restTitle, body: t.restBody, sound: true },
-    // shortcut: bestEffort delivery (Android may delay it a little); exact timing needs
-    // the SCHEDULE_EXACT_ALARM permission — add it if users report late alerts.
-    trigger: {
-      type: SchedulableTriggerInputTypes.DATE,
-      date: endsAt,
-      channelId: CHANNEL_REST,
-    },
-  });
-}
-
-export async function cancelRestEnd(): Promise<void> {
-  await cancelScheduledNotificationAsync(REST_ID);
 }
 
 /** Cancels previously scheduled reminders (by id prefix) and schedules `reminders`. */

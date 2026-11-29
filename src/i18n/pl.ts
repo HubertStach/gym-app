@@ -359,6 +359,19 @@ export const pl = {
       done: 'Gotowe',
       notFound: 'Nie znaleziono treningu',
     },
+    live: {
+      defaultTitle: 'Trening',
+      progress: (done: number, total: number, minutes: number) =>
+        `${done}/${total} serii · ${minutes} min`,
+      next: (label: string) => `Następnie: ${label}`,
+      repsOnly: (reps: number) => `${reps} powt.`,
+      seconds: (sec: number) => `${sec} s`,
+      permissionTitle: 'Timer przerwy na ekranie blokady',
+      permissionMessage:
+        'GymApp pokaże w powiadomieniu czas treningu i odliczanie przerwy, także przy zablokowanym telefonie. Potrzebuje do tego zgody na powiadomienia.',
+      permissionAllow: 'Zezwól',
+      permissionLater: 'Nie teraz',
+    },
     rest: {
       label: 'Przerwa',
       done: 'Koniec przerwy',
@@ -388,11 +401,8 @@ export const pl = {
     notes: 'Notatka',
   },
   notifications: {
-    restTitle: 'Koniec przerwy',
-    restBody: 'Czas na kolejną serię 💪',
     reminderTitle: (names: string) => `Dziś trening: ${names}`,
     reminderBody: 'Otwórz GymApp, aby rozpocząć.',
-    channelRest: 'Timer przerwy',
     channelReminders: 'Przypomnienia o treningu',
   },
   settings: {
@@ -406,7 +416,11 @@ export const pl = {
     theme: 'Motyw',
     themes: { system: 'Systemowy', light: 'Jasny', dark: 'Ciemny' },
     notifications: 'Powiadomienia',
-    restAlerts: 'Koniec przerwy (gdy aplikacja jest w tle)',
+    liveNotification: 'Timer na ekranie blokady',
+    liveNotificationHint:
+      'Powiadomienie z czasem treningu i odliczaniem przerwy. Jeśli treść nie jest widoczna na ekranie blokady: Ustawienia → Powiadomienia → Ekran blokady → Pokaż całą treść.',
+    livePromoted: 'Live Update na ekranie blokady (Android 16+)',
+    livePromotedOpen: 'Włącz',
     reminders: 'Przypomnienie w dni treningowe',
     reminderTime: 'Godzina (GG:MM)',
     reminderTimeInvalid: 'Podaj godzinę w formacie GG:MM',

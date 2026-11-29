@@ -9,15 +9,8 @@ import { settingsRepo } from '@/data/repositories/settingsRepo';
 import { scheduleRules, workoutPlans } from '@/data/schema';
 import { NotificationsSection } from '@/features/settings/NotificationsSection';
 import { pl } from '@/i18n/pl';
-import { useWorkoutUiStore } from '@/stores/workoutUiStore';
 
-import {
-  configureNotifications,
-  ensurePermission,
-  REST_ID,
-  scheduleRestEnd,
-  syncReminders,
-} from '../notifications';
+import { configureNotifications, ensurePermission, syncReminders } from '../notifications';
 import { NotificationSync } from '../NotificationSync';
 
 jest.mock('@/data/db', () => ({
@@ -32,35 +25,26 @@ const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
 beforeEach(() => {
   jest.clearAllMocks();
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  useWorkoutUiStore.getState().skip();
   db.delete(scheduleRules).run();
   db.delete(workoutPlans).run();
-  for (const k of ['restAlerts', 'reminderEnabled'] as const) settingsRepo.set(db, k, false);
+  for (const k of ['liveNotificationEnabled', 'reminderEnabled'] as const)
+    settingsRepo.set(db, k, false);
 });
 
 describe('notification service', () => {
-  test('rest notification replaces the previous one at restEndsAt', async () => {
-    await scheduleRestEnd(1_000_000);
-    expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledWith(REST_ID);
-    expect(scheduled()[0]).toMatchObject({
-      identifier: REST_ID,
-      trigger: { type: 'date', date: 1_000_000, channelId: 'rest' },
-    });
-  });
-
   test('reminder sync cancels old reminders only, then schedules new ones', async () => {
     jest
       .mocked(N.getAllScheduledNotificationsAsync)
       .mockResolvedValueOnce([
         { identifier: 'reminder-2026-12-01' },
-        { identifier: REST_ID },
+        { identifier: 'other-id' },
       ] as never);
     const at = new Date(2026, 11, 2, 17);
     await syncReminders([
       { id: 'reminder-2026-12-02', date: '2026-12-02', at, planNames: ['A', 'B'] },
     ]);
     expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledWith('reminder-2026-12-01');
-    expect(N.cancelScheduledNotificationAsync).not.toHaveBeenCalledWith(REST_ID);
+    expect(N.cancelScheduledNotificationAsync).not.toHaveBeenCalledWith('other-id');
     expect(scheduled()[0]).toMatchObject({
       identifier: 'reminder-2026-12-02',
       content: { title: pl.notifications.reminderTitle('A, B') },
@@ -68,13 +52,12 @@ describe('notification service', () => {
     });
   });
 
-  test('foreground: rest notification hidden (in-app bar), others shown', async () => {
+  test('foreground: reminders are shown as banners', async () => {
     await configureNotifications();
     const handler = jest.mocked(N.setNotificationHandler).mock.calls[0]![0]!;
-    const decide = (identifier: string) =>
-      handler.handleNotification({ request: { identifier } } as never);
-    await expect(decide(REST_ID)).resolves.toMatchObject({ shouldShowBanner: false });
-    await expect(decide('reminder-x')).resolves.toMatchObject({ shouldShowBanner: true });
+    await expect(
+      handler.handleNotification({ request: { identifier: 'reminder-x' } } as never),
+    ).resolves.toMatchObject({ shouldShowBanner: true });
   });
 
   test('permission: granted, asked, or not askable', async () => {
@@ -93,31 +76,6 @@ describe('notification service', () => {
 });
 
 describe('NotificationSync', () => {
-  test('rest: scheduled while enabled and running, cancelled on skip', async () => {
-    settingsRepo.set(db, 'restAlerts', true);
-    await render(<NotificationSync />);
-    await flush();
-    const endsAt = Date.now() + 90_000;
-    await act(() => useWorkoutUiStore.setState({ restEndsAt: endsAt, restTotalSec: 90 }));
-    await flush();
-    expect(scheduled().find((r) => r.identifier === REST_ID)?.trigger).toMatchObject({
-      date: endsAt,
-    });
-
-    jest.clearAllMocks();
-    await act(() => useWorkoutUiStore.getState().skip());
-    await flush();
-    expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledWith(REST_ID);
-    expect(N.scheduleNotificationAsync).not.toHaveBeenCalled();
-  });
-
-  test('rest alerts off: nothing scheduled', async () => {
-    await render(<NotificationSync />);
-    await act(() => useWorkoutUiStore.getState().start(60, Date.now()));
-    await flush();
-    expect(scheduled().filter((r) => r.identifier === REST_ID)).toEqual([]);
-  });
-
   test('reminders: training days of the next 14 days at the set time', async () => {
     const planId = planRepo.create(db, { name: 'Push', color: 'red' });
     scheduleRepo.createRule(db, {
@@ -147,9 +105,9 @@ describe('settings toggles', () => {
       .mockResolvedValueOnce({ granted: false, canAskAgain: true } as never);
     jest.mocked(N.requestPermissionsAsync).mockResolvedValueOnce({ granted: false } as never);
     await render(<NotificationsSection />);
-    await fireEvent(screen.getByTestId('settings-rest-alerts'), 'valueChange', true);
+    await fireEvent(screen.getByTestId('settings-live-notification'), 'valueChange', true);
     await flush();
-    expect(settingsRepo.get(db, 'restAlerts', false)).toBe(false);
+    expect(settingsRepo.get(db, 'liveNotificationEnabled', true)).toBe(false);
     expect(Alert.alert).toHaveBeenCalledWith(pl.settings.permissionDenied);
 
     await fireEvent(screen.getByTestId('settings-reminders'), 'valueChange', true);
