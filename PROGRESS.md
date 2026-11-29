@@ -91,7 +91,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 ## FAZA 8 — Dopracowanie i wydanie
 
-- [ ] T8.1 Backup (eksport/import)
+- [x] T8.1 Backup (eksport/import)
+  - `backupService` (surowe wiersze wszystkich tabel), sekcja w nowym ekranie `settings` (reszta ustawień w T8.2), link w Profilu. Testy: round-trip przez JSON (AC), uszkodzone pliki i naruszenie FK nie zmieniają bazy (AC), UI eksportu/importu. Udostępnianie i wybór pliku na urządzeniu — do sprawdzenia na telefonie.
 - [ ] T8.2 Ustawienia
 - [ ] T8.3 Powiadomienia
 - [ ] T8.4 Jakość UX

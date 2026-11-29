@@ -88,6 +88,7 @@ function AppStack() {
         <Stack.Screen name="schedule/rules" options={{ title: pl.schedule.rulesTitle }} />
         <Stack.Screen name="schedule/rule-edit" options={{ title: pl.schedule.ruleNewTitle }} />
         <Stack.Screen name="analytics/exercise/[id]" options={{ title: pl.analytics.title }} />
+        <Stack.Screen name="settings" options={{ title: pl.settings.title }} />
         <Stack.Screen name="dev-ui" />
       </Stack.Protected>
     </Stack>

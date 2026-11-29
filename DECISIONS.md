@@ -271,3 +271,12 @@ Szablon wpisu:
 - Metryki (`progressMetrics`): z powtórzeniami → e1RM / najcięższa seria / objętość / maks. powtórzeń; BW bez wagi ciała w którejkolwiek sesji → maks. powtórzeń / najcięższa (bez e1RM i objętości, które wymagają wagi ciała) + podpowiedź; czas i cardio → najdłuższy czas.
 - Rekordy i ostatnie wykonania to wspólne karty (`ExerciseHistoryCards`) — na ekranie progresu (10 sesji) i w szczegółach ćwiczenia (3 sesje), tap → szczegóły sesji.
 - Teksty placeholderów z T3.3 usunięte z `pl.ts`.
+
+## 2026-11-29 — T8.1 Backup
+
+- Pakiety `expo-file-system@~58.0.15`, `expo-sharing@~58.0.24`, `expo-document-picker@~58.0.5` (wersje z `bundledNativeModules.json`, `npm i`). Plik: nowe API `File`/`Paths.cache`.
+- Eksport = **surowe wartości SQLite** (`select *`: ms epoch, 0/1, tekst JSON) każdej tabeli, nie obiekty Drizzle — dokładny round-trip bez konwersji dat/booleanów/JSON. Kolejność tabel wg FK (rodzice → dzieci).
+- `schemaVersion` = liczba zastosowanych migracji (`__drizzle_migrations`). Import tylko do tej samej wersji schematu (kopia ze starszej wersji aplikacji wymagałaby migracji danych — poza MVP).
+- Walidacja: zod (koperta + komórki string/number/null), znane tabele i kolumny (`pragma_table_info`), potem import w jednej transakcji; każdy błąd (też naruszenie FK) → `BackupInvalidError` i rollback.
+- Import zastępuje wszystko, także katalog ćwiczeń i ustawienia (z kopii).
+- Ekran `settings` powstaje teraz z sekcją backupu; link „Ustawienia” w Profilu.

@@ -383,6 +383,23 @@ export const pl = {
     noSets: 'Brak ukończonych serii',
     notes: 'Notatka',
   },
+  settings: {
+    title: 'Ustawienia',
+    subtitle: 'Jednostki, przerwa, motyw, kopia zapasowa',
+    backup: 'Kopia zapasowa',
+    backupHint: 'Plik JSON ze wszystkimi danymi. Zapisz go np. na Dysku Google.',
+    export: 'Eksportuj dane',
+    import: 'Importuj z pliku',
+    importTitle: 'Zastąpić wszystkie dane?',
+    importMessage: (date: string) =>
+      `Kopia z ${date} zastąpi wszystkie obecne dane w aplikacji. Tej operacji nie można cofnąć.`,
+    importConfirm: 'Zastąp',
+    importDone: 'Dane przywrócone',
+    importInvalid:
+      'Plik jest uszkodzony lub nie jest kopią GymApp. Twoje dane nie zostały zmienione.',
+    exportError: 'Nie udało się wyeksportować danych',
+    shareUnavailable: 'Udostępnianie plików nie jest dostępne na tym urządzeniu.',
+  },
   analytics: {
     title: 'Analityka',
     ranges: { '4w': '4 tyg.', '3m': '3 mies.', '6m': '6 mies.', '1y': 'Rok', all: 'Całość' },

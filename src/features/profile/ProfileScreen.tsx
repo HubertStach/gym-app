@@ -77,7 +77,6 @@ export function ProfileScreen() {
       </Card>
 
       <Card>
-        {/* shortcut: "Ustawienia" (T8.2) link is added with its screen. */}
         <ListItem
           testID="profile-measurements"
           icon="scale-bathroom"
@@ -91,6 +90,13 @@ export function ProfileScreen() {
           title={pl.sessions.historyTitle}
           subtitle={pl.sessions.historySubtitle}
           onPress={() => router.push('/sessions')}
+        />
+        <ListItem
+          testID="profile-settings"
+          icon="cog-outline"
+          title={pl.settings.title}
+          subtitle={pl.settings.subtitle}
+          onPress={() => router.push('/settings')}
         />
       </Card>
     </Screen>
