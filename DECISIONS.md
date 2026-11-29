@@ -154,3 +154,13 @@ Szablon wpisu:
 - Usunięcie ćwiczenia z planu bez potwierdzenia (łatwo dodać ponownie).
 - Konfiguracja: `presentation: 'formSheet'` z domyślnymi wysokościami (`[1.0]`) i uchwytem.
 - Nazwa ćwiczenia w edytorze nie odświeży się na żywo po jej zmianie w katalogu (live query śledzi tylko `plan_exercises`) — odświeży się po ponownym wejściu.
+
+## 2026-11-29 — T5.1 Repozytorium sesji
+
+- „Ostatnie wykonanie” = najnowsza **zakończona** sesja z ≥ 1 ukończoną serią **roboczą** tego ćwiczenia; prefill bierze tylko te serie (rozgrzewka nie przesuwa indeksów).
+- Brak historii: WR → `targetWeightKg`/`repsMax`, BW → `targetWeightKg ?? 0` + `repsMax`, D → `targetDurationSec`, DD → puste.
+- Notatka z `plan_exercises` kopiowana do `session_exercises.notes` (snapshot, jak cele).
+- `addExercise`: liczba serii = tyle, ile ostatnio (min. 1), `restSec` z ustawień, bez celów. `addSet` bez wcześniejszych serii → wartości domyślne typu.
+- `swapExercise`: zachowuje pozycję, przerwę i liczbę serii; czyści cele i `planExerciseId`; serie od nowa z historii nowego ćwiczenia.
+- `finish` przenumerowuje `setIndex` i `sortOrder` po usunięciu nieukończonych.
+- `updateSet` waliduje zakresy (zod): powtórzenia/czas całkowite ≥ 0, ciężar −1000…1000 (ujemny = asysta).

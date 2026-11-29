@@ -56,7 +56,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 ## FAZA 5 — Rejestrowanie treningu
 
-- [ ] T5.1 Repozytorium sesji
+- [x] T5.1 Repozytorium sesji
+  - Dodatkowo `updateNotes`, `updateExerciseNotes` (notatki sesji/ćwiczenia do T5.4). Prefill tylko z ukończonych serii roboczych.
 - [ ] T5.2 Ekran treningu — tabela serii
 - [ ] T5.3 Timer przerwy
 - [ ] T5.4 Akcje treningu, zakończenie i podsumowanie
