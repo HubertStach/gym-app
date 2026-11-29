@@ -4,11 +4,15 @@ import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useActiveSessionRow, useLastPerformances, useSessionFull } from '@/data/hooks/useSession';
+import { useSetting } from '@/data/hooks/useSetting';
 import type { SessionFull } from '@/data/repositories/sessionRepo';
+import { DEFAULT_REST_SEC } from '@/data/repositories/settingsRepo';
 import { pl } from '@/i18n/pl';
+import { useWorkoutUiStore } from '@/stores/workoutUiStore';
 import { AppText, EmptyState, spacing, useTheme } from '@/ui';
 
 import { ExerciseCard } from './ExerciseCard';
+import { RestTimerBar } from './RestTimerBar';
 import { WorkoutHeader } from './WorkoutHeader';
 
 const t = pl.workout;
@@ -46,6 +50,8 @@ function WorkoutBody({ session }: { session: SessionFull }) {
     session.exercises.map((e) => e.exerciseId),
     session.id,
   );
+  const defaultRest = useSetting('defaultRestSec', DEFAULT_REST_SEC);
+  const startRest = useWorkoutUiStore((s) => s.start);
   return (
     <SafeAreaView
       style={[styles.root, { backgroundColor: colors.bg }]}
@@ -63,9 +69,15 @@ function WorkoutBody({ session }: { session: SessionFull }) {
       >
         {session.exercises.length === 0 ? <AppText variant="muted">{t.noExercises}</AppText> : null}
         {session.exercises.map((e) => (
-          <ExerciseCard key={e.id} exercise={e} previous={previous.get(e.exerciseId)} />
+          <ExerciseCard
+            key={e.id}
+            exercise={e}
+            previous={previous.get(e.exerciseId)}
+            onSetCompleted={() => startRest(e.restSec ?? defaultRest, Date.now())}
+          />
         ))}
       </ScrollView>
+      <RestTimerBar />
     </SafeAreaView>
   );
 }

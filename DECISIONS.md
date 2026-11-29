@@ -175,3 +175,11 @@ Szablon wpisu:
 - Numer serii = `setIndex + 1`, rozgrzewka = „R”.
 - Ostatnie wykonania (`useLastPerformances`) nie są live — historia nie zmienia się w trakcie treningu.
 - Ekran: `presentation: 'fullScreenModal'`, własny nagłówek (zamknij ↓, nazwa planu, stoper liczony od `startedAt`).
+
+## 2026-11-29 — T5.3 Timer przerwy
+
+- `adjust(deltaSec, now)` i `start(sec, now)` dostają czas parametrem (testowalne); `adjust` nie przesuwa końca przed `now`. Dodatkowo `restTotalSec` (pasek postępu).
+- `RestTimerBar` odświeża się co 250 ms, a pozostały czas liczy z `restEndsAt − Date.now()` (`restRemainingSec`, zaokrąglenie w górę).
+- Po zerze: `Haptics.notificationAsync(Success)` raz na daną przerwę, pasek znika po 3 s (o ile w międzyczasie nie wystartowała nowa przerwa).
+- Przerwa startuje po ✓ z `session_exercise.restSec`, fallback ustawienie `defaultRestSec` (120 s). Cofnięcie ✓ nie zatrzymuje timera.
+- `useNow` przeniesione do `src/ui` (stoper i timer).

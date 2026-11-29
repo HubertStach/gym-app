@@ -1,20 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { pl } from '@/i18n/pl';
-import { AppText, IconButton, spacing, useTheme } from '@/ui';
+import { AppText, IconButton, spacing, useNow, useTheme } from '@/ui';
 
 import { formatElapsed } from './format';
-
-/** Re-renders every second; elapsed time is derived from the timestamp (survives sleep). */
-function useNow(intervalMs = 1000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
-  return now;
-}
 
 type Props = {
   title: string;

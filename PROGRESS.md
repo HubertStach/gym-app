@@ -60,7 +60,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Dodatkowo `updateNotes`, `updateExerciseNotes` (notatki sesji/ćwiczenia do T5.4). Prefill tylko z ukończonych serii roboczych.
 - [x] T5.2 Ekran treningu — tabela serii
   - Testy RNTL `SetRow` dla 4 typów + ekran (pusty stan, karty, „Poprzednio”). Wejście na ekran (Rozpocznij) dopiero w T5.5; przycisk Zakończ w T5.4. Trwałość ukończonej serii po zabiciu aplikacji — do sprawdzenia na telefonie (zapis od razu w SQLite).
-- [ ] T5.3 Timer przerwy
+- [x] T5.3 Timer przerwy
+  - Testy store (start/adjust/skip, nie schodzi poniżej 0) i `RestTimerBar` na fałszywych zegarach (odliczanie, ±15 s, wibracja raz, chowanie po 3 s, skok czasu jak po powrocie z tła). Wibracja/powrót z tła na urządzeniu — do sprawdzenia na telefonie.
 - [ ] T5.4 Akcje treningu, zakończenie i podsumowanie
 - [ ] T5.5 Start treningu i wznawianie
 - [ ] T5.6 Historia treningów

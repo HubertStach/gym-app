@@ -281,6 +281,15 @@ export const pl = {
     uncomplete: (n: number) => `Cofnij ukończenie serii ${n}`,
     copyPrevious: (text: string) => `Skopiuj poprzednie: ${text}`,
     invalidValue: 'Nieprawidłowa wartość',
+    rest: {
+      label: 'Przerwa',
+      done: 'Koniec przerwy',
+      minus: '−15 s',
+      plus: '+15 s',
+      minusLabel: 'Skróć przerwę o 15 sekund',
+      plusLabel: 'Wydłuż przerwę o 15 sekund',
+      skip: 'Pomiń',
+    },
   },
   onboarding: {
     welcome: 'Witaj w GymApp',
