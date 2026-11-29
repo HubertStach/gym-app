@@ -407,3 +407,11 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Uwaga dla V2.5: `showWorkout` w trakcie przerwy przełącza stan na workout (kasuje `restEndsAt`) — adapter nie może odświeżać treści `showWorkout` podczas przerwy ani po jej końcu bez nowego `startRest`.
 - Alarmy nie przetrwają restartu telefonu (przerwa trwa minuty) — pominięte.
 - Kotlin niezbudowany (brak Android SDK).
+
+## 2026-11-29 — V2.4 Live Update (Android 16+)
+
+- Wg dokumentacji „Create a live update notification”: wymagane `POST_PROMOTED_NOTIFICATIONS` (manifest modułu), `setOngoing(true)`, tytuł, brak `setColorized`/customContentView, kanał ≠ MIN — wszystko spełnione. Prośba o promocję: extra `android.requestPromotedOngoing` (zamiast `setRequestPromotedOngoing` — dokumentacja podaje metodę dla androidx.core 1.17, ale nie dało się tego zweryfikować offline; klucz extras jest udokumentowany i nie grozi błędem kompilacji).
+- Tekst chipa dla przerwy: extra `android.shortCriticalText` = „HH:mm” końca przerwy (wg planu „do 14:32” skrócone, bo zalecane maks. 7 znaków). **Klucz niepotwierdzony** — najwyżej chip pokaże sam chronometr.
+- `canPostPromoted()` = `NotificationManager.canPostPromotedNotifications()` (SDK ≥ 36, inaczej `false`); `openPromotedSettings()` = `Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS`, z fallbackiem na ustawienia powiadomień aplikacji.
+- `compileSdk` = 37 (domyślne w RN 0.88), więc `expo-build-properties` niepotrzebne.
+- Gdy system odmówi promocji, powiadomienie działa jak zwykłe ongoing (bez błędów).

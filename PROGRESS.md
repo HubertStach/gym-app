@@ -158,7 +158,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `WorkoutLiveStore` (SharedPreferences) + `WorkoutNotifications` + moduł. **Kotlin niezbudowany.** [ ] test ręczny: start treningu → rosnący czas na ekranie blokady; ✓ serii → odliczanie przerwy (wymaga V2.5).
 - [x] V2.3 Koniec przerwy (alarm) i akcje z ekranu blokady
   - `RestAlarm`, `RestDoneReceiver`, `RestActionReceiver`, zdarzenia `onAction` (KDoc ze scenariuszami). **Kotlin niezbudowany.** [ ] test ręczny: (1) przerwa 30 s z zablokowanym telefonem → wibracja i powiadomienie; (2) to samo po usunięciu aplikacji z ostatnich; (3) +15 s i Pomiń z ekranu blokady; (4) po odblokowaniu ten sam stan timera (wymaga V2.5).
-- [ ] V2.4 Live Update (Android 16+)
+- [x] V2.4 Live Update (Android 16+)
+  - Promocja przez extras, `canPostPromoted`/`openPromotedSettings`. **Kotlin niezbudowany; klucz `shortCriticalText` niepotwierdzony.** [ ] test ręczny (Android 16+): chip z czasem na pasku statusu; rozwinięta karta na ekranie blokady.
 - [ ] V2.5 Integracja z JS i uprawnienia
 
 ## FAZA V3 — Widżet

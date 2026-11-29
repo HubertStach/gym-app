@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import android.text.format.DateFormat
+import java.util.Date
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
@@ -22,6 +25,10 @@ object WorkoutNotifications {
   const val CHANNEL_LIVE = "workout_live"
   const val NOTIFICATION_ID = 4711
   private const val DEEP_LINK = "gymapp://workout/active"
+  private const val PROMOTED_MIN_SDK = 36
+  private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
+  // unverified key (docs page was truncated): at worst the status-bar chip shows only the chronometer
+  private const val EXTRA_SHORT_CRITICAL_TEXT = "android.shortCriticalText"
 
   fun ensureChannels(ctx: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -72,10 +79,39 @@ object WorkoutNotifications {
         .setContentTitle(s.title)
         .setContentText(s.subtitle)
     }
+    if (Build.VERSION.SDK_INT >= PROMOTED_MIN_SDK) {
+      // Live Update (Android 16+): the system promotes it if it can, otherwise it stays a plain ongoing notification.
+      // Extras instead of builder methods: the keys are stable, the compat method names were not verifiable offline.
+      builder.extras.putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true)
+      if (s.mode == "rest" && restEndsAt != null) {
+        builder.extras.putString(EXTRA_SHORT_CRITICAL_TEXT, DateFormat.format("HH:mm", Date(restEndsAt)).toString())
+      }
+    }
     try {
       nm.notify(NOTIFICATION_ID, builder.build())
     } catch (_: SecurityException) {
       // POST_NOTIFICATIONS not granted: the app asks for it before the first workout (V2.5)
+    }
+  }
+
+  /** Android 16+: may this app post promoted (Live Update) notifications? Always false below. */
+  fun canPostPromoted(ctx: Context): Boolean =
+    Build.VERSION.SDK_INT >= PROMOTED_MIN_SDK &&
+      ctx.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
+
+  /** Opens the system screen where the user enables Live Updates for this app. */
+  fun openPromotedSettings(ctx: Context) {
+    val promoted = Intent(Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS)
+      .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+      ctx.startActivity(promoted)
+    } catch (_: Exception) {
+      ctx.startActivity(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+          .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+      )
     }
   }
 

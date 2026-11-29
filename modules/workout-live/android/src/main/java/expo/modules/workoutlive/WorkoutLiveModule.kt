@@ -110,8 +110,7 @@ class WorkoutLiveModule : Module() {
       )
     }
 
-    // Android 16+ Live Update support arrives in V2.4.
-    Function("canPostPromoted") { false }
-    Function("openPromotedSettings") { }
+    Function("canPostPromoted") { WorkoutNotifications.canPostPromoted(context) }
+    Function("openPromotedSettings") { WorkoutNotifications.openPromotedSettings(context) }
   }
 }
