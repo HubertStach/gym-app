@@ -148,3 +148,22 @@ export function sessionsPerWeek(
   const n = sessionDates.filter((d) => d >= fromKey && d <= toKey).length;
   return (n / days) * 7;
 }
+
+export type StrengthMetric = 'e1rm' | 'reps' | 'duration';
+
+/**
+ * Main progress metric for an exercise: time-based → longest set; bodyweight without a
+ * known bodyweight in every session → most reps (e1RM would be missing); else e1RM.
+ */
+export function strengthMetric(history: readonly ExerciseSession[]): StrengthMetric {
+  const type = history[0]?.trackingType;
+  if (type === 'duration' || type === 'distance_duration') return 'duration';
+  if (type === 'bodyweight_reps' && history.some((h) => h.bodyweightKg == null)) return 'reps';
+  return 'e1rm';
+}
+
+export function metricSeries(history: readonly ExerciseSession[], metric: StrengthMetric) {
+  if (metric === 'duration') return maxDurationSeries(history);
+  if (metric === 'reps') return maxRepsSeries(history);
+  return e1rmSeries(history);
+}

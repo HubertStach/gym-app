@@ -5,8 +5,10 @@ import {
   e1rmSeries,
   maxDurationSeries,
   maxRepsSeries,
+  metricSeries,
   seriesChangePct,
   sessionsPerWeek,
+  strengthMetric,
   toSetHistory,
   topSetSeries,
   volumeSeries,
@@ -113,4 +115,19 @@ test('sessionsPerWeek over a range', () => {
   const dates = ['2026-11-02', '2026-11-04', '2026-11-20', '2026-12-30'];
   expect(sessionsPerWeek(dates, '2026-11-01', '2026-11-28')).toBe(0.75); // 3 in 4 weeks
   expect(sessionsPerWeek([], '2026-11-01', '2026-10-01')).toBe(0);
+});
+
+test('strengthMetric picks e1RM, reps (bodyweight unknown) or duration', () => {
+  const bw = { trackingType: 'bodyweight_reps' as const };
+  expect(strengthMetric([es('2026-11-02', [[80, 5]])])).toBe('e1rm');
+  expect(strengthMetric([es('2026-11-02', [[0, 8]], { ...bw, bodyweightKg: 80 })])).toBe('e1rm');
+  expect(
+    strengthMetric([
+      es('2026-11-02', [[0, 8]], { ...bw, bodyweightKg: 80 }),
+      es('2026-11-09', [[0, 9]], bw),
+    ]),
+  ).toBe('reps');
+  expect(strengthMetric([es('2026-11-02', [], { trackingType: 'duration' })])).toBe('duration');
+  const h = [es('2026-11-02', [[0, 8]], bw)];
+  expect(metricSeries(h, 'reps').map((p) => p.value)).toEqual([8]);
 });

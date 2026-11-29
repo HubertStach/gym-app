@@ -4,7 +4,6 @@ import { router, Tabs } from 'expo-router';
 import { pl } from '@/i18n/pl';
 import { IconButton, useTheme } from '@/ui';
 
-// shortcut: only tabs whose screens exist; Analityka joins in T7.2.
 export default function TabLayout() {
   const { colors } = useTheme();
   return (
@@ -58,6 +57,19 @@ export default function TabLayout() {
           tabBarIcon: ({ focused, size }) => (
             <MaterialCommunityIcons
               name="calendar-month"
+              color={focused ? colors.primary : colors.textMuted}
+              size={size}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="analytics"
+        options={{
+          title: pl.tabs.analytics,
+          tabBarIcon: ({ focused, size }) => (
+            <MaterialCommunityIcons
+              name="chart-line"
               color={focused ? colors.primary : colors.textMuted}
               size={size}
             />

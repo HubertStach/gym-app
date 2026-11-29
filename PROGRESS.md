@@ -84,7 +84,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 - [x] T7.1 Zapytania analityczne
   - `analyticsRepo` (surowe wiersze + grupowanie), `src/domain/analytics.ts` (e1rm/topSet/volume/maxReps/maxDuration series, weeklyVolume, adherence, weekStreak, sessionsPerWeek, seriesChangePct), `src/test/factories.ts`. Test wydajności: 300 sesji / 6000 serii < 200 ms.
-- [ ] T7.2 Ekran analityki
+- [x] T7.2 Ekran analityki
+  - Zakładka Analityka: zakres (4 tyg./3 mies./6 mies./rok/całość) + Siła / Ciało / Objętość / Regularność. `LineChartCard`, `BarChartCard`, `Sparkline`. Testy RNTL: puste stany wszystkich sekcji (AC), dane w sekcjach, wykresy w obu motywach. Trasa `analytics/exercise/[id]` jako placeholder do T7.3. Wygląd wykresów na urządzeniu — do sprawdzenia na telefonie.
 - [ ] T7.3 Progres ćwiczenia
 
 ## FAZA 8 — Dopracowanie i wydanie

@@ -253,3 +253,15 @@ Szablon wpisu:
 - `weekStreak`: bieżący tydzień bez treningu nie przerywa serii (jeszcze trwa).
 - `sessionsPerWeek` = treningi w zakresie / dni × 7.
 - `seriesChangePct` = zmiana pierwszy → ostatni punkt (mini-trend w „Sile”).
+
+## 2026-11-29 — T7.2 Ekran analityki
+
+- Pakiety: `react-native-svg@15.16.0`, `expo-linear-gradient@~58.0.4` (wersje z `bundledNativeModules.json`, `npm i` — `expo install` nie działa na tym Windows), `react-native-gifted-charts@1.4.81` (nowsze 1.4.82/83 mają < 2 tygodnie). `expo-doctor` 20/20.
+- Podpowiedź po dotknięciu: zamiast dymka biblioteki — linia tekstu nad wykresem („01.12: 81 kg”), domyślnie ostatni punkt. Prostsze i działa tak samo w obu motywach.
+- Szerokość wykresu z `onLayout`, odstęp punktów dopasowany do szerokości (bez przewijania), do 5 etykiet dat na osi X.
+- `LineChart` z `animateTogether`, `BarChart` z `animationDuration={0}` — domyślne animacje odpalają opóźnione timery (także w testach po ich zakończeniu).
+- „Siła”: ćwiczenia z zakresu (najczęstsze najpierw), metryka wg typu (`strengthMetric`: e1RM; BW bez wagi ciała → maks. powtórzeń; czas → maks. czas), mini-trend (`Sparkline` na `react-native-svg`) i zmiana % pierwszy → ostatni.
+- „Ciało”: wykres wagi z zakresu + średnia 7-dniowa; zmiany 30/90 dni i BMI liczone z całej historii (punkt odniesienia może być sprzed zakresu); obwody wg wybranej metryki.
+- „Objętość”: serie na partię — ten tydzień vs średnia tygodniowa z zakresu (słupki parami, średnia wyszarzona); objętość tygodniowa.
+- „Regularność”: wykonane vs zaplanowane (tylko należne), seria tygodni (z całej historii), treningi/tydzień, wykres treningów w tygodniach (maks. 26 ostatnich).
+- „Całość” zaczyna się od pierwszego zakończonego treningu (bez danych: rok wstecz).
