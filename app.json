@@ -67,7 +67,20 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "platforms": ["android"],
-    "backgroundColor": "#0E0E10"
+    "platforms": [
+      "android"
+    ],
+    "backgroundColor": "#0E0E10",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "21aec863-e7fe-4637-8de8-9bdd5c3d4fbc"
+      }
+    },
+    "owner": "hubertstach"
   }
 }
