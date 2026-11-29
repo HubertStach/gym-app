@@ -22,6 +22,13 @@
       "when": 1795957680636,
       "tag": "0002_plan_color_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795962384705,
+      "tag": "0003_sour_silver_fox",
+      "breakpoints": true
     }
   ]
 }

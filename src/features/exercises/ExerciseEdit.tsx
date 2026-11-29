@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useExercise, useExerciseUsage, useMuscleGroups } from '@/data/hooks/useExercises';
+import { useSetting, useWeightUnit } from '@/data/hooks/useSetting';
 import {
   makeExerciseInputSchema,
   type ExerciseInput,
@@ -15,7 +16,13 @@ import {
   TrackingTypeLockedError,
   type ExerciseWithMuscles,
 } from '@/data/repositories/exerciseRepo';
+import {
+  DEFAULT_INCREMENTS,
+  resolveIncrements,
+  type Equipment,
+} from '@/data/repositories/settingsRepo';
 import { runRepo } from '@/data/run';
+import { formatWeightValue } from '@/domain/units';
 import type { MuscleGroup } from '@/data/types';
 import { pl } from '@/i18n/pl';
 import { usePickerStore } from '@/stores/pickerStore';
@@ -29,6 +36,7 @@ import {
   spacing,
   TextField,
   useTheme,
+  WeightField,
 } from '@/ui';
 
 import { EQUIPMENT_OPTIONS, TRACKING_OPTIONS } from './meta';
@@ -98,10 +106,13 @@ function ExerciseForm({
         existing?.muscles.filter((m) => m.role === 'primary').map((m) => m.muscleGroupId) ?? [],
       secondary:
         existing?.muscles.filter((m) => m.role === 'secondary').map((m) => m.muscleGroupId) ?? [],
+      weightIncrementKg: existing?.weightIncrementKg ?? null,
       notes: existing?.notes ?? '',
     },
   });
   const primary = useWatch({ control, name: 'primary' });
+  const equipment = useWatch({ control, name: 'equipment' });
+  const trackingType = useWatch({ control, name: 'trackingType' });
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const save = handleSubmit((v) => {
@@ -177,6 +188,20 @@ function ExerciseForm({
           />
         )}
       />
+      {hasLoad(trackingType) ? (
+        <Controller
+          control={control}
+          name="weightIncrementKg"
+          render={({ field, fieldState }) => (
+            <IncrementField
+              equipment={equipment}
+              valueKg={field.value ?? null}
+              onChangeKg={field.onChange}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+      ) : null}
       <Controller
         control={control}
         name="primary"
@@ -231,6 +256,39 @@ function ExerciseForm({
   );
 }
 
+const hasLoad = (type: string) => type === 'weight_reps' || type === 'bodyweight_reps';
+
+/** Progression step; the placeholder shows the default for the equipment. */
+function IncrementField({
+  equipment,
+  valueKg,
+  onChangeKg,
+  error,
+}: {
+  equipment: Equipment;
+  valueKg: number | null;
+  onChangeKg: (kg: number | null) => void;
+  error?: string;
+}) {
+  const unit = useWeightUnit();
+  const defaults = resolveIncrements(useSetting('defaultIncrements', {}));
+  return (
+    <View style={styles.group}>
+      <WeightField
+        testID="exercise-increment"
+        label={`${t.weightIncrement} (${unit})`}
+        unit={unit}
+        valueKg={valueKg}
+        onChangeKg={onChangeKg}
+        commitOn="change"
+        placeholder={formatWeightValue(defaults[equipment] ?? DEFAULT_INCREMENTS[equipment], unit)}
+        error={error}
+      />
+      <AppText variant="caption">{t.weightIncrementHint}</AppText>
+    </View>
+  );
+}
+
 function MuscleMultiSelect({
   label,
   groups,
@@ -281,11 +339,19 @@ function MuscleMultiSelect({
 
 function NotesForm({ exercise }: { exercise: ExerciseWithMuscles }) {
   const [notes, setNotes] = useState(exercise.notes ?? '');
+  const [increment, setIncrement] = useState(exercise.weightIncrementKg);
   return (
     <Screen scroll>
       <Stack.Screen options={{ title: t.editNotesTitle }} />
       <AppText variant="heading">{exercise.name}</AppText>
       <AppText variant="muted">{t.builtInNotesOnly}</AppText>
+      {hasLoad(exercise.trackingType) ? (
+        <IncrementField
+          equipment={exercise.equipment}
+          valueKg={increment}
+          onChangeKg={setIncrement}
+        />
+      ) : null}
       <TextField
         testID="exercise-notes-input"
         label={t.notes}
@@ -298,6 +364,7 @@ function NotesForm({ exercise }: { exercise: ExerciseWithMuscles }) {
         title={pl.common.save}
         onPress={() => {
           runRepo(exerciseRepo.updateNotes, exercise.id, notes);
+          runRepo(exerciseRepo.setIncrement, exercise.id, increment);
           router.back();
         }}
       />

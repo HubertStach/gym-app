@@ -138,6 +138,9 @@ export const pl = {
     primary: 'Partie główne',
     secondary: 'Partie pomocnicze',
     noSecondary: 'Brak',
+    weightIncrement: 'Skok ciężaru',
+    weightIncrementHint:
+      'Używany przez podpowiedzi progresji. Puste = domyślny dla sprzętu (Ustawienia).',
     notOnMap: (names: string) => `Bez reprezentacji na mapie: ${names}`,
     name: 'Nazwa',
     notes: 'Notatki',
@@ -183,6 +186,7 @@ export const pl = {
       nameTaken: 'Ćwiczenie o tej nazwie już istnieje',
       primaryRequired: 'Wybierz co najmniej jedną partię główną',
       muscleOverlap: 'Partia nie może być jednocześnie główną i pomocniczą',
+      incrementRange: 'Skok ciężaru: od 0 do 100',
       inUse: 'Ćwiczenie jest używane w planach lub historii — możesz je ukryć',
       builtIn: 'Wbudowanego ćwiczenia nie można usunąć ani zmienić — możesz je ukryć',
       trackingTypeLocked: 'Nie można zmienić typu rejestracji ćwiczenia z historią treningów',
@@ -406,6 +410,22 @@ export const pl = {
     channelReminders: 'Przypomnienia o treningu',
   },
   settings: {
+    training: {
+      barAndPlates: 'Sztanga i talerze',
+      barWeight: 'Waga gryfu',
+      plates: 'Talerze (liczba par)',
+      pairs: (n: number) => `${n} ${n === 1 ? 'para' : 'par'}`,
+      fewer: (w: string) => `Mniej talerzy ${w}`,
+      more: (w: string) => `Więcej talerzy ${w}`,
+      addPlate: 'Dodaj talerz',
+      increments: 'Domyślne skoki ciężaru',
+      incrementsHint:
+        'Krok progresji dla sprzętu. Puste = wartość domyślna; skok można ustawić też w ćwiczeniu.',
+      effective: (w: string) => `Sztanga: ${w}`,
+      autoFill: 'Wpisuj sugestię progresji automatycznie',
+      autoFillHint:
+        'Na starcie treningu serie dostaną sugerowany ciężar zamiast wartości z poprzedniego treningu.',
+    },
     title: 'Ustawienia',
     units: 'Jednostka wagi',
     unitHint: 'Dane są zawsze zapisywane w kg — zmiana dotyczy tylko wyświetlania i wpisywania.',

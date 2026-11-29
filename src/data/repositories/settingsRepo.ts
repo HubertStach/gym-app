@@ -1,7 +1,10 @@
 import { eq } from 'drizzle-orm';
 
 import { appSettings } from '../schema';
-import type { AppDb } from '../types';
+import type { AppDb, Exercise } from '../types';
+
+export type Equipment = Exercise['equipment'];
+export type PlateStock = { weightKg: number; pairs: number };
 
 export type Settings = {
   weightUnit: 'kg' | 'lb';
@@ -13,10 +16,44 @@ export type Settings = {
   liveNotificationEnabled: boolean;
   /** The notification-permission explainer was shown once (first workout). */
   liveNotificationAsked: boolean;
+  /** Empty bar for the plate calculator and warm-ups. */
+  barWeightKg: number;
+  /** Plates the user owns (weight and number of PAIRS). */
+  plateInventory: PlateStock[];
+  /** Progression step per equipment (an exercise can override it). Partial = defaults fill in. */
+  defaultIncrements: Partial<Record<Equipment, number>>;
+  /** Write the progression suggestion into the sets at the start of a workout. */
+  progressionAutoFill: boolean;
   /** Reminder on training days at `reminderTime` ("HH:mm"). */
   reminderEnabled: boolean;
   reminderTime: string;
 };
+
+export const DEFAULT_BAR_KG = 20;
+export const DEFAULT_PLATES: readonly PlateStock[] = [
+  { weightKg: 25, pairs: 2 },
+  { weightKg: 20, pairs: 2 },
+  { weightKg: 15, pairs: 1 },
+  { weightKg: 10, pairs: 2 },
+  { weightKg: 5, pairs: 2 },
+  { weightKg: 2.5, pairs: 2 },
+  { weightKg: 1.25, pairs: 2 },
+];
+export const DEFAULT_INCREMENTS: Readonly<Record<Equipment, number>> = {
+  barbell: 2.5,
+  dumbbell: 2,
+  machine: 5,
+  cable: 2.5,
+  kettlebell: 4,
+  band: 1,
+  other: 1,
+  bodyweight: 2.5,
+};
+
+/** Stored (possibly partial) increments → a complete map. */
+export const resolveIncrements = (
+  stored: Settings['defaultIncrements'],
+): Record<Equipment, number> => ({ ...DEFAULT_INCREMENTS, ...stored });
 
 export const DEFAULT_REMINDER_TIME = '17:00';
 export type SettingKey = keyof Settings;

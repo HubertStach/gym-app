@@ -184,6 +184,7 @@ function create(db: AppDb, input: ExerciseInput, now: Date = new Date()): string
         trackingType: v.trackingType,
         equipment: v.equipment,
         notes: v.notes,
+        weightIncrementKg: v.weightIncrementKg,
         isCustom: true,
         createdAt: now,
         updatedAt: now,
@@ -210,6 +211,7 @@ function update(db: AppDb, id: string, input: ExerciseInput, now: Date = new Dat
         trackingType: v.trackingType,
         equipment: v.equipment,
         notes: v.notes,
+        weightIncrementKg: v.weightIncrementKg,
         updatedAt: now,
       })
       .where(eq(exercises.id, id))
@@ -222,6 +224,15 @@ function update(db: AppDb, id: string, input: ExerciseInput, now: Date = new Dat
 function updateNotes(db: AppDb, id: string, notes: string | null, now: Date = new Date()): void {
   db.update(exercises)
     .set({ notes: notes?.trim() || null, updatedAt: now })
+    .where(eq(exercises.id, id))
+    .run();
+}
+
+/** Progression step (kg), editable on every exercise; null = default for the equipment. */
+function setIncrement(db: AppDb, id: string, kg: number | null, now: Date = new Date()): void {
+  if (kg != null && !(kg > 0 && kg <= 100)) throw new RangeError('increment out of range');
+  db.update(exercises)
+    .set({ weightIncrementKg: kg, updatedAt: now })
     .where(eq(exercises.id, id))
     .run();
 }
@@ -253,6 +264,7 @@ function remove(db: AppDb, id: string): void {
 
 export const exerciseRepo = {
   buildList,
+  setIncrement,
   exercisesQuery,
   musclesQuery,
   muscleGroupsQuery,

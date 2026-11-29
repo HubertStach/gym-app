@@ -41,6 +41,13 @@ export function makeExerciseInputSchema(takenNames: readonly string[]) {
       equipment: z.enum(EQUIPMENT),
       primary: z.array(z.string()).min(1, { error: e.primaryRequired }),
       secondary: z.array(z.string()),
+      /** Progression step in kg; null = default for the equipment. */
+      weightIncrementKg: z
+        .number()
+        .positive({ error: e.incrementRange })
+        .max(100, { error: e.incrementRange })
+        .nullish()
+        .transform((v) => v ?? null),
       notes: z
         .string()
         .nullish()

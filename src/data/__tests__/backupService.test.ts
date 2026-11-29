@@ -42,7 +42,7 @@ function fullDb(): AppDb {
 test('AC: round trip — export → empty DB → import → identical data', () => {
   const source = fullDb();
   const backup = backupService.exportAll(source, now);
-  expect(backup).toMatchObject({ app: 'gymapp', schemaVersion: 3 });
+  expect(backup).toMatchObject({ app: 'gymapp', schemaVersion: 4 });
   expect(backup.data.set_entries).toHaveLength(5 * 5 * 4);
 
   // through JSON text, as on the device

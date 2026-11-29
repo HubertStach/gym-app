@@ -78,6 +78,7 @@ export const exercises = sqliteTable(
     isCustom: bool('is_custom').notNull().default(false),
     isArchived: bool('is_archived').notNull().default(false),
     notes: text('notes'),
+    weightIncrementKg: real('weight_increment_kg'), // null = domyślny dla sprzętu (ustawienia)
     createdAt: ts('created_at').notNull(),
     updatedAt: ts('updated_at').notNull(),
   },
@@ -128,6 +129,7 @@ export const planExercises = sqliteTable(
     targetDurationSec: integer('target_duration_sec'), // dla duration
     restSec: integer('rest_sec').notNull().default(120),
     notes: text('notes'),
+    supersetGroup: text('superset_group'), // np. 'A'; null = brak superserii
   },
   (t) => [index('plan_exercises_plan_idx').on(t.planId)],
 );
@@ -189,6 +191,7 @@ export const sessionExercises = sqliteTable(
     targetRepsMin: integer('target_reps_min'), // snapshot celów
     targetRepsMax: integer('target_reps_max'),
     notes: text('notes'),
+    supersetGroup: text('superset_group'), // snapshot z planu
   },
   (t) => [
     index('session_exercises_session_idx').on(t.sessionId),

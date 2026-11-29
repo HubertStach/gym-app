@@ -172,7 +172,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `model.ts`, `TodayWidget`, `WeekWidget`, trasa `workout/start` + `startFromLink` (testy), render przez prawdziwy `buildWidgetTree`. **Niesprawdzone na urządzeniu.** [ ] test ręczny: Rozpocznij na widżecie przy zamkniętej aplikacji otwiera trening z właściwego planu; po ✓ serii widżet pokazuje postęp; po północy nowy dzień.
 
 ## FAZA V4 — Inteligentny trening
-- [ ] V4.1 Migracja B i ustawienia
+- [x] V4.1 Migracja B i ustawienia
+  - Migracja 0003, ustawienia, pole skoku w ćwiczeniu, sekcja w Ustawieniach, testy (migracja z danymi, repo, UI). Odstępstwa: DECISIONS.md.
 - [ ] V4.2 Podpowiedzi progresji
 - [ ] V4.3 Generator serii rozgrzewkowych
 - [ ] V4.4 Kalkulator talerzy

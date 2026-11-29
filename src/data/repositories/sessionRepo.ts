@@ -270,6 +270,7 @@ function insertSessionExercise(
       targetRepsMin: plan?.repsMin ?? null,
       targetRepsMax: plan?.repsMax ?? null,
       notes: plan?.notes ?? null,
+      supersetGroup: plan?.supersetGroup ?? null,
     })
     .run();
   const last = getLastPerformance(db, exercise.id)?.sets ?? [];

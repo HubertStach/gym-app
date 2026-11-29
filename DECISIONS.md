@@ -452,3 +452,10 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Objętość w widżetach zawsze w kg (snapshot nie niesie jednostki wagi).
 - `previewImage` nadal pominięty (brak grafik podglądu) — widżet w pickerze pokaże układ początkowy.
 - Test ręczny: „Rozpocznij” z widżetu przy zamkniętej aplikacji, postęp serii po wyjściu z aplikacji (≤ kilka s), nowy dzień po północy.
+
+## 2026-11-29 — V4.1 Migracja B i ustawienia
+
+- Migracja `0003_sour_silver_fox.sql` (wygenerowana): `exercises.weight_increment_kg`, `plan_exercises.superset_group`, `session_exercises.superset_group` — test sprawdza, że istniejące wiersze zostają nietknięte. `sessionRepo.start` kopiuje `supersetGroup` z planu. Backup: `schemaVersion` = liczba migracji (teraz 4), więc kopie z wcześniejszych wersji się nie wczytają — zrób nową po aktualizacji.
+- Nowe klucze `app_settings`: `barWeightKg`, `plateInventory`, `defaultIncrements` (częściowa mapa + `resolveIncrements` uzupełnia domyślnymi), `progressionAutoFill`; `liveNotification*` już z V2.5. **`widgetSnapshotVersion` pominięty** — wersja jest w samym snapshocie (`v: 1`).
+- Skok ciężaru w ćwiczeniu: pole pokazywane dla `weight_reps` i `bodyweight_reps` (placeholder = domyślny dla sprzętu, w jednostce użytkownika). Wbudowane ćwiczenia mogą go zmieniać (`exerciseRepo.setIncrement`) mimo że reszta edycji to tylko notatki — bez tego progresja dla wyciskania/przysiadu byłaby bez sensu.
+- Ustawienia → `TrainingSection`: waga gryfu, talerze (liczba par ±, dodawanie nowego talerza; 0 par = nieużywany), domyślne skoki per sprzęt, przełącznik `progressionAutoFill` (zachowanie w V4.2).
