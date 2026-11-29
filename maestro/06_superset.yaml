@@ -1,0 +1,42 @@
+appId: com.hubertstach.gymapp
+name: 06 Superseria — łączenie w planie i trening bez przerwy w rundzie
+---
+- launchApp
+- tapOn: "Plany"
+- tapOn: "Push"
+# długie przytrzymanie = tryb zaznaczania, dotknięcie dodaje kolejne ćwiczenie
+- longPressOn:
+    id: "plan-exercise-bench_press"
+- tapOn:
+    id: "plan-exercise-dips"
+- tapOn:
+    id: "plan-join-superset"
+- assertVisible: "Superseria A1"
+- assertVisible: "Superseria A2"
+- back
+- tapOn: "Rozpocznij: Push"
+- assertVisible:
+    id: "superset-A"
+# A1: wyciskanie — bez przerwy, od razu następne ćwiczenie rundy
+- tapOn:
+    id: "set-0-weight"
+- eraseText
+- inputText: "60"
+- tapOn:
+    id: "set-0-check"
+- assertNotVisible:
+    id: "rest-timer"
+# A2: dipy (drugi wiersz o tym samym id) — koniec rundy → przerwa
+- tapOn:
+    id: "set-0-check"
+    index: 1
+- assertVisible:
+    id: "rest-timer"
+- tapOn:
+    id: "rest-skip"
+- tapOn:
+    id: "workout-finish"
+- tapOn:
+    id: "android:id/button1"
+- tapOn:
+    id: "summary-done"

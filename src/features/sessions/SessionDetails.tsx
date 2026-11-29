@@ -8,6 +8,7 @@ import { runRepo } from '@/data/run';
 import { formatDayLong } from '@/domain/dates';
 import { isCountedSet, sessionSummary } from '@/domain/stats';
 import { formatWeight } from '@/domain/units';
+import { supersetLabels } from '@/domain/superset';
 import { SetTable } from '@/features/workout/ExerciseCard';
 import { formatElapsed, formatPrevious } from '@/features/workout/format';
 import { useWeightUnit } from '@/data/hooks/useSetting';
@@ -42,6 +43,9 @@ export function SessionDetails({ id }: { id: string }) {
 function DetailsBody({ session }: { session: SessionFull }) {
   const unit = useWeightUnit();
   const [editing, setEditing] = useState(false);
+  const labels = supersetLabels(
+    session.exercises.map((e) => ({ id: e.id, supersetGroup: e.supersetGroup })),
+  );
   const summary = sessionSummary(
     session,
     session.exercises.map((e) => ({ trackingType: e.exercise.trackingType, sets: e.sets })),
@@ -74,7 +78,9 @@ function DetailsBody({ session }: { session: SessionFull }) {
 
       {session.exercises.map((e) => (
         <Card key={e.id} testID={`session-exercise-${e.exercise.seedKey ?? e.exerciseId}`}>
-          <AppText variant="heading">{e.exercise.name}</AppText>
+          <AppText variant="heading" testID={`session-title-${e.exercise.seedKey ?? e.exerciseId}`}>
+            {labels.has(e.id) ? `${labels.get(e.id)} · ${e.exercise.name}` : e.exercise.name}
+          </AppText>
           {editing ? (
             <>
               <SetTable exercise={e} previous={null} />

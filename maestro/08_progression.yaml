@@ -1,0 +1,56 @@
+appId: com.hubertstach.gymapp
+name: 08 Progresja — sugestia po treningu z pełnym zakresem powtórzeń
+---
+- launchApp
+# rozdziel superserię z 06, żeby seria po serii szły zwykłą kolejnością
+- tapOn: "Plany"
+- tapOn: "Push"
+- tapOn:
+    id: "plan-split-superset-bench_press"
+- back
+# trening: 3 × 62,5 kg × 12 (powtórzenia z celu planu)
+- tapOn: "Rozpocznij: Push"
+- tapOn:
+    id: "set-0-weight"
+- eraseText
+- inputText: "62,5"
+- tapOn:
+    id: "set-0-check"
+- tapOn:
+    id: "rest-skip"
+- tapOn:
+    id: "set-1-weight"
+- eraseText
+- inputText: "62,5"
+- tapOn:
+    id: "set-1-check"
+- tapOn:
+    id: "rest-skip"
+- tapOn:
+    id: "set-2-weight"
+- eraseText
+- inputText: "62,5"
+- tapOn:
+    id: "set-2-check"
+- tapOn:
+    id: "rest-skip"
+- tapOn:
+    id: "workout-finish"
+- tapOn:
+    id: "android:id/button1"
+- tapOn:
+    id: "summary-done"
+# kolejny trening z planu: wszystkie serie na górze zakresu → podnieś ciężar o skok sztangi (2,5 kg)
+- tapOn: "Plany"
+- tapOn: "Rozpocznij: Push"
+- assertVisible:
+    id: "suggestion-bench_press"
+- assertVisible: "↑ Spróbuj 65 kg.*"
+- tapOn:
+    id: "suggestion-apply-bench_press"
+- assertVisible: "Wpisano"
+# porzuć ten trening
+- tapOn:
+    id: "workout-discard"
+- tapOn:
+    id: "android:id/button1"

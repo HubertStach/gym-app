@@ -51,6 +51,9 @@ Scenariusze w `maestro/` (kolejność w `maestro/config.yaml` — każdy korzyst
 | `03_schedule.yaml` | reguła harmonogramu (Push codziennie) → „Rozpocznij” na „Dziś” |
 | `04_workout.yaml` | trening: 3 serie, timer przerwy, zakończenie, podsumowanie, historia |
 | `05_analytics.yaml` | analityka: progres ćwiczenia, rekordy, regularność, ciało |
+| `06_superset.yaml` | superseria: łączenie w planie, brak przerwy w środku rundy, przerwa na jej końcu |
+| `07_template.yaml` | program z szablonu (FBW A/B): plany i ćwiczenia |
+| `08_progression.yaml` | sugestia progresji po treningu z pełnym zakresem powtórzeń |
 
 Uruchomienie:
 
@@ -60,6 +63,43 @@ Uruchomienie:
 
 Scenariusze używają `testID` (na Androidzie widoczne jako `resource-id`). `01` czyści dane aplikacji.
 
+## Funkcje wymagające telefonu
+
+Tego nie sprawdzą testy w Jest — po każdej większej zmianie przejrzyj to na urządzeniu.
+
+### Timer przerwy na ekranie blokady (moduł `modules/workout-live`)
+
+Podczas treningu aplikacja pokazuje powiadomienie z czasem treningu, a po ✓ serii — z odliczaniem przerwy
+(liczy je system, więc działa przy zablokowanym ekranie i zamkniętej aplikacji). Przyciski „+15 s” i „Pomiń”
+są w samym powiadomieniu, koniec przerwy to wibracja i powiadomienie.
+
+- **Zgoda na powiadomienia:** aplikacja pyta przy pierwszym treningu; można ją zmienić w Ustawieniach → Timer na ekranie blokady.
+- **Ekran blokady:** jeśli treść jest ukryta: Ustawienia telefonu → Powiadomienia → Ekran blokady → Pokaż całą treść.
+- **Live Update (Android 16+):** powiadomienie może być „promowane” (chip z czasem na pasku statusu, rozwinięta karta na ekranie blokady). Jeśli system tego nie robi, w Ustawieniach aplikacji pojawia się wiersz „Live Update” z przyciskiem do ustawień systemowych.
+- **Dokładny alarm:** koniec przerwy używa `USE_EXACT_ALARM`. Na Samsungu, Xiaomi i podobnych ustaw GymApp na **Bateria → Bez ograniczeń**, inaczej system może ubić aplikację i spóźnić alarm.
+
+### Widżety na ekranie głównym
+
+Dwa widżety (dodaj przez długie przytrzymanie ekranu głównego → Widżety → GymApp): **Dziś** (2×2) i **Tydzień** (4×2).
+
+| Stan | Widżet pokazuje |
+|---|---|
+| trening w toku | nazwa planu, postęp serii, przycisk „Wróć” |
+| plan na dziś | kolor i nazwa planu, przycisk „Rozpocznij” (otwiera trening z tego planu) |
+| wykonano | „Plan ✓” i objętość |
+| odpoczynek | „Odpoczynek” i następny trening |
+| brak danych | „Otwórz GymApp” |
+
+Widżet czyta tylko plik `widget-snapshot.json` (aplikacja zapisuje go po każdej zmianie i przy wyjściu w tło), więc po
+nowym dniu sam pokaże właściwy wpis. Nie pokazuje odliczania przerwy — od tego jest powiadomienie.
+Kliknięcia to deep linki: `gymapp://workout/active` i `gymapp://workout/start?planId=…`.
+
+### Pozostałe
+
+Mapa mięśni (ćwiczenie, analityka, podsumowanie, plan), superserie, rozgrzewka, kalkulator talerzy,
+sugestie progresji, szablony programów i wykrywanie stagnacji — opisy w [PLAN-v2.md](PLAN-v2.md),
+decyzje w [DECISIONS.md](DECISIONS.md).
+
 ## Struktura
 
 ```
@@ -68,11 +108,12 @@ src/
 ├─ features/       # komponenty ekranów pogrupowane wg funkcji
 ├─ data/           # schemat, repozytoria (zapis), hooki live (odczyt), backup, seed
 ├─ domain/         # czysta logika (daty, jednostki, statystyki, rekordy, harmonogram…)
-├─ stores/         # stan efemeryczny (zustand): picker, timer przerwy
+├─ stores/         # stan efemeryczny (zustand): picker, timer przerwy, fokus serii
 ├─ ui/             # motyw i UI kit
 ├─ i18n/pl.ts      # wszystkie teksty interfejsu
 └─ test/           # baza testowa, fabryki danych, helpery
-drizzle/           # migracje SQL
+drizzle/           # migracje SQL (nie edytować wygenerowanych)
+modules/           # lokalny moduł natywny (Kotlin): powiadomienie z timerem — `android/` jest generowane, nie edytuj go
 maestro/           # scenariusze E2E
 ```
 

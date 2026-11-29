@@ -1,0 +1,25 @@
+appId: com.hubertstach.gymapp
+name: 07 Program z szablonu (FBW A/B)
+---
+- launchApp
+- tapOn: "Plany"
+- tapOn:
+    id: "plans-from-template"
+- tapOn:
+    id: "template-fbw"
+# domyślnie pn/śr/pt, podgląd 6 najbliższych treningów
+- assertVisible:
+    id: "template-create"
+- scrollUntilVisible:
+    element:
+      id: "template-preview-item"
+- tapOn:
+    id: "template-create"
+# po utworzeniu wracamy na listę planów
+- assertVisible: "FBW A"
+- assertVisible: "FBW B"
+- tapOn: "FBW A"
+- assertVisible:
+    id: "plan-exercise-back_squat"
+- assertVisible:
+    id: "plan-exercise-plank"

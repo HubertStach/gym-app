@@ -128,3 +128,24 @@ test('details: preview, edit changes records at once, add set, delete', async ()
   expect(sessionRepo.getFull(db, b)).toBeNull();
   expect(router.back).toHaveBeenCalled();
 });
+
+test('details show superset labels (A1 · …, A2 · …) for grouped exercises only', async () => {
+  const plan = planRepo.create(db, { name: 'Super', color: 'red' });
+  const [a, b] = planRepo.addExercises(db, plan, [
+    ex('bench_press'),
+    ex('barbell_row'),
+    ex('plank'),
+  ]);
+  planRepo.joinSuperset(db, plan, [a!, b!]);
+  const id = sessionRepo.start(db, { planId: plan, now: new Date(2026, 10, 3, 18) });
+  // finishing drops exercises without a completed set, so complete one in each
+  for (const e of sessionRepo.getFull(db, id)!.exercises) {
+    sessionRepo.updateSet(db, e.sets[0]!.id, { weightKg: 60, reps: 5, durationSec: 30 });
+    sessionRepo.completeSet(db, e.sets[0]!.id, new Date(2026, 10, 3, 18, 5));
+  }
+  sessionRepo.finish(db, id, new Date(2026, 10, 3, 19));
+  await render(<SessionDetails id={id} />);
+  expect(await screen.findByTestId('session-title-bench_press')).toHaveTextContent(/^A1 · /);
+  expect(screen.getByTestId('session-title-barbell_row')).toHaveTextContent(/^A2 · /);
+  expect(screen.getByTestId('session-title-plank')).not.toHaveTextContent(/·/);
+});

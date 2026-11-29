@@ -508,3 +508,12 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Karta „Dziś” (`StagnationCard`, kolor `warning`): max 3 pozycje „Wyciskanie — brak progresu od 6 tyg. (4 treningi)” + porada; „Ukryj na 2 tygodnie” zapisuje w `app_settings.stagnationDismissed` dzień powrotu (dziś + 14, ukryte do dnia poprzedzającego go). Przycisk usypia pokazane pozycje, więc po uśpieniu mogą wejść kolejne.
 - Analityka → ćwiczenie: odznaka „Stagnacja od <data najlepszego>” i pionowa linia (`showVerticalLine` punktu danych) w dniu ostatniego rekordu — tylko gdy ćwiczenie stoi w miejscu. Karta ćwiczenia w treningu: chip „stagnacja”.
 - Helpery testowe `seedExerciseSessions` / `seedStagnantBench` w `src/test/factories.ts`.
+
+## 2026-11-29 — V5.1 Regresja i E2E
+
+- Pokrycie `src/domain`: 99,7 % instrukcji / 96 % gałęzi (próg planu: 90 %).
+- Test z V0.x zmierzony pod pokryciem wywalił się raz na domyślnym limicie 5 s (równoległe uruchomienie); po osobnym uruchomieniu przechodzi. `testTimeout` = 15 s w `jest.config.js` — prawdziwe zawieszenia nadal oblewają test.
+- Oznaczenia superserii w historii i edycji sesji: nagłówek ćwiczenia „A1 · nazwa” w `SessionDetails` (test). Rozgrzewka poza analityką — test regresyjny `warmupExclusion.test.ts` (wiersze analityki, objętość i liczba serii w historii liczą tylko serie robocze, choć rozgrzewki były ukończone).
+- Maestro `06_superset`, `07_template`, `08_progression` dopisane do `config.yaml`; **nie uruchamiane** (brak emulatora). Zakładają stan po 01–05 (plan „Push” z wyciskaniem i dipami); `08` najpierw rozdziela superserię z `06`. Wiersze o tym samym `id` w dwóch kartach (np. `set-0-check` dipów) wybierane przez `index: 1`.
+- Przegląd kolorów v1: literały hex tylko w `theme.ts` i celowych testach; nakładka `Sheet` to `rgba` (nie jest kolorem motywu). Wygląd w trybie ciemnym i długie nazwy w widżecie wymagają sprawdzenia na telefonie.
+- README: sekcja „Funkcje wymagające telefonu” (timer na ekranie blokady, uprawnienia, Live Update, bateria, widżety, deep linki).

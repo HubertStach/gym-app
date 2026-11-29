@@ -9,3 +9,6 @@ executionOrder:
     - 03_schedule
     - 04_workout
     - 05_analytics
+    - 06_superset
+    - 07_template
+    - 08_progression

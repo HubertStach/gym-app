@@ -188,5 +188,6 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `stagnation.ts` + testy (szum < 1 %, za mało sesji/dni, porzucone ćwiczenie, wiele ćwiczeń → deload), `useStagnation`, karta w "Dziś" z usypianiem, odznaka i linia w analityce, chip w treningu. Odstępstwa: DECISIONS.md.
 
 ## FAZA V5 — Domknięcie
-- [ ] V5.1 Regresja i E2E
+- [x] V5.1 Regresja i E2E
+  - Pokrycie domeny 99,7 %, superserie w szczegółach sesji, test wykluczenia rozgrzewki z analityki, Maestro 06–08 (**nieuruchomione**), README. Odstępstwa: DECISIONS.md. [ ] test ręczny: przegląd ekranów v1 w trybie ciemnym; uruchom `maestro test maestro/` na emulatorze.
 - [ ] V5.2 Build APK i instalacja

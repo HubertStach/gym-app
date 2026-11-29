@@ -15,6 +15,7 @@ module.exports = {
     '^@modules/(.*)$': '<rootDir>/modules/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
+  testTimeout: 15000, // coverage runs in parallel are slow; real hangs still fail
   globalSetup: '<rootDir>/src/test/globalSetup.js',
   setupFiles: ['<rootDir>/src/test/jestSetup.ts'],
 };
