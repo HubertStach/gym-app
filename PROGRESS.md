@@ -129,3 +129,43 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - `maestro/01–05_*.yaml` + `config.yaml` (kolejność), instrukcja w `README.md` (przepisany po polsku). **AC (przechodzą na emulatorze Android) — do uruchomienia przez Ciebie**; nie uruchamiałem Maestro (brak emulatora w tym środowisku).
 - [x] T8.6 Build i dystrybucja
   - `expo-dev-client`, `eas.json` (development/preview APK/production), ikona i splash (placeholder sztanga: `assets/icon.svg` + `scripts/make-icons.py`), README: uruchamianie, testy, build, struktura. **AC (`eas build --profile preview --platform android` daje instalowalny APK) — do uruchomienia przez Ciebie** (wymaga konta Expo i `eas init`).
+
+# v2 — checklista (PLAN-v2.md)
+
+Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu na telefonie.
+
+## FAZA V0 — Przygotowanie
+- [x] V0.1 Audyt stanu projektu (DECISIONS.md → „Audyt v2”)
+- [ ] V0.2 Tylko Android + development build
+- [ ] V0.3 Nowa kolorystyka
+
+## FAZA V1 — Mapa mięśni
+- [ ] V1.1 Biblioteka i mapowanie
+- [ ] V1.2 Komponent `MuscleMap`
+- [ ] V1.3 Mapa w szczegółach ćwiczenia
+- [ ] V1.4 Mapa w analityce, podsumowaniu i edytorze planu
+
+## FAZA V2 — Timer przerwy na ekranie blokady
+- [ ] V2.1 Szkielet modułu natywnego
+- [ ] V2.2 Powiadomienie „trening w toku” z chronometrem
+- [ ] V2.3 Koniec przerwy (alarm) i akcje z ekranu blokady
+- [ ] V2.4 Live Update (Android 16+)
+- [ ] V2.5 Integracja z JS i uprawnienia
+
+## FAZA V3 — Widżet
+- [ ] V3.1 Instalacja i widżet „hello”
+- [ ] V3.2 Snapshot danych widżetu
+- [ ] V3.3 Wygląd widżetów i deep linki
+
+## FAZA V4 — Inteligentny trening
+- [ ] V4.1 Migracja B i ustawienia
+- [ ] V4.2 Podpowiedzi progresji
+- [ ] V4.3 Generator serii rozgrzewkowych
+- [ ] V4.4 Kalkulator talerzy
+- [ ] V4.5 Superserie
+- [ ] V4.6 Szablony programów
+- [ ] V4.7 Wykrywanie stagnacji
+
+## FAZA V5 — Domknięcie
+- [ ] V5.1 Regresja i E2E
+- [ ] V5.2 Build APK i instalacja

@@ -330,3 +330,19 @@ Szablon wpisu:
 - Problem: z `expo-dev-client` w zależnościach `expo start` domyślnie generuje QR dla development buildu (`exp+gym-app://…`) — telefon bez tego buildu zgłasza „no app on this device can handle it”.
 - Decyzja: `npm start` = `expo start --go` (Expo Go), `npm run start:dev` = development build; tak samo `android`/`ios` z `--go`.
 - W Expo Go działa wszystko poza pewnością powiadomień (T8.3) — te sprawdzamy na development buildzie.
+
+## 2026-11-29 — V0.1 Audyt v2
+
+Stan wyjściowy: `typecheck`, `lint`, `test` zielone (58 zestawów, 428 testów). Żadnych zmian funkcjonalnych.
+
+Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
+- `src/domain` nie ma `muscleMap/progression/warmup/plates/superset/stagnation/widgetSnapshot/liveContent` — to zakres v2 (V1–V4). Istnieją `analytics.ts`, `reminders.ts`, `text.ts` (poza §3 v1, zgodne z praktyką).
+- Seed jest w `src/data/seed/{muscleGroups,exercises,runSeed}.ts`; id grup mięśni zgodne z mapowaniem w PLAN-v2 §4 (20 grup, w tym `cardio`).
+- Wszystkie `seedKey` użyte w szablonach V4.6 (back_squat … leg_press, 22 pozycje) istnieją w `exercises.ts`.
+- Kolory: `src/ui/theme.ts` ma stary niebieski akcent (`#2563EB` / `#60A5FA`), `planPalette` to 8 hexów (red, orange, yellow, green, teal, blue, violet, pink) w tej kolejności — to jest „stara paleta” dla migracji A (V0.3). Poza `theme.ts` literały hex: `#000` (`shadowColor`) w `RestTimerBar.tsx` i `Fab.tsx`, `app.json` (`#2563EB` w splash i adaptive icon) oraz testy/`dev-ui.tsx` używające `planPalette`. Do sprzątnięcia w V0.3.
+- `app.json`: nadal konfiguracja `ios`/`web`; `android.package` = `com.hubertstach.gymapp` (zostaje, plan tylko proponuje przykład). `eas.json` ma już profile development/preview (APK); `production` bez `buildType: apk` — do poprawy w V0.2.
+- `package.json`: `start` = `expo start --go` (zmiana z T8.6) — od V0.2 domyślnie `--dev-client`; `"main"` = `expo-router/entry` (V3.1 zmieni na `index.ts`). `expo-dev-client` jest już zainstalowany.
+- `.gitignore` nie zawiera `android/` ani `ios/` (V0.2).
+- Powiadomienie końca przerwy przez `expo-notifications` (`REST_ID` w `features/notifications/notifications.ts`) — do usunięcia w V2.5.
+- Zapytania analityczne (`analyticsRepo`, `statsRepo`) już filtrują `kind = 'working'`.
+- Brak trasy `workout/start` (V3.3) i brak kolumn v2 w schemacie (V4.1) — zgodnie z planem.
