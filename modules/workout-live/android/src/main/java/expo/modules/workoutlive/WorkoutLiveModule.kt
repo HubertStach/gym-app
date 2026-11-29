@@ -25,6 +25,18 @@ class StartRestParams : Record {
 
 /** JS API of the live workout notification (state in WorkoutLiveStore, drawing in WorkoutNotifications). */
 class WorkoutLiveModule : Module() {
+  companion object {
+    /** The live module instance, if JS is running; receivers use it to emit events. */
+    @Volatile private var instance: WorkoutLiveModule? = null
+
+    fun emitAction(action: String, restEndsAt: Long?, at: Long) {
+      instance?.sendEvent(
+        "onAction",
+        mapOf("action" to action, "restEndsAt" to restEndsAt?.toDouble(), "at" to at.toDouble()),
+      )
+    }
+  }
+
   private val context: Context
     get() = appContext.reactContext?.applicationContext
       ?: throw IllegalStateException("React context is not available")
@@ -33,6 +45,9 @@ class WorkoutLiveModule : Module() {
     Name("WorkoutLive")
 
     Events("onAction")
+
+    OnCreate { instance = this@WorkoutLiveModule }
+    OnDestroy { if (instance === this@WorkoutLiveModule) instance = null }
 
     Function("showWorkout") { p: ShowWorkoutParams ->
       val s = WorkoutLiveStore.update(context) {
@@ -59,6 +74,7 @@ class WorkoutLiveModule : Module() {
           nextLabel = p.nextLabel ?: p.subtitle,
         )
       }
+      RestAlarm.schedule(context, p.endsAt.toLong())
       WorkoutNotifications.render(context, s)
     }
 
@@ -67,10 +83,12 @@ class WorkoutLiveModule : Module() {
         val ends = it.restEndsAt
         if (it.mode == "rest" && ends != null) it.copy(restEndsAt = ends + deltaSec * 1000L) else it
       }
+      if (s.mode == "rest") s.restEndsAt?.let { RestAlarm.schedule(context, it) }
       WorkoutNotifications.render(context, s)
     }
 
     Function("endRest") {
+      RestAlarm.cancel(context)
       val s = WorkoutLiveStore.update(context) {
         if (it.mode == "rest") it.copy(mode = "workout", restEndsAt = null) else it
       }
@@ -78,6 +96,7 @@ class WorkoutLiveModule : Module() {
     }
 
     Function("hide") {
+      RestAlarm.cancel(context)
       val s = WorkoutLiveStore.update(context) { it.copy(mode = "hidden", restEndsAt = null) }
       WorkoutNotifications.render(context, s)
     }

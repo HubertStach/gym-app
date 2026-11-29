@@ -399,3 +399,11 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - `startRest`: podtytuł przerwy = `nextLabel ?: subtitle`; tytuł = `title` z JS („Przerwa”).
 - Ikona: wektor „fitness_center” (monochromatyczny) w `res/drawable`.
 - Kotlin **niezbudowany** (brak Android SDK) — pisany ostrożnie względem API androidx.core 1.17; błędy kompilacji wyjdą przy pierwszym `expo run:android`.
+
+## 2026-11-29 — V2.3 Koniec przerwy i akcje z ekranu blokady
+
+- `RestAlarm`: `setExactAndAllowWhileIdle(RTC_WAKEUP)`; gdy `canScheduleExactAlarms()` = false → `setAndAllowWhileIdle` + log. `RestDoneReceiver` ignoruje „stary” alarm (przerwa pominięta/przedłużona; tolerancja 1 s) i po odpaleniu: kanał `rest_done` (HIGH, wibracja `[0,400,200,400]`, dźwięk, public, `autoCancel`, timeout 60 s), powrót głównego powiadomienia do stanu workout, zdarzenie `restDone`.
+- `RestActionReceiver`: `+15 s` przesuwa `restEndsAt` i alarm, `Pomiń` anuluje alarm i wraca do workout; akcje na zakończonej przerwie nic nie robią. Każda obsłużona akcja ustawia `lastNativeActionAt` i emituje `onAction` przez statyczną instancję modułu (gdy JS żyje).
+- Uwaga dla V2.5: `showWorkout` w trakcie przerwy przełącza stan na workout (kasuje `restEndsAt`) — adapter nie może odświeżać treści `showWorkout` podczas przerwy ani po jej końcu bez nowego `startRest`.
+- Alarmy nie przetrwają restartu telefonu (przerwa trwa minuty) — pominięte.
+- Kotlin niezbudowany (brak Android SDK).
