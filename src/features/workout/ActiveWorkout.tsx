@@ -36,6 +36,7 @@ import { RestTimerBar } from './RestTimerBar';
 import { WorkoutHeader } from './WorkoutHeader';
 
 const t = pl.workout;
+const WARMUP_REST_MAX_SEC = 60;
 
 /** Full-screen workout logger for the unfinished session. Closing keeps it in progress. */
 export function ActiveWorkout() {
@@ -167,7 +168,16 @@ function WorkoutBody({ session }: { session: SessionFull }) {
               isFirst={i === 0}
               isLast={i === last}
               onSwap={(x) => openPicker(x.id)}
-              onSetCompleted={() => startRest(e.restSec ?? defaultRest, Date.now())}
+              onSetCompleted={(set) =>
+                startRest(
+                  // a warm-up never holds you for long
+                  Math.min(
+                    e.restSec ?? defaultRest,
+                    set.kind === 'warmup' ? WARMUP_REST_MAX_SEC : Infinity,
+                  ),
+                  Date.now(),
+                )
+              }
             />
           ))}
           <View style={styles.actions}>

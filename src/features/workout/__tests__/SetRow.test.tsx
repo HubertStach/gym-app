@@ -120,8 +120,8 @@ test('tap on "previous" copies it; ✓ on a completed set undoes it', async () =
   expect(stored(set.id).isCompleted).toBe(false);
 });
 
-test('warm-up set shows "R"', async () => {
+test('warm-up set shows R1', async () => {
   const set = firstSet('weight_reps');
   await render(<SetRow set={{ ...set, kind: 'warmup' }} type="weight_reps" />);
-  expect(screen.getByText(t.warmupShort)).toBeTruthy();
+  expect(screen.getByText(`${t.warmupShort}1`)).toBeTruthy();
 });

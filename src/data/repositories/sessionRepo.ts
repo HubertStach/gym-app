@@ -17,6 +17,7 @@ import { z } from 'zod';
 
 import { bodyweightOn } from '@/domain/bodyMetrics';
 import { toDateKey } from '@/domain/dates';
+import { warmupSets } from '@/domain/warmup';
 import { suggestNextTarget, type Suggestion, type SuggestionInput } from '@/domain/progression';
 
 import { newId } from '../ids';
@@ -39,7 +40,7 @@ import type {
   TrackingType,
   WorkoutSession,
 } from '../types';
-import { DEFAULT_REST_SEC, resolveIncrements, settingsRepo } from './settingsRepo';
+import { DEFAULT_BAR_KG, DEFAULT_REST_SEC, resolveIncrements, settingsRepo } from './settingsRepo';
 
 export class SessionInProgressError extends Error {
   constructor(public readonly sessionId: string) {
@@ -341,6 +342,54 @@ function applySuggestion(db: AppDb, sessionExerciseId: string, s: Suggestion): v
       ),
     )
     .run();
+}
+
+/**
+ * Inserts the warm-up ramp (see domain/warmup) before the working sets of one exercise and
+ * renumbers the sets. Returns how many sets were added (0 = none applicable or already there).
+ */
+function addWarmup(db: AppDb, sessionExerciseId: string): number {
+  return db.transaction((tx) => {
+    const row = tx
+      .select({ se: sessionExercises, exercise: exercises })
+      .from(sessionExercises)
+      .innerJoin(exercises, eq(exercises.id, sessionExercises.exerciseId))
+      .where(eq(sessionExercises.id, sessionExerciseId))
+      .get();
+    if (!row) throw new Error(`Session exercise not found: ${sessionExerciseId}`);
+    const sets = tx
+      .select()
+      .from(setEntries)
+      .where(eq(setEntries.sessionExerciseId, sessionExerciseId))
+      .orderBy(asc(setEntries.setIndex))
+      .all();
+    if (sets.some((s) => s.kind === 'warmup')) return 0;
+    const first = sets.find((s) => s.kind === 'working');
+    if (!first?.weightKg) return 0;
+    const ramp = warmupSets(first.weightKg, {
+      equipment: row.exercise.equipment,
+      barKg: settingsRepo.get(tx, 'barWeightKg', DEFAULT_BAR_KG),
+      incrementKg: incrementFor(tx, row.exercise),
+    });
+    if (ramp.length === 0) return 0;
+    tx.insert(setEntries)
+      .values(
+        ramp.map((w, i) => ({
+          id: newId(),
+          sessionExerciseId,
+          setIndex: i - ramp.length, // negative: sorts before the working sets, renumbered below
+          kind: 'warmup' as const,
+          isCompleted: false,
+          weightKg: w.weightKg,
+          reps: w.reps,
+          durationSec: null,
+          distanceM: null,
+        })),
+      )
+      .run();
+    renumberSets(tx, sessionExerciseId);
+    return ramp.length;
+  });
 }
 
 // ---------- prefill ----------
@@ -779,6 +828,7 @@ export const sessionRepo = {
   getLastWorkingSessions,
   sessionSuggestions,
   applySuggestion,
+  addWarmup,
   finish,
   discard: deleteSession,
   deleteSession,

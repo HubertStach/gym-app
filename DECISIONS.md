@@ -466,3 +466,11 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Repo: `getLastWorkingSessions(exerciseId, n, exclude)`, `sessionSuggestions(sessionId)` (tylko ćwiczenia z `planExerciseId`; `targetSets` = z planu, a gdy plan zniknął — liczba serii roboczych; zakres powtórzeń ze snapshotu sesji), `applySuggestion` (ciężar lub czas do nieukończonych serii roboczych). Skok: `exercise.weightIncrementKg ?? defaultIncrements[sprzęt]`.
 - UI: baner na karcie (↑ zielony / → neutralny / ↓ ostrzeżenie) z przyciskiem „Zastosuj”; po zastosowaniu przycisk pokazuje „Wpisano”. Sugestie liczone raz na zmianę listy ćwiczeń (nie live — historia nie zmienia się w trakcie treningu).
 - `progressionAutoFill`: przy starcie sesji z planu sugerowany ciężar zastępuje wartość z poprzedniego treningu (powtórzenia nadal z poprzedniego). „Oznaczenie sugestii” = baner w stanie „Wpisano” (bez osobnej flagi w danych).
+
+## 2026-11-29 — V4.3 Generator rozgrzewki
+
+- `warmupSets` wg planu (sztanga: gryf × 10 od 1,5 × gryf, 40/60/80 % w dół do 2,5 kg; hantle/maszyna/wyciąg/kettlebell: 50/75 % w dół do skoku ćwiczenia; reszta: brak). Przykłady z AC są testami (100 kg → 20×10, 40×5, 60×3, 80×2; 25 kg → 20×2; hantle 30 kg, skok 2 → 14×8, 22×4).
+- `sessionRepo.addWarmup`: ciężar z pierwszej serii roboczej, gryf z ustawień, skok = `incrementFor`; wstawia serie `kind='warmup'` na początek (tymczasowe ujemne `setIndex` + `renumberSets`); zwraca liczbę dodanych serii, 0 gdy rozgrzewka już jest / brak ciężaru / sprzęt bez rampy. Pozycja „Dodaj rozgrzewkę” w menu karty pojawia się tylko dla `weight_reps` z ciężarem w pierwszej serii roboczej i bez istniejącej rozgrzewki.
+- Numeracja serii zależy od rodzaju: R1, R2… dla rozgrzewkowych i 1, 2… dla roboczych (`SetRow.ordinal`); wskazówka „Poprzednio” mapuje serie robocze po numerze roboczym (rozgrzewki nie mają wskazówki).
+- Przerwa po serii rozgrzewkowej ≤ 60 s (`min(restSec, 60)`).
+- Test UI sprawdza efekt akcji w bazie (w Jest `useLiveQuery` nie odświeża widoku po zapisie), a etykiety — na sesji z rozgrzewką dodaną przed renderem.

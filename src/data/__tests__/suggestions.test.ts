@@ -133,3 +133,45 @@ describe('progressionAutoFill', () => {
     ]);
   });
 });
+
+describe('addWarmup', () => {
+  const setup = (key: string, weight: number | null) => {
+    const db = createTestDb();
+    const plan = makePlan(db, [key]);
+    const id = sessionRepo.start(db, { planId: plan, now: new Date(2026, 10, 5, 18) });
+    const se = sessionRepo.getFull(db, id)!.exercises[0]!;
+    for (const s of se.sets) sessionRepo.updateSet(db, s.id, { weightKg: weight, reps: 8 });
+    return { db, id, se };
+  };
+  const rows = (db: AppDb, id: string) =>
+    sessionRepo.getFull(db, id)!.exercises[0]!.sets.map((s) => [s.setIndex, s.kind, s.weightKg]);
+
+  test('inserts the ramp before the working sets and renumbers; a second call does nothing', () => {
+    const { db, id, se } = setup('bench_press', 100);
+    expect(sessionRepo.addWarmup(db, se.id)).toBe(4);
+    expect(rows(db, id)).toEqual([
+      [0, 'warmup', 20],
+      [1, 'warmup', 40],
+      [2, 'warmup', 60],
+      [3, 'warmup', 80],
+      [4, 'working', 100],
+      [5, 'working', 100],
+      [6, 'working', 100],
+    ]);
+    expect(sessionRepo.addWarmup(db, se.id)).toBe(0);
+  });
+
+  test('uses the bar weight from settings', () => {
+    const { db, id, se } = setup('bench_press', 100);
+    settingsRepo.set(db, 'barWeightKg', 15);
+    sessionRepo.addWarmup(db, se.id);
+    expect(rows(db, id)[0]).toEqual([0, 'warmup', 15]);
+  });
+
+  test('nothing for no weight or equipment without a ramp (bodyweight)', () => {
+    const noWeight = setup('bench_press', null);
+    expect(sessionRepo.addWarmup(noWeight.db, noWeight.se.id)).toBe(0);
+    const bw = setup('pull_up', 20);
+    expect(sessionRepo.addWarmup(bw.db, bw.se.id)).toBe(0);
+  });
+});

@@ -328,6 +328,8 @@ export const pl = {
     addSet: '+ Seria',
     exerciseMenu: (name: string) => `Opcje ćwiczenia ${name}`,
     swap: 'Zamień ćwiczenie',
+    addWarmup: 'Dodaj rozgrzewkę',
+    warmupNone: 'Dla tego ćwiczenia i ciężaru rozgrzewka nie jest potrzebna.',
     swapBlocked: 'Nie można zamienić ćwiczenia z ukończonymi seriami.',
     note: 'Notatka',
     notePlaceholder: 'Notatka do ćwiczenia',

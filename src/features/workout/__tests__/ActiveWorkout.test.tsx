@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { Alert, type AlertButton } from 'react-native';
@@ -10,6 +10,7 @@ import { sessionRepo } from '@/data/repositories/sessionRepo';
 import { exercises, workoutSessions } from '@/data/schema';
 import { pl } from '@/i18n/pl';
 import { usePickerStore } from '@/stores/pickerStore';
+import { useWorkoutUiStore } from '@/stores/workoutUiStore';
 
 import { ActiveWorkout } from '../ActiveWorkout';
 
@@ -201,4 +202,51 @@ test('no history → no banner', async () => {
   await renderScreen();
   await screen.findByTestId('workout-exercise-bench_press');
   expect(screen.queryByTestId('suggestion-bench_press')).toBeNull();
+});
+
+test('menu → add warm-up: ramp inserted before the working sets and renumbered; offered once', async () => {
+  const id = startPlan(['bench_press']);
+  for (const s of full(id)!.exercises[0]!.sets)
+    sessionRepo.updateSet(db, s.id, { weightKg: 100, reps: 8 });
+  await renderScreen();
+  await fireEvent.press(await screen.findByTestId('exercise-menu-bench_press'));
+  await act(() => pressAlert(t.addWarmup));
+
+  const sets = full(id)!.exercises[0]!.sets;
+  expect(sets.map((s) => [s.kind, s.weightKg, s.reps])).toEqual([
+    ['warmup', 20, 10],
+    ['warmup', 40, 5],
+    ['warmup', 60, 3],
+    ['warmup', 80, 2],
+    ['working', 100, 8],
+    ['working', 100, 8],
+    ['working', 100, 8],
+  ]);
+  expect(sets.map((s) => s.setIndex)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+});
+
+test('with a warm-up: labels R1…, working sets numbered from 1, rest after a warm-up ≤ 60 s, no second offer', async () => {
+  const id = startPlan(['bench_press']);
+  for (const s of full(id)!.exercises[0]!.sets)
+    sessionRepo.updateSet(db, s.id, { weightKg: 100, reps: 8 });
+  sessionRepo.addWarmup(db, full(id)!.exercises[0]!.id);
+  await renderScreen();
+  expect(within(await screen.findByTestId('set-row-0')).getByText('R1')).toBeTruthy();
+  expect(within(screen.getByTestId('set-row-3')).getByText('R4')).toBeTruthy();
+  expect(within(screen.getByTestId('set-row-4')).getByText('1')).toBeTruthy();
+
+  await fireEvent.press(screen.getByTestId('set-0-check'));
+  expect(useWorkoutUiStore.getState().restTotalSec).toBe(60);
+  await fireEvent.press(screen.getByTestId('set-4-check'));
+  expect(useWorkoutUiStore.getState().restTotalSec).toBe(120);
+
+  await fireEvent.press(screen.getByTestId('exercise-menu-bench_press'));
+  expect((lastAlert()[2] as AlertButton[]).some((b) => b.text === t.addWarmup)).toBe(false);
+});
+
+test('warm-up is not offered without a weight', async () => {
+  startPlan(['bench_press']); // sets have no weight yet (no history)
+  await renderScreen();
+  await fireEvent.press(await screen.findByTestId('exercise-menu-bench_press'));
+  expect((lastAlert()[2] as AlertButton[]).some((b) => b.text === t.addWarmup)).toBe(false);
 });

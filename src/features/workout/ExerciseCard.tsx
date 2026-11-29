@@ -71,15 +71,20 @@ export function SetTable({ exercise, previous, onSetCompleted }: Props) {
         ))}
         <View style={styles.checkCol} />
       </View>
-      {exercise.sets.map((s, i) => (
-        <SetRow
-          key={s.id}
-          set={s}
-          type={type}
-          previous={last[i] ?? null}
-          onCompleted={onSetCompleted}
-        />
-      ))}
+      {exercise.sets.map((s, i) => {
+        // numbering and the "previous" hint follow the kind: R1, R2… / 1, 2…
+        const ordinal = exercise.sets.slice(0, i).filter((x) => x.kind === s.kind).length;
+        return (
+          <SetRow
+            key={s.id}
+            set={s}
+            type={type}
+            ordinal={ordinal}
+            previous={s.kind === 'working' ? (last[ordinal] ?? null) : null}
+            onCompleted={onSetCompleted}
+          />
+        );
+      })}
     </View>
   );
 }
@@ -170,6 +175,13 @@ export function ExerciseCard({
     attempt(() => runRepo(sessionRepo.updateExerciseNotes, exercise.id, v)),
   );
 
+  // offered when the first working set has a weight and there is no warm-up yet
+  const firstWorking = exercise.sets.find((s) => s.kind === 'working');
+  const canWarmup =
+    exercise.exercise.trackingType === 'weight_reps' &&
+    !!firstWorking?.weightKg &&
+    !exercise.sets.some((s) => s.kind === 'warmup');
+
   const openMenu = () =>
     actionMenu(name, [
       {
@@ -177,6 +189,17 @@ export function ExerciseCard({
         onPress: () =>
           exercise.sets.some((s) => s.isCompleted) ? Alert.alert(t.swapBlocked) : onSwap(exercise),
       },
+      ...(canWarmup
+        ? [
+            {
+              label: t.addWarmup,
+              onPress: () =>
+                attempt(() => {
+                  if (runRepo(sessionRepo.addWarmup, exercise.id) === 0) Alert.alert(t.warmupNone);
+                }),
+            },
+          ]
+        : []),
       { label: t.note, onPress: () => setEditingNote(true) },
       {
         label: t.removeExercise,

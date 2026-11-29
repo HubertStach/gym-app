@@ -45,17 +45,19 @@ type Props = {
   previous?: SetValues | null;
   /** After ✓ (rest timer hook-in). */
   onCompleted?: (set: SetEntry) => void;
+  /** 0-based position among sets of the same kind (warm-ups R1, R2…; working 1, 2…). */
+  ordinal?: number;
 };
 
 /**
  * One set. Values live in local state while typing (no DB write per keystroke) and are
  * saved on blur; ✓ saves the current values and marks the set completed.
  */
-export function SetRow({ set, type, previous, onCompleted }: Props) {
+export function SetRow({ set, type, previous, onCompleted, ordinal }: Props) {
   const { colors } = useTheme();
   const [draft, setDraft] = useState<SetValues>(() => valuesOf(set));
   const unit = useWeightUnit();
-  const n = set.setIndex + 1;
+  const n = (ordinal ?? set.setIndex) + 1;
   const label = set.kind === 'warmup' ? t.warmupLabel : t.setLabel(n);
 
   const save = (v: SetPatch): boolean => {
@@ -139,7 +141,9 @@ export function SetRow({ set, type, previous, onCompleted }: Props) {
         accessibilityLabel={label}
         style={styles.num}
       >
-        <AppText style={styles.numText}>{set.kind === 'warmup' ? t.warmupShort : n}</AppText>
+        <AppText style={styles.numText}>
+          {set.kind === 'warmup' ? `${t.warmupShort}${n}` : n}
+        </AppText>
       </Pressable>
       <Pressable
         style={styles.prev}
