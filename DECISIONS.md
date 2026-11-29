@@ -324,3 +324,9 @@ Szablon wpisu:
 - `eas.json`: `development` (dev client, APK, internal), `preview` (APK, internal), `production` (`autoIncrement`, wersja zdalna `appVersionSource: remote`). `extra.eas.projectId` dopisze `eas init` (wymaga konta — robi człowiek).
 - Ikona/splash: brak narzędzi graficznych w środowisku, więc PNG generuje skrypt w czystym Pythonie (`scripts/make-icons.py`, zlib) z prostokątów sztangi; źródło SVG w `assets/icon.svg`. iOS używa tego samego `icon.png` (usunięty szablonowy `assets/expo.icon`). Splash: niebieskie tło, w trybie ciemnym tło `#0E1013`.
 - Kolor tła adaptacyjnej ikony Androida = primary `#2563EB`.
+
+## 2026-11-29 — Uruchamianie w Expo Go po dodaniu expo-dev-client
+
+- Problem: z `expo-dev-client` w zależnościach `expo start` domyślnie generuje QR dla development buildu (`exp+gym-app://…`) — telefon bez tego buildu zgłasza „no app on this device can handle it”.
+- Decyzja: `npm start` = `expo start --go` (Expo Go), `npm run start:dev` = development build; tak samo `android`/`ios` z `--go`.
+- W Expo Go działa wszystko poza pewnością powiadomień (T8.3) — te sprawdzamy na development buildzie.

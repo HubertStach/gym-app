@@ -4,7 +4,7 @@ Pełna specyfikacja: PLAN.md. Realizuj zadania po kolei wg PROGRESS.md.
 
 ## Komendy
 
-- Start: `npx expo start` (po zmianie babel/metro: `npx expo start -c`)
+- Start: `npm start` = `expo start --go` (Expo Go; po zmianie babel/metro: `npm start -- -c`); development build: `npm run start:dev`
 - Sprawdzenie: `npm run typecheck && npm run lint && npm test`
 - Migracja po zmianie schematu: `npm run db:generate`
 - Zależności natywne: `npx expo install <pkg>`, potem `npx expo-doctor` (gdy `expo install` zawodzi na Windows — patrz DECISIONS.md)

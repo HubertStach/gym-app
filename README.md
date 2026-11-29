@@ -15,10 +15,13 @@ Specyfikacja: [PLAN.md](PLAN.md) · postęp: [PROGRESS.md](PROGRESS.md) · decyz
 
 ```bash
 npm install
-npx expo start          # po zmianie babel/metro: npx expo start -c
+npm start               # Expo Go (po zmianie babel/metro: npm start -- -c)
+npm run start:dev       # development build (gdy jest zainstalowany na telefonie)
 ```
 
-Zeskanuj kod QR w Expo Go albo otwórz development build. Typy tras (`.expo/types`) generują się
+`npm start` pokazuje kod QR dla **Expo Go** — zeskanuj go aplikacją Expo Go. Gołe `npx expo start`
+domyślnie celuje w development build (projekt ma `expo-dev-client`), a jego QR otworzy tylko
+zainstalowany development build. W konsoli Expo klawisz `s` przełącza między trybami. Typy tras (`.expo/types`) generują się
 przy `expo start`.
 
 ## Testy i jakość
