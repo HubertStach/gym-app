@@ -62,7 +62,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Testy RNTL `SetRow` dla 4 typów + ekran (pusty stan, karty, „Poprzednio”). Wejście na ekran (Rozpocznij) dopiero w T5.5; przycisk Zakończ w T5.4. Trwałość ukończonej serii po zabiciu aplikacji — do sprawdzenia na telefonie (zapis od razu w SQLite).
 - [x] T5.3 Timer przerwy
   - Testy store (start/adjust/skip, nie schodzi poniżej 0) i `RestTimerBar` na fałszywych zegarach (odliczanie, ±15 s, wibracja raz, chowanie po 3 s, skok czasu jak po powrocie z tła). Wibracja/powrót z tła na urządzeniu — do sprawdzenia na telefonie.
-- [ ] T5.4 Akcje treningu, zakończenie i podsumowanie
+- [x] T5.4 Akcje treningu, zakończenie i podsumowanie
+  - Domena: `oneRepMax`, `load`, `stats`, `records` (100% linii, oba przypadki z AC). `statsRepo` (historia ćwiczenia, rekordy sesji, poprzednia objętość planu). Testy RNTL: zakończ (komunikat, odrzucenie pustej), odrzuć, dodaj/zamień/usuń ćwiczenie, + seria, rozgrzewka, usuń serię, podsumowanie. Przejście aktywny trening → podsumowanie (`router.replace` z pełnoekranowego modala) — do sprawdzenia na telefonie.
 - [ ] T5.5 Start treningu i wznawianie
 - [ ] T5.6 Historia treningów
 

@@ -1,12 +1,15 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { eq } from 'drizzle-orm';
+import { router } from 'expo-router';
+import { Alert, type AlertButton } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { db } from '@/data/db';
 import { planRepo } from '@/data/repositories/planRepo';
 import { sessionRepo } from '@/data/repositories/sessionRepo';
-import { exercises } from '@/data/schema';
+import { exercises, workoutSessions } from '@/data/schema';
 import { pl } from '@/i18n/pl';
+import { usePickerStore } from '@/stores/pickerStore';
 
 import { ActiveWorkout } from '../ActiveWorkout';
 
@@ -17,8 +20,15 @@ jest.mock('@/data/db', () => ({
 }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn(), ImpactFeedbackStyle: {} }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
+let focus: (() => void) | undefined;
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
+  useFocusEffect: (cb: () => void) => {
+    focus = cb;
+  },
+}));
 
+const t = pl.workout;
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
@@ -29,31 +39,139 @@ const renderScreen = () =>
       <ActiveWorkout />
     </SafeAreaProvider>,
   );
+const ex = (key: string) => db.select().from(exercises).where(eq(exercises.seedKey, key)).get()!.id;
+const lastAlert = () => jest.mocked(Alert.alert).mock.lastCall!;
+const pressAlert = (label: string) =>
+  (lastAlert()[2] as AlertButton[]).find((b) => b.text === label)!.onPress!();
+
+function startPlan(keys: string[], now = new Date(2026, 10, 25, 18)) {
+  const planId = planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  planRepo.addExercises(db, planId, keys.map(ex));
+  return sessionRepo.start(db, { planId, now });
+}
+const full = (id: string) => sessionRepo.getFull(db, id);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  db.delete(workoutSessions).run();
+  usePickerStore.setState({ result: null, createdId: null });
+});
 
 test('no active session → empty state', async () => {
   await renderScreen();
-  expect(await screen.findByText(pl.workout.noActiveTitle)).toBeTruthy();
+  expect(await screen.findByText(t.noActiveTitle)).toBeTruthy();
 });
 
-test('active session: plan name, exercise cards, targets and previous values', async () => {
-  const planId = planRepo.create(db, { name: 'Push', color: '#EF4444' });
-  const bench = db.select().from(exercises).where(eq(exercises.seedKey, 'bench_press')).get()!;
-  planRepo.addExercises(db, planId, [bench.id]);
-  const first = sessionRepo.start(db, { planId, now: new Date(2026, 10, 20, 18) });
-  const set = sessionRepo.getFull(db, first)!.exercises[0]!.sets[0]!;
+test('cards, targets, previous values (same index only) and prefill', async () => {
+  const first = startPlan(['bench_press'], new Date(2026, 10, 20, 18));
+  const set = full(first)!.exercises[0]!.sets[0]!;
   sessionRepo.updateSet(db, set.id, { weightKg: 80, reps: 5 });
   sessionRepo.completeSet(db, set.id, new Date(2026, 10, 20, 18, 5));
   sessionRepo.finish(db, first, new Date(2026, 10, 20, 19));
-  sessionRepo.start(db, { planId, now: new Date(2026, 10, 25, 18) });
+  sessionRepo.start(db, {
+    planId: full(first)!.planId,
+    now: new Date(2026, 10, 25, 18),
+  });
 
   await renderScreen();
   expect(await screen.findByText('Push')).toBeTruthy();
-  expect(screen.getByTestId('workout-exercise-bench_press')).toBeTruthy();
-  expect(screen.getByText(pl.workout.repsTarget('8–12'))).toBeTruthy();
-  // "previous" = same-index set only (sets 2–3 had no counterpart last time)
+  expect(screen.getByText(t.repsTarget('8–12'))).toBeTruthy();
   expect(screen.getAllByText('80 × 5')).toHaveLength(1);
   expect(screen.getAllByText('—')).toHaveLength(2);
-  // …but the fields are prefilled from the last set
   expect(screen.getByTestId('set-2-weight')).toHaveDisplayValue('80');
-  expect(screen.getAllByTestId(/^set-row-/)).toHaveLength(3);
+});
+
+test('finish warns about unfinished sets and opens the summary', async () => {
+  const id = startPlan(['bench_press']);
+  const [a] = full(id)!.exercises[0]!.sets;
+  sessionRepo.completeSet(db, a!.id, new Date());
+  await renderScreen();
+  await fireEvent.press(await screen.findByTestId('workout-finish'));
+  expect(lastAlert()[0]).toBe(t.finishTitle);
+  expect(lastAlert()[1]).toBe(t.finishIncomplete(2));
+  expect(lastAlert()[1]).toBe('Masz 2 nieukończone serie — zostaną usunięte.');
+  await act(() => pressAlert(t.finish));
+  expect(full(id)!.finishedAt).not.toBeNull();
+  expect(full(id)!.exercises[0]!.sets).toHaveLength(1);
+  expect(router.replace).toHaveBeenCalledWith({
+    pathname: '/workout/summary/[id]',
+    params: { id },
+  });
+});
+
+test('finish without completed sets discards the session', async () => {
+  const id = startPlan(['bench_press']);
+  await renderScreen();
+  await fireEvent.press(await screen.findByTestId('workout-finish'));
+  await act(() => pressAlert(t.finish));
+  expect(full(id)).toBeNull();
+  expect(Alert.alert).toHaveBeenLastCalledWith(t.discardedTitle, t.discardedMessage);
+  expect(router.back).toHaveBeenCalled();
+});
+
+test('discard after confirmation', async () => {
+  const id = startPlan(['bench_press']);
+  await renderScreen();
+  await fireEvent.press(await screen.findByTestId('workout-discard'));
+  expect(full(id)).not.toBeNull();
+  await act(() => pressAlert(t.discard));
+  expect(full(id)).toBeNull();
+});
+
+test('add exercise and swap through the picker', async () => {
+  const id = startPlan(['bench_press']);
+  await renderScreen();
+  await fireEvent.press(await screen.findByTestId('workout-add-exercise'));
+  expect(router.push).toHaveBeenLastCalledWith({
+    pathname: '/exercises/picker',
+    params: { mode: 'single', context: 'workout' },
+  });
+  usePickerStore.getState().setResult([ex('deadlift')]);
+  await act(() => focus!());
+  expect(full(id)!.exercises.map((e) => e.exercise.seedKey)).toEqual(['bench_press', 'deadlift']);
+
+  await fireEvent.press(screen.getByTestId('exercise-menu-bench_press'));
+  await act(() => pressAlert(t.swap));
+  expect(router.push).toHaveBeenLastCalledWith({
+    pathname: '/exercises/picker',
+    params: { mode: 'single', context: 'swap' },
+  });
+  usePickerStore.getState().setResult([ex('db_bench_press')]);
+  await act(() => focus!());
+  expect(full(id)!.exercises.map((e) => e.exercise.seedKey)).toEqual([
+    'db_bench_press',
+    'deadlift',
+  ]);
+});
+
+test('swap is blocked once a set is completed; remove after confirmation', async () => {
+  const id = startPlan(['bench_press']);
+  sessionRepo.completeSet(db, full(id)!.exercises[0]!.sets[0]!.id, new Date());
+  await renderScreen();
+  await fireEvent.press(await screen.findByTestId('exercise-menu-bench_press'));
+  await act(() => pressAlert(t.swap));
+  expect(Alert.alert).toHaveBeenLastCalledWith(t.swapBlocked);
+  expect(router.push).not.toHaveBeenCalled();
+
+  await fireEvent.press(screen.getByTestId('exercise-menu-bench_press'));
+  await act(() => pressAlert(t.removeExercise));
+  expect(lastAlert()[0]).toBe(t.removeExerciseTitle);
+  await act(() => pressAlert(pl.common.delete));
+  expect(full(id)!.exercises).toEqual([]);
+});
+
+test('+ set, warm-up toggle and delete set', async () => {
+  const id = startPlan(['bench_press']);
+  await renderScreen();
+  await fireEvent.press(await screen.findByTestId('add-set-bench_press'));
+  expect(full(id)!.exercises[0]!.sets).toHaveLength(4);
+
+  await fireEvent(screen.getByTestId('set-0-menu'), 'longPress');
+  await act(() => pressAlert(t.markWarmup));
+  expect(full(id)!.exercises[0]!.sets[0]!.kind).toBe('warmup');
+
+  await fireEvent(screen.getByTestId('set-1-menu'), 'longPress');
+  await act(() => pressAlert(t.deleteSet));
+  expect(full(id)!.exercises[0]!.sets.map((s) => s.setIndex)).toEqual([0, 1, 2]);
 });

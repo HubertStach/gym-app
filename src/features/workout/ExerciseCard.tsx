@@ -1,10 +1,26 @@
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import type { LastPerformance, SessionExerciseFull } from '@/data/repositories/sessionRepo';
+import {
+  sessionRepo,
+  type LastPerformance,
+  type SessionExerciseFull,
+} from '@/data/repositories/sessionRepo';
+import { runRepo } from '@/data/run';
 import type { SetEntry, TrackingType } from '@/data/types';
 import { formatRepsRange } from '@/features/plans/format';
 import { pl } from '@/i18n/pl';
-import { AppText, Card, spacing } from '@/ui';
+import {
+  actionMenu,
+  AppText,
+  Button,
+  Card,
+  confirmDialog,
+  IconButton,
+  spacing,
+  TextField,
+  useDebouncedCommit,
+} from '@/ui';
 
 import { SET_ROW_COLUMNS, SetRow } from './SetRow';
 
@@ -63,14 +79,115 @@ export function SetTable({ exercise, previous, onSetCompleted }: Props) {
   );
 }
 
-export function ExerciseCard({ exercise, previous, onSetCompleted }: Props) {
+type CardProps = Props & {
+  isFirst: boolean;
+  isLast: boolean;
+  /** Opens the picker to swap this exercise (owned by the screen). */
+  onSwap: (exercise: SessionExerciseFull) => void;
+};
+
+/** Runs a repo write; a failure shows an alert (live queries keep the UI in sync). */
+function attempt(fn: () => void) {
+  try {
+    fn();
+  } catch {
+    Alert.alert(t.actionError);
+  }
+}
+
+export function ExerciseCard({
+  exercise,
+  previous,
+  onSetCompleted,
+  isFirst,
+  isLast,
+  onSwap,
+}: CardProps) {
+  const name = exercise.exercise.name;
   const range = formatRepsRange(exercise.targetRepsMin, exercise.targetRepsMax);
+  const [editingNote, setEditingNote] = useState(false);
+  const [note, setNote] = useState(exercise.notes ?? '');
+  const saveNote = useDebouncedCommit((v: string) =>
+    attempt(() => runRepo(sessionRepo.updateExerciseNotes, exercise.id, v)),
+  );
+
+  const openMenu = () =>
+    actionMenu(name, [
+      {
+        label: t.swap,
+        onPress: () =>
+          exercise.sets.some((s) => s.isCompleted) ? Alert.alert(t.swapBlocked) : onSwap(exercise),
+      },
+      { label: t.note, onPress: () => setEditingNote(true) },
+      {
+        label: t.removeExercise,
+        destructive: true,
+        onPress: () =>
+          confirmDialog({
+            title: t.removeExerciseTitle,
+            message: t.removeExerciseMessage,
+            confirmLabel: pl.common.delete,
+            destructive: true,
+            onConfirm: () => attempt(() => runRepo(sessionRepo.removeExercise, exercise.id)),
+          }),
+      },
+    ]);
+
   return (
     <Card testID={`workout-exercise-${exercise.exercise.seedKey ?? exercise.exerciseId}`}>
-      <AppText variant="heading">{exercise.exercise.name}</AppText>
-      {range ? <AppText variant="muted">{t.repsTarget(range)}</AppText> : null}
-      {exercise.notes ? <AppText variant="caption">{exercise.notes}</AppText> : null}
+      <View style={styles.titleRow}>
+        <View style={styles.flex}>
+          <AppText variant="heading">{name}</AppText>
+          {range ? <AppText variant="muted">{t.repsTarget(range)}</AppText> : null}
+        </View>
+        <IconButton
+          icon="chevron-up"
+          accessibilityLabel={t.moveUp(name)}
+          disabled={isFirst}
+          onPress={() => attempt(() => runRepo(sessionRepo.moveExercise, exercise.id, 'up'))}
+        />
+        <IconButton
+          icon="chevron-down"
+          accessibilityLabel={t.moveDown(name)}
+          disabled={isLast}
+          onPress={() => attempt(() => runRepo(sessionRepo.moveExercise, exercise.id, 'down'))}
+        />
+        <IconButton
+          testID={`exercise-menu-${exercise.exercise.seedKey ?? exercise.exerciseId}`}
+          icon="dots-vertical"
+          accessibilityLabel={t.exerciseMenu(name)}
+          onPress={openMenu}
+        />
+      </View>
+      {editingNote ? (
+        <TextField
+          testID="exercise-note-input"
+          value={note}
+          placeholder={t.notePlaceholder}
+          accessibilityLabel={t.note}
+          onChangeText={(v) => {
+            setNote(v);
+            saveNote.schedule(v);
+          }}
+          onBlur={() => {
+            saveNote.flush();
+            setEditingNote(false);
+          }}
+          autoFocus
+          multiline
+        />
+      ) : exercise.notes ? (
+        <AppText variant="caption">{exercise.notes}</AppText>
+      ) : null}
       <SetTable exercise={exercise} previous={previous} onSetCompleted={onSetCompleted} />
+      <View style={styles.addSet}>
+        <Button
+          testID={`add-set-${exercise.exercise.seedKey ?? exercise.exerciseId}`}
+          variant="ghost"
+          title={t.addSet}
+          onPress={() => attempt(() => runRepo(sessionRepo.addSet, exercise.id))}
+        />
+      </View>
     </Card>
   );
 }
@@ -85,5 +202,8 @@ const styles = StyleSheet.create({
   numCol: { width: SET_ROW_COLUMNS.num, textAlign: 'center' },
   prevCol: { width: SET_ROW_COLUMNS.prev },
   col: { flex: 1, textAlign: 'center' },
+  titleRow: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1 },
+  addSet: { flexDirection: 'row' },
   checkCol: { width: SET_ROW_COLUMNS.check },
 });

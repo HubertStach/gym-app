@@ -3,11 +3,11 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { sessionRepo } from '@/data/repositories/sessionRepo';
+import { sessionRepo, type SetPatch } from '@/data/repositories/sessionRepo';
 import { runRepo } from '@/data/run';
 import type { SetEntry, TrackingType } from '@/data/types';
 import { pl } from '@/i18n/pl';
-import { AppText, NumberField, radius, spacing, touchTarget, useTheme } from '@/ui';
+import { actionMenu, AppText, NumberField, radius, spacing, touchTarget, useTheme } from '@/ui';
 
 import { formatPrevious } from './format';
 
@@ -54,7 +54,7 @@ export function SetRow({ set, type, previous, onCompleted }: Props) {
   const n = set.setIndex + 1;
   const label = set.kind === 'warmup' ? t.warmupLabel : t.setLabel(n);
 
-  const save = (v: SetValues): boolean => {
+  const save = (v: SetPatch): boolean => {
     try {
       runRepo(sessionRepo.updateSet, set.id, v);
       return true;
@@ -74,6 +74,19 @@ export function SetRow({ set, type, previous, onCompleted }: Props) {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     onCompleted?.(set);
   };
+
+  const openMenu = () =>
+    actionMenu(label, [
+      {
+        label: set.kind === 'warmup' ? t.markWorking : t.markWarmup,
+        onPress: () => save({ ...draft, kind: set.kind === 'warmup' ? 'working' : 'warmup' }),
+      },
+      {
+        label: t.deleteSet,
+        destructive: true,
+        onPress: () => runRepo(sessionRepo.deleteSet, set.id),
+      },
+    ]);
 
   const prevText = previous ? formatPrevious(previous, type) : null;
   const copyPrevious = () => {
@@ -113,9 +126,16 @@ export function SetRow({ set, type, previous, onCompleted }: Props) {
       testID={`set-row-${set.setIndex}`}
       style={[styles.row, set.isCompleted && { backgroundColor: `${colors.success}26` }]}
     >
-      <AppText style={styles.num} accessibilityLabel={label}>
-        {set.kind === 'warmup' ? t.warmupShort : n}
-      </AppText>
+      <Pressable
+        testID={`set-${set.setIndex}-menu`}
+        onPress={openMenu}
+        onLongPress={openMenu}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={styles.num}
+      >
+        <AppText style={styles.numText}>{set.kind === 'warmup' ? t.warmupShort : n}</AppText>
+      </Pressable>
       <Pressable
         style={styles.prev}
         onPress={copyPrevious}
@@ -195,7 +215,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radius.sm,
   },
-  num: { width: SET_ROW_COLUMNS.num, textAlign: 'center' },
+  num: {
+    width: SET_ROW_COLUMNS.num,
+    minHeight: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  numText: { textAlign: 'center' },
   prev: { width: SET_ROW_COLUMNS.prev, minHeight: touchTarget, justifyContent: 'center' },
   cell: { flex: 1 },
   input: { textAlign: 'center', paddingHorizontal: spacing.xs },

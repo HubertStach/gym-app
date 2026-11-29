@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 
 import { db } from '../db';
 import { sessionRepo, type LastPerformance, type SessionFull } from '../repositories/sessionRepo';
+import { statsRepo, type SessionInsights } from '../repositories/statsRepo';
 import type { WorkoutSession } from '../types';
 import { liveResult, type LiveResult } from './liveResult';
 
@@ -47,5 +48,18 @@ export function useLastPerformances(
           .map((id) => [id, sessionRepo.getLastPerformance(db, id, excludeSessionId)]),
       ),
     [key, excludeSessionId],
+  );
+}
+
+/**
+ * New records and previous plan volume for a session. Recomputed when its sets change
+ * (`version` = any value that changes with them), not live on other sessions.
+ */
+export function useSessionInsights(sessionId: string, version: string): SessionInsights {
+  return useMemo(
+    () => statsRepo.sessionInsights(db, sessionId),
+    // version is the change signal
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sessionId, version],
   );
 }

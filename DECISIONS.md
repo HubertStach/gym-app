@@ -183,3 +183,15 @@ Szablon wpisu:
 - Po zerze: `Haptics.notificationAsync(Success)` raz na daną przerwę, pasek znika po 3 s (o ile w międzyczasie nie wystartowała nowa przerwa).
 - Przerwa startuje po ✓ z `session_exercise.restSec`, fallback ustawienie `defaultRestSec` (120 s). Cofnięcie ✓ nie zatrzymuje timera.
 - `useNow` przeniesione do `src/ui` (stoper i timer).
+
+## 2026-11-29 — T5.4 Akcje treningu i podsumowanie
+
+- Menu ćwiczenia (Android: maks. 3 przyciski Alert): Zamień / Notatka / Usuń; ↑/↓ jako ikony w nagłówku karty. Notatka edytowana w miejscu (pole pod nazwą, debounce).
+- Menu serii: tap lub długie przytrzymanie numeru serii → „Oznacz jako rozgrzewkową/roboczą”, „Usuń serię”.
+- Zamiana przy ukończonych seriach: komunikat zamiast pickera (repo i tak rzuca `SwapNotAllowedError`).
+- „Odrzuć trening” jako przycisk na dole listy (z potwierdzeniem); zakończenie/odrzucenie zatrzymuje timer przerwy.
+- Zakończ → `router.replace` na `workout/summary/[id]`; sesja bez ukończonych serii jest odrzucana z komunikatem.
+- Rekordy (`records.ts`): `max_weight` = największy wpisany ciężar (BW: obciążenie dodatkowe); `max_e1rm` z obciążenia efektywnego (BW: waga ciała + dodatkowe, wymaga wagi ciała z dnia sesji); `max_reps` dla ćwiczeń z powtórzeniami; `max_duration` dla czasu/cardio; `max_session_volume` = suma w sesji. Liczą się tylko ukończone serie robocze z zakończonych sesji.
+- Nowy rekord = **ściśle** lepszy od historii sprzed tej sesji (sesje rozpoczęte wcześniej). Pierwsze wykonanie ćwiczenia nie daje rekordów (nie ma czego pobić).
+- e1RM liczony też powyżej 12 powtórzeń (`isReliable1RM` do oznaczenia w UI analityki).
+- Podsumowanie: liczby serii/powtórzeń/objętość tylko z ukończonych serii roboczych; porównanie z poprzednią zakończoną sesją tego samego planu.
