@@ -66,11 +66,8 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start --go",
-    "start:dev": "expo start --dev-client",
-    "android": "expo start --android --go",
-    "ios": "expo start --ios --go",
-    "web": "expo start --web",
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest",

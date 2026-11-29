@@ -4,7 +4,7 @@ Pełna specyfikacja: PLAN.md. Realizuj zadania po kolei wg PROGRESS.md.
 
 ## Komendy
 
-- Start: `npm start` = `expo start --go` (Expo Go; po zmianie babel/metro: `npm start -- -c`); development build: `npm run start:dev`
+- Start: `npm start` = `expo start --dev-client` (od v2 tylko development build, Android; po zmianie babel/metro: `npm start -- -c`)
 - Sprawdzenie: `npm run typecheck && npm run lint && npm test`
 - Migracja po zmianie schematu: `npm run db:generate`
 - Zależności natywne: `npx expo install <pkg>`, potem `npx expo-doctor` (gdy `expo install` zawodzi na Windows — patrz DECISIONS.md)
@@ -62,3 +62,11 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## v2
+- Plan: PLAN-v2.md (zadania V0.1–V5.2). Tylko Android, development build: `npx expo start --dev-client`.
+- Nie edytuj android/ — kod natywny w modules/workout-live, manifest przez config pluginy; po zmianach `npx expo prebuild --platform android --clean`.
+- Kolory wyłącznie z src/ui/theme.ts (test kontrastu musi przechodzić). Kolor planu = klucz palety, nie hex.
+- Moduły natywne mockowane w Jest; logika natywnych funkcji wydzielona do src/domain (liveContent, widgetSnapshot).
+- Mapa mięśni tylko przez src/ui/MuscleMap (nie importuj react-native-body-highlighter w ekranach).
+- Zadania natywne kończą się listą „Test ręczny” dla człowieka.

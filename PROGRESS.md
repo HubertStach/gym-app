@@ -136,7 +136,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
 
 ## FAZA V0 — Przygotowanie
 - [x] V0.1 Audyt stanu projektu (DECISIONS.md → „Audyt v2”)
-- [ ] V0.2 Tylko Android + development build
+- [x] V0.2 Tylko Android + development build
+  - `platforms: ["android"]`, usunięte `ios`/`web` z app.json i skrypty ios/web; `start` = `--dev-client`, `android` = `expo run:android`; `android/` i `ios/` w .gitignore; `production` = APK. [ ] test ręczny: dev build na telefonie działa jak v1.
 - [ ] V0.3 Nowa kolorystyka
 
 ## FAZA V1 — Mapa mięśni

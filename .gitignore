@@ -44,3 +44,7 @@ example
 
 # jest
 coverage/
+
+# CNG (generowane przez expo prebuild)
+/android/
+/ios/

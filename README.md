@@ -8,21 +8,21 @@ Specyfikacja: [PLAN.md](PLAN.md) · postęp: [PROGRESS.md](PROGRESS.md) · decyz
 ## Wymagania
 
 - Node.js 24+ i npm
-- Telefon z Expo Go (fazy 0–7) albo development build (powiadomienia, od T8.3) — patrz „Build”
+- Telefon z Androidem i **development build** (od v2 Expo Go nie wystarcza: własny moduł natywny i widżety) — patrz „Build”
 - Do E2E: emulator Androida i [Maestro](https://maestro.mobile.dev)
 
 ## Uruchamianie
 
 ```bash
 npm install
-npm start               # Expo Go (po zmianie babel/metro: npm start -- -c)
-npm run start:dev       # development build (gdy jest zainstalowany na telefonie)
+npm start               # expo start --dev-client (po zmianie babel/metro: npm start -- -c)
+npm run android         # lokalny build i instalacja (expo run:android; wymaga Android SDK)
 ```
 
-`npm start` pokazuje kod QR dla **Expo Go** — zeskanuj go aplikacją Expo Go. Gołe `npx expo start`
-domyślnie celuje w development build (projekt ma `expo-dev-client`), a jego QR otworzy tylko
-zainstalowany development build. W konsoli Expo klawisz `s` przełącza między trybami. Typy tras (`.expo/types`) generują się
-przy `expo start`.
+Aplikacja działa tylko jako **development build** (tylko Android). Zainstaluj go raz:
+`npx eas-cli@latest build -p android --profile development` (APK, pobierz z linku EAS) albo lokalnie
+`npm run android`. Potem `npm start` i skan QR / wybór serwera w aplikacji. Katalog `android/` jest
+generowany (`npx expo prebuild --platform android --clean`) i nie jest w repo — nie edytuj go ręcznie.
 
 ## Testy i jakość
 
@@ -82,9 +82,9 @@ Profile w `eas.json`:
 
 | Profil | Co powstaje | Do czego |
 |---|---|---|
-| `development` | APK z `expo-dev-client` | codzienna praca (`npx expo start` + ta aplikacja zamiast Expo Go); wymagany dla powiadomień |
+| `development` | APK z `expo-dev-client` | codzienna praca (`npm start` + ta aplikacja) |
 | `preview` | instalowalny APK (dystrybucja wewnętrzna) | testy na telefonie, E2E (Maestro) |
-| `production` | AAB/IPA do sklepów (numer builda podbijany automatycznie) | publikacja |
+| `production` | APK (numer builda podbijany automatycznie) | aplikacja nie jest publikowana w sklepie |
 
 Pierwszy raz (wymaga konta Expo):
 
@@ -99,6 +99,6 @@ Build APK do zainstalowania na Androidzie:
 npx eas-cli@latest build --profile preview --platform android
 ```
 
-Po zakończeniu EAS pokaże link/QR do pobrania APK. Development build: `--profile development`, potem `npx expo start`.
+Po zakończeniu EAS pokaże link/QR do pobrania APK. Development build: `--profile development`, potem `npm start`.
 
 Ikona i splash: placeholder (sztanga) w `assets/icon.svg`; PNG generuje `python scripts/make-icons.py assets/images`.
