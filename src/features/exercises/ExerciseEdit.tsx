@@ -18,6 +18,7 @@ import {
 import { runRepo } from '@/data/run';
 import type { MuscleGroup } from '@/data/types';
 import { pl } from '@/i18n/pl';
+import { usePickerStore } from '@/stores/pickerStore';
 import {
   AppText,
   Button,
@@ -106,7 +107,8 @@ function ExerciseForm({
   const save = handleSubmit((v) => {
     try {
       if (existing) runRepo(exerciseRepo.update, existing.id, v);
-      else runRepo(exerciseRepo.create, v);
+      // picker (if it opened this screen) preselects the new exercise
+      else usePickerStore.getState().setCreated(runRepo(exerciseRepo.create, v));
       router.back();
     } catch (err) {
       setSaveError(err instanceof TrackingTypeLockedError ? t.trackingTypeLocked : t.saveError);

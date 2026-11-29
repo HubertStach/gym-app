@@ -49,7 +49,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Dodatkowo `unarchive`. Usunięcie planu czyści też `schedule_rules.planIds` (JSON bez FK) — DECISIONS.md.
 - [x] T4.2 Lista planów
   - Trasa `plans/[id]` jako placeholder do T4.4. Dodatkowo chip „Pokaż zarchiwizowane” + „Przywróć” w menu. Test RNTL: pusty stan, tworzenie, kolor z palety, menu (duplikuj/archiwizuj/usuń).
-- [ ] T4.3 Picker ćwiczeń
+- [x] T4.3 Picker ćwiczeń
+  - Testy RNTL: 3 ćwiczenia w jednym przejściu (kolejność tapnięć), anulowanie, tryb single, zaznaczenie nowo utworzonego. Placeholder `plans/[id]` odbiera wynik (pełny edytor w T4.4). Nowe ćwiczenie otwierane z modala — wygląd stosu (modal → karta) do sprawdzenia na telefonie.
 - [ ] T4.4 Edytor planu
 
 ## FAZA 5 — Rejestrowanie treningu

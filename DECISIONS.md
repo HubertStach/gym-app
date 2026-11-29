@@ -135,3 +135,12 @@ Szablon wpisu:
 - Odmiana liczebników: `plural()` w `src/domain/text.ts`.
 - Trasa `plans/[id]` jako placeholder (typowane trasy wymagają istniejącego pliku); edytor w T4.4.
 - Typy tras (`.expo/types/router.d.ts`) regenerują się przy `npx expo start`.
+
+## 2026-11-29 — T4.3 Picker ćwiczeń
+
+- `zustand@5.1.0` przez `npm i` (`expo install` nie działa na tym Windows; pakiet czysto JS, brak go w `bundledNativeModules.json`).
+- `pickerStore`: oprócz `setResult/consume` ma `setCreated/consumeCreated` — `ExerciseEdit` po utworzeniu zapisuje id, picker po odzyskaniu fokusu zaznacza je (single: od razu zwraca). Picker czyści stare `createdId` przy otwarciu.
+- Kolejność wyniku = kolejność zaznaczania (tak trafiają do planu).
+- Caller: `usePickerResult(onResult)` (`useFocusEffect` + `consume()`).
+- Picker: `presentation: 'modal'`; tytuł zależny od `context` (`plan|workout|swap`).
+- `ExerciseList` dostał `extraData` (FlashList nie odświeża wierszy przy zmianie zaznaczenia bez niego).

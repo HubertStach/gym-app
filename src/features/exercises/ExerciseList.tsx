@@ -25,10 +25,12 @@ type Props = {
   renderRight?: (exercise: ExerciseWithMuscles) => ReactNode;
   /** Bottom padding so a FAB does not cover the last row. */
   bottomInset?: number;
+  /** Re-renders rows when it changes (e.g. picker selection). */
+  extraData?: unknown;
 };
 
 /** Searchable, filterable exercise catalog (Plans tab segment, picker). */
-export function ExerciseList({ onPressExercise, renderRight, bottomInset = 96 }: Props) {
+export function ExerciseList({ onPressExercise, renderRight, bottomInset = 96, extraData }: Props) {
   const { colors } = useTheme();
   const [search, setSearch] = useState('');
   const [muscleIds, setMuscleIds] = useState<ReadonlySet<string>>(new Set());
@@ -55,6 +57,7 @@ export function ExerciseList({ onPressExercise, renderRight, bottomInset = 96 }:
       <FlashList
         data={list.data}
         keyExtractor={(x) => x.id}
+        extraData={extraData}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: bottomInset }}
         renderItem={({ item }) => (

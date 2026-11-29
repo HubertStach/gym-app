@@ -186,6 +186,13 @@ export const pl = {
       trackingTypeLocked: 'Nie można zmienić typu rejestracji ćwiczenia z historią treningów',
     },
   },
+  exercisePicker: {
+    titles: { plan: 'Dodaj ćwiczenia', workout: 'Dodaj ćwiczenie', swap: 'Zamień ćwiczenie' },
+    newExercise: '+ Nowe ćwiczenie',
+    addCount: (n: number) => `Dodaj (${n})`,
+    selected: 'Zaznaczone',
+    notSelected: 'Niezaznaczone',
+  },
   plans: {
     copyName: (name: string) => `${name} (kopia)`,
     newPlanName: 'Nowy plan',
@@ -209,6 +216,7 @@ export const pl = {
     actionError: 'Nie udało się wykonać operacji',
     // shortcut: placeholder until the plan editor (T4.4).
     editorComing: 'Edytor planu pojawi się wkrótce.',
+    addExercises: 'Dodaj ćwiczenia',
     notFound: 'Nie znaleziono planu',
     errors: {
       nameLength: 'Nazwa musi mieć 1–60 znaków',
