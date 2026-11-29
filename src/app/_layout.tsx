@@ -6,6 +6,7 @@ import { useDatabaseReady } from '@/data/hooks/useDatabaseReady';
 import { useProfile } from '@/data/hooks/useProfile';
 import { useSetting } from '@/data/hooks/useSetting';
 import { NotificationSync } from '@/features/notifications/NotificationSync';
+import { WidgetSync } from '@/features/widget/useWidgetSync';
 import { LiveNotificationSync } from '@/features/workout/useLiveNotification';
 import { pl } from '@/i18n/pl';
 import { AppText, Button, Screen, ThemeSchemeContext, useTheme } from '@/ui';
@@ -61,6 +62,7 @@ function ThemedApp() {
     <ThemeSchemeContext.Provider value={theme === 'system' ? null : theme}>
       <NotificationSync />
       <LiveNotificationSync />
+      <WidgetSync />
       <AppStack />
     </ThemeSchemeContext.Provider>
   );

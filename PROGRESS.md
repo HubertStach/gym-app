@@ -166,7 +166,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
 ## FAZA V3 — Widżet
 - [x] V3.1 Instalacja i widżet „hello”
   - Plugin, `index.ts`, handler (`src/features/widget`), prebuild OK. **Niezbudowane/niesprawdzone na urządzeniu.** [ ] test ręczny: oba widżety da się dodać na ekran główny i pokazują tekst testowy.
-- [ ] V3.2 Snapshot danych widżetu
+- [x] V3.2 Snapshot danych widżetu
+  - `widgetSnapshot.ts` + testy (dziś, dzień odpoczynku, aktywna sesja, stary snapshot, północ), `widgetStore`, `useWidgetSync`. Odstępstwa: DECISIONS.md.
 - [ ] V3.3 Wygląd widżetów i deep linki
 
 ## FAZA V4 — Inteligentny trening

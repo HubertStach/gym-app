@@ -434,3 +434,11 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - `previewImage` pominięty na tym etapie (brak grafik; system pokaże układ początkowy) — do dodania razem z wyglądem w V3.3.
 - Brak `try/catch` w handlerze V3.1 (jedyny render to statyczny tekst); obsługa błędów i widok „Otwórz GymApp” dochodzi w V3.2/V3.3, gdy handler zacznie czytać plik snapshotu.
 - Ikona aplikacji (`scripts/make-icons.py`) nadal ma niebieski placeholder — do wymiany osobno.
+
+## 2026-11-29 — V3.2 Snapshot danych widżetu
+
+- `widgetSnapshot.ts` (domena): `days` obejmują od początku bieżącego tygodnia do dziś + 6 (a nie tylko dziś + 6 z planu), bo WeekWidget rysuje pn–nd, w tym dni już minione; `pickWidgetDay` wybiera dzień po dacie (północ bez otwierania aplikacji), `null` gdy snapshot starszy niż 6 dni, z przyszłości lub nie obejmuje dnia. `week.planned` liczy wszystkie wystąpienia w tygodniu (także wykonane) → „3/4”.
+- Dane: `useWidgetSnapshotInput` (data/hooks) — harmonogram tygodnia + 6 dni, postęp aktywnej sesji (serie robocze), ostatni trening przez dwa małe zapytania (zamiast całej historii).
+- Plik: `Paths.document/widget-snapshot.json` (nowe API `expo-file-system`, nie `documentDirectory`). `readSnapshot` nigdy nie rzuca (brak/uszkodzony/obca wersja → `null`).
+- `useWidgetSync` (root layout): debounce 1 s po zmianie danych (klucz = JSON wejścia, bez `generatedAt`) + natychmiast przy `AppState → background`; zapis pliku i `requestWidgetUpdate` dla obu widżetów; błędy połykane.
+- `renderWidget(name, snapshot, now)` wspólne dla handlera headless i `requestWidgetUpdate`; do V3.3 nadal zwraca widżet „hello”.

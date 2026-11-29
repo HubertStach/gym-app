@@ -1,31 +1,29 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
 
-import { widgetColors } from './colors';
-import { HelloWidget } from './HelloWidget';
-
-/** Light + dark variants: the launcher picks by the system theme. */
-function render(name: string) {
-  return {
-    light: <HelloWidget name={name} colors={widgetColors('light')} />,
-    dark: <HelloWidget name={name} colors={widgetColors('dark')} />,
-  };
-}
+import { renderWidget } from './renderWidget';
+import { readSnapshot } from './widgetStore';
 
 /**
- * Handles widget lifecycle in headless JS (no UI, hooks or DB — only files, see PLAN-v2 §6.6).
- * Any error must still leave a usable widget.
+ * Handles widget lifecycle in headless JS (no UI, hooks or DB, only the snapshot file; see
+ * PLAN-v2 section 6.6). Any failure still leaves a usable widget (rendered without data).
  */
 export async function widgetTaskHandler({
   widgetInfo,
   widgetAction,
-  renderWidget,
+  renderWidget: draw,
 }: WidgetTaskHandlerProps): Promise<void> {
   switch (widgetAction) {
     case 'WIDGET_ADDED':
     case 'WIDGET_UPDATE':
-    case 'WIDGET_RESIZED':
-      renderWidget(render(widgetInfo.widgetName));
+    case 'WIDGET_RESIZED': {
+      try {
+        const snapshot = await readSnapshot();
+        draw(renderWidget(widgetInfo.widgetName, snapshot, Date.now()));
+      } catch {
+        draw(renderWidget(widgetInfo.widgetName, null, Date.now()));
+      }
       break;
+    }
     default: // WIDGET_DELETED, WIDGET_CLICK (OPEN_APP / OPEN_URI are handled natively)
       break;
   }
