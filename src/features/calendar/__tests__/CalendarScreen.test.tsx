@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { eq } from 'drizzle-orm';
 
 import { db } from '@/data/db';
@@ -6,6 +6,7 @@ import { planRepo } from '@/data/repositories/planRepo';
 import { scheduleRepo } from '@/data/repositories/scheduleRepo';
 import { sessionRepo } from '@/data/repositories/sessionRepo';
 import { exercises, scheduleRules, workoutPlans, workoutSessions } from '@/data/schema';
+import { renderWithSafeArea } from '@/test/render';
 
 import { CalendarScreen } from '../CalendarScreen';
 
@@ -64,7 +65,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test('AC: done = filled dot, past planned without workout = red, future = outline', async () => {
-  await render(<CalendarScreen />);
+  await renderWithSafeArea(<CalendarScreen />);
   expect(await screen.findByTestId('cal-day-2026-12-02')).toBeTruthy();
   expect(dot('2026-11-30', 'done')).toHaveLength(1);
   expect(dot('2026-11-30', 'missed')).toHaveLength(0);
@@ -74,7 +75,7 @@ test('AC: done = filled dot, past planned without workout = red, future = outlin
 });
 
 test('day list: today offers start; skip removes the dot', async () => {
-  const { unmount } = await render(<CalendarScreen />);
+  const { unmount } = await renderWithSafeArea(<CalendarScreen />);
   expect(await screen.findByTestId('occurrence-2026-12-02-A')).toBeTruthy();
   expect(screen.getByText('Rozpocznij')).toBeTruthy();
 
@@ -84,13 +85,13 @@ test('day list: today offers start; skip removes the dot', async () => {
   expect(occurrencesOn('2026-12-04')).toEqual([]);
 
   await unmount(); // live updates are not simulated in Jest: remount to re-read
-  await render(<CalendarScreen />);
+  await renderWithSafeArea(<CalendarScreen />);
   await screen.findByTestId('cal-day-2026-12-04');
   expect(dot('2026-12-04', 'planned')).toHaveLength(0);
 });
 
 test('AC: move to another day moves the dot', async () => {
-  const { unmount } = await render(<CalendarScreen />);
+  const { unmount } = await renderWithSafeArea(<CalendarScreen />);
   await fireEvent.press(await screen.findByTestId('move-2026-12-02-A'));
   const targets = screen.getAllByTestId('cal-day-2026-12-03'); // main + modal calendar
   await fireEvent.press(targets[targets.length - 1]!);
@@ -98,14 +99,14 @@ test('AC: move to another day moves the dot', async () => {
   expect(occurrencesOn('2026-12-03')).toEqual(['A']);
 
   await unmount();
-  await render(<CalendarScreen />);
+  await renderWithSafeArea(<CalendarScreen />);
   await screen.findByTestId('cal-day-2026-12-03');
   expect(dot('2026-12-02', 'planned')).toHaveLength(0);
   expect(dot('2026-12-03', 'planned')).toHaveLength(1);
 });
 
 test('+ schedule a workout on the selected day', async () => {
-  await render(<CalendarScreen />);
+  await renderWithSafeArea(<CalendarScreen />);
   await fireEvent.press(await screen.findByTestId('schedule-plan'));
   await fireEvent.press(screen.getByTestId('pick-plan-B'));
   expect(occurrencesOn('2026-12-02')).toEqual(['A', 'B']);

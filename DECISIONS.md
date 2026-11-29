@@ -237,3 +237,11 @@ Szablon wpisu:
 - Lista dnia: „Rozpocznij” tylko dla dzisiejszych wystąpień (trening dostaje datę rozpoczęcia, więc start z innego dnia nie oznaczyłby tamtego wystąpienia); „Pomiń” i „Przenieś na…” dla zaplanowanych i opuszczonych.
 - „Przenieś na…” i „+ Zaplanuj trening” to proste arkusze na RN `Modal` (kalendarz / lista planów).
 - Przycisk reguł harmonogramu w nagłówku zakładki.
+
+## 2026-11-29 — T6.4 Pełny ekran „Dziś”
+
+- Jedno `useSchedule(początek tygodnia, dziś + 60 dni)` zasila kartę dnia, pasek tygodnia i „najbliższe 3” (początek tygodnia z ustawienia `weekStartsOn`).
+- Pasek tygodnia: kropki jak w kalendarzu (`dayDots`); „Wykonane X / zaplanowane Y” = zakończone sesje w tygodniu / wystąpienia z harmonogramu w tygodniu.
+- Dzień bez planu: „Dzień odpoczynku” + „Rozpocznij trening” → arkusz z planami i pustym treningiem.
+- „Ostatni trening”: z `useSessionHistory` (czas, objętość) + liczba nowych rekordów z `useSessionInsights`; tap → szczegóły sesji.
+- `Sheet` (arkusz na RN `Modal`) przeniesiony do `src/ui`; testy ekranów z FAB/arkuszem używają `renderWithSafeArea` (`src/test/render.tsx`).

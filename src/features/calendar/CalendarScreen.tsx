@@ -1,14 +1,6 @@
 import { router } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { usePlanList } from '@/data/hooks/usePlans';
 import { useSchedule, type ScheduledOccurrence } from '@/data/hooks/useSchedule';
@@ -17,7 +9,7 @@ import { runRepo } from '@/data/run';
 import { addDaysKey, formatDayLong, toDateKey, type DateKey } from '@/domain/dates';
 import { startWorkout } from '@/features/workout/useStartWorkout';
 import { pl } from '@/i18n/pl';
-import { AppText, Button, Card, radius, spacing, useTheme } from '@/ui';
+import { AppText, Button, Card, Sheet, spacing, useTheme } from '@/ui';
 
 import { dayDots } from './dots';
 import { MonthCalendar } from './MonthCalendar';
@@ -176,31 +168,6 @@ export function CalendarScreen() {
   );
 }
 
-/** Simple bottom sheet on RN Modal. */
-function Sheet({
-  visible,
-  title,
-  onClose,
-  children,
-}: {
-  visible: boolean;
-  title: string;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={pl.common.close} />
-      <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
-        <AppText variant="heading">{title}</AppText>
-        {children}
-        <Button variant="ghost" title={pl.common.cancel} onPress={onClose} />
-      </View>
-    </Modal>
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xxl },
@@ -208,12 +175,4 @@ const styles = StyleSheet.create({
   bar: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
   flex: { flex: 1 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: {
-    gap: spacing.md,
-    padding: spacing.lg,
-    paddingBottom: spacing.xxl,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-  },
 });

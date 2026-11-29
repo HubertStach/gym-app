@@ -77,7 +77,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Testy RNTL: podgląd A/B/C w pn/śr/pt (AC), zmiana kolejności, walidacja PL, edycja, lista (opis, przełącznik, usuwanie). Wejście na listę reguł z nagłówka kalendarza — T6.3.
 - [x] T6.3 Ekran kalendarza
   - Własny `dayComponent` zamiast `multi-dot` (patrz DECISIONS). Testy RNTL wszystkich AC (kropki pełna/czerwona/obrys, pomiń, przenieś, zaplanuj). Wygląd w trybie jasnym/ciemnym i przesuwanie miesięcy — do sprawdzenia na telefonie.
-- [ ] T6.4 Pełny ekran „Dziś”
+- [x] T6.4 Pełny ekran „Dziś”
+  - Powitanie, baner wznowienia, karta „Dzisiaj” (Rozpocznij / Wykonano ✓ / Dzień odpoczynku + wybór planu), pasek tygodnia z kropkami i licznikiem, najbliższe 3, ostatni trening (czas, objętość, liczba PR). `Sheet` przeniesiony do `src/ui`, helper `renderWithSafeArea` w `src/test`. Testy RNTL obu AC.
 
 ## FAZA 7 — Analityka
 

@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react-native';
+import { screen } from '@testing-library/react-native';
 
 import Index from '@/app/(tabs)/index';
 import { pl } from '@/i18n/pl';
+import { renderWithSafeArea } from '@/test/render';
 
 jest.mock('@/data/db', () => ({
   db: jest
@@ -11,6 +12,6 @@ jest.mock('@/data/db', () => ({
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 test('home ("Dziś") screen renders', async () => {
-  await render(<Index />);
-  expect(await screen.findByText(pl.today.startHeader)).toBeTruthy();
+  await renderWithSafeArea(<Index />);
+  expect(await screen.findByText(pl.today.todayCard)).toBeTruthy();
 });
