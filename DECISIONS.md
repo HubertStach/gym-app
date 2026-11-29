@@ -220,3 +220,11 @@ Szablon wpisu:
 - „Przenieś” = skip + add; dla jednorazowego wpisu „skip” = usunięcie wpisu (`scheduleRepo.skip`), więc przeniesienie nie zostawia śmieci.
 - Status `done` wymaga **zakończonej** sesji tego planu tego dnia; trwająca się nie liczy.
 - `buildSchedule` (czysta) w `scheduleRepo` — hook tylko subskrybuje tabele (reguły, wpisy z zakresu, sesje z zakresu, plany).
+
+## 2026-11-29 — T6.2 Reguły harmonogramu
+
+- Daty startu/końca wpisywane tekstem `DD.MM.RRRR` (jak w pomiarach — bez natywnego date-pickera, bez nowej zależności); start domyślnie dziś.
+- Rotacja: chipy planów **dopisują** plan na koniec listy (ten sam plan może wystąpić kilka razy, np. A → B → A → C); kolejność ↑/↓, usuwanie ✕; litery A, B, C… przy pozycjach. Przełączenie na „Stały plan” zostawia pierwszy plan.
+- Podgląd: 6 najbliższych wystąpień od `max(dziś, start)` w oknie 120 dni, liczony z tego samego `expandSchedule` (bez skipów istniejącej reguły).
+- Zarchiwizowane plany nie są do wyboru (chyba że już są w edytowanej regule).
+- Przełącznik aktywności: natywny `Switch` RN.

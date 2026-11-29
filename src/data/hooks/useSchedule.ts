@@ -7,7 +7,8 @@ import { db } from '../db';
 import { planRepo } from '../repositories/planRepo';
 import { scheduleRepo, type ScheduleData } from '../repositories/scheduleRepo';
 import { sessionRepo } from '../repositories/sessionRepo';
-import type { LiveResult } from './liveResult';
+import type { ScheduleRule } from '../types';
+import { liveResult, type LiveResult } from './liveResult';
 
 export type { ScheduleData, ScheduledOccurrence } from '../repositories/scheduleRepo';
 
@@ -34,4 +35,13 @@ export function useSchedule(fromKey: DateKey, toKey: DateKey): LiveResult<Schedu
     [rules.data, entries.data, sessions.data, plans.data, fromKey, toKey, today],
   );
   return { data, isLoading: all.some((q) => !q.updatedAt) && !error, error };
+}
+
+export function useScheduleRules(): LiveResult<ScheduleRule[]> {
+  return liveResult(useLiveQuery(scheduleRepo.rulesQuery(db)), (rows) => rows);
+}
+
+/** data = null when the rule does not exist. */
+export function useScheduleRule(id: string): LiveResult<ScheduleRule | null> {
+  return liveResult(useLiveQuery(scheduleRepo.ruleQuery(db, id), [id]), (rows) => rows[0] ?? null);
 }
