@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
+import type { Suggestion } from '@/domain/progression';
 import { sessionsWithNewRecords } from '@/domain/records';
 import { isCountedSet, setVolumeKg } from '@/domain/stats';
 
@@ -52,6 +53,22 @@ export function useLastPerformances(
           .map((id) => [id, sessionRepo.getLastPerformance(db, id, excludeSessionId)]),
       ),
     [key, excludeSessionId],
+  );
+}
+
+/**
+ * Progression suggestions per session exercise. Computed from finished sessions only, so not
+ * live: recomputed when the session's exercise list changes (`exerciseKey`).
+ */
+export function useSessionSuggestions(
+  sessionId: string,
+  exerciseKey: string,
+): ReadonlyMap<string, Suggestion> {
+  return useMemo(
+    () => sessionRepo.sessionSuggestions(db, sessionId),
+    // exerciseKey is the change signal
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sessionId, exerciseKey],
   );
 }
 

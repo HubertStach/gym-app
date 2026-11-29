@@ -8,8 +8,9 @@ import {
 } from '@/data/repositories/sessionRepo';
 import { useWeightUnit } from '@/data/hooks/useSetting';
 import { runRepo } from '@/data/run';
+import type { Suggestion } from '@/domain/progression';
 import type { SetEntry, TrackingType } from '@/data/types';
-import type { WeightUnit } from '@/domain/units';
+import { formatWeight, type WeightUnit } from '@/domain/units';
 import { formatRepsRange } from '@/features/plans/format';
 import { pl } from '@/i18n/pl';
 import {
@@ -22,6 +23,7 @@ import {
   spacing,
   TextField,
   useDebouncedCommit,
+  useTheme,
 } from '@/ui';
 
 import { SET_ROW_COLUMNS, SetRow } from './SetRow';
@@ -87,6 +89,8 @@ type CardProps = Props & {
   isLast: boolean;
   /** Opens the picker to swap this exercise (owned by the screen). */
   onSwap: (exercise: SessionExerciseFull) => void;
+  /** Progression suggestion for this exercise, if any. */
+  suggestion?: Suggestion;
 };
 
 /** Runs a repo write; a failure shows an alert (live queries keep the UI in sync). */
@@ -98,6 +102,57 @@ function attempt(fn: () => void) {
   }
 }
 
+/** One-line progression hint with an "apply" button (writes into the unfinished sets). */
+function SuggestionBanner({
+  exercise,
+  previous,
+  suggestion: s,
+}: {
+  exercise: SessionExerciseFull;
+  previous: LastPerformance | null | undefined;
+  suggestion: Suggestion;
+}) {
+  const { colors } = useTheme();
+  const unit = useWeightUnit();
+  const sug = t.suggestion;
+  const key = exercise.exercise.seedKey ?? exercise.exerciseId;
+  const last = previous?.sets.length
+    ? `${previous.sets.length} × ${Math.max(...previous.sets.map((x) => x.reps ?? 0))}`
+    : null;
+  const w = s.weightKg != null ? formatWeight(s.weightKg, unit) : '';
+  let text: string;
+  if (s.weightKg == null) {
+    text =
+      s.action === 'increase'
+        ? sug.increaseDuration(s.durationSec ?? 0)
+        : sug.holdDuration(s.durationSec ?? 0);
+  } else if (s.action === 'increase') text = sug.increase(w, last);
+  else if (s.action === 'decrease') text = sug.decrease(w, exercise.targetRepsMin ?? 0);
+  else text = sug.hold(w, s.reps ?? 0);
+  const pending = exercise.sets.filter((x) => x.kind === 'working' && !x.isCompleted);
+  const applied = pending.every((x) =>
+    s.weightKg != null ? x.weightKg === s.weightKg : x.durationSec === s.durationSec,
+  );
+  const color =
+    s.action === 'increase'
+      ? colors.success
+      : s.action === 'decrease'
+        ? colors.warning
+        : colors.text;
+  return (
+    <View style={styles.suggestion} testID={`suggestion-${key}`}>
+      <AppText style={[styles.flex, { color }]}>{text}</AppText>
+      <Button
+        testID={`suggestion-apply-${key}`}
+        variant="secondary"
+        title={applied ? sug.applied : sug.apply}
+        disabled={applied || pending.length === 0}
+        onPress={() => attempt(() => runRepo(sessionRepo.applySuggestion, exercise.id, s))}
+      />
+    </View>
+  );
+}
+
 export function ExerciseCard({
   exercise,
   previous,
@@ -105,6 +160,7 @@ export function ExerciseCard({
   isFirst,
   isLast,
   onSwap,
+  suggestion,
 }: CardProps) {
   const name = exercise.exercise.name;
   const range = formatRepsRange(exercise.targetRepsMin, exercise.targetRepsMax);
@@ -182,6 +238,9 @@ export function ExerciseCard({
       ) : exercise.notes ? (
         <AppText variant="caption">{exercise.notes}</AppText>
       ) : null}
+      {suggestion ? (
+        <SuggestionBanner exercise={exercise} previous={previous} suggestion={suggestion} />
+      ) : null}
       <SetTable exercise={exercise} previous={previous} onSetCompleted={onSetCompleted} />
       <View style={styles.addSet}>
         <Button
@@ -208,5 +267,6 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   addSet: { flexDirection: 'row' },
+  suggestion: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   checkCol: { width: SET_ROW_COLUMNS.check },
 });

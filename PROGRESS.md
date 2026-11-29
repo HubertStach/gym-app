@@ -174,7 +174,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
 ## FAZA V4 — Inteligentny trening
 - [x] V4.1 Migracja B i ustawienia
   - Migracja 0003, ustawienia, pole skoku w ćwiczeniu, sekcja w Ustawieniach, testy (migracja z danymi, repo, UI). Odstępstwa: DECISIONS.md.
-- [ ] V4.2 Podpowiedzi progresji
+- [x] V4.2 Podpowiedzi progresji
+  - `progression.ts` (wszystkie gałęzie), repo (`getLastWorkingSessions`, `sessionSuggestions`, `applySuggestion`, auto-wypełnienie), baner w treningu. Interpretacje: DECISIONS.md.
 - [ ] V4.3 Generator serii rozgrzewkowych
 - [ ] V4.4 Kalkulator talerzy
 - [ ] V4.5 Superserie

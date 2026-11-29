@@ -376,6 +376,16 @@ export const pl = {
       permissionAllow: 'Zezwól',
       permissionLater: 'Nie teraz',
     },
+    suggestion: {
+      increase: (w: string, last: string | null) =>
+        `↑ Spróbuj ${w}${last ? ` — ostatnio ${last}` : ''}`,
+      hold: (w: string, reps: number) => `→ Zostań przy ${w}, celuj w ${reps} powt.`,
+      decrease: (w: string, min: number) => `↓ Zejdź do ${w} — 2× poniżej ${min} powt.`,
+      increaseDuration: (sec: number) => `↑ Spróbuj ${sec} s`,
+      holdDuration: (sec: number) => `→ Utrzymaj ${sec} s`,
+      apply: 'Zastosuj',
+      applied: 'Wpisano',
+    },
     rest: {
       label: 'Przerwa',
       done: 'Koniec przerwy',

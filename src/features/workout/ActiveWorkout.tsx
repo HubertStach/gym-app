@@ -12,7 +12,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useActiveSessionRow, useLastPerformances, useSessionFull } from '@/data/hooks/useSession';
+import {
+  useActiveSessionRow,
+  useLastPerformances,
+  useSessionFull,
+  useSessionSuggestions,
+} from '@/data/hooks/useSession';
 import { useSetting } from '@/data/hooks/useSetting';
 import {
   sessionRepo,
@@ -76,6 +81,10 @@ function WorkoutBody({ session }: { session: SessionFull }) {
   const previous = useLastPerformances(
     session.exercises.map((e) => e.exerciseId),
     session.id,
+  );
+  const suggestions = useSessionSuggestions(
+    session.id,
+    session.exercises.map((e) => e.id).join(','),
   );
   const defaultRest = useSetting('defaultRestSec', DEFAULT_REST_SEC);
   const startRest = useWorkoutUiStore((s) => s.start);
@@ -154,6 +163,7 @@ function WorkoutBody({ session }: { session: SessionFull }) {
               key={e.id}
               exercise={e}
               previous={previous.get(e.exerciseId)}
+              suggestion={suggestions.get(e.id)}
               isFirst={i === 0}
               isLast={i === last}
               onSwap={(x) => openPicker(x.id)}

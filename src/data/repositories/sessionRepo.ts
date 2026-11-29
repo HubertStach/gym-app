@@ -17,6 +17,7 @@ import { z } from 'zod';
 
 import { bodyweightOn } from '@/domain/bodyMetrics';
 import { toDateKey } from '@/domain/dates';
+import { suggestNextTarget, type Suggestion, type SuggestionInput } from '@/domain/progression';
 
 import { newId } from '../ids';
 import {
@@ -38,7 +39,7 @@ import type {
   TrackingType,
   WorkoutSession,
 } from '../types';
-import { DEFAULT_REST_SEC, settingsRepo } from './settingsRepo';
+import { DEFAULT_REST_SEC, resolveIncrements, settingsRepo } from './settingsRepo';
 
 export class SessionInProgressError extends Error {
   constructor(public readonly sessionId: string) {
@@ -206,6 +207,142 @@ function getLastPerformance(
   return { ...last, sets };
 }
 
+/**
+ * Completed working sets of the last `n` finished sessions that contain the exercise,
+ * newest session first (input of the progression suggestion).
+ */
+function getLastWorkingSessions(
+  db: AppDb,
+  exerciseId: string,
+  n: number,
+  excludeSessionId?: string,
+): SetEntry[][] {
+  const sessions = db
+    .selectDistinct({ id: workoutSessions.id, startedAt: workoutSessions.startedAt })
+    .from(setEntries)
+    .innerJoin(sessionExercises, eq(sessionExercises.id, setEntries.sessionExerciseId))
+    .innerJoin(workoutSessions, eq(workoutSessions.id, sessionExercises.sessionId))
+    .where(
+      and(
+        eq(sessionExercises.exerciseId, exerciseId),
+        eq(setEntries.isCompleted, true),
+        eq(setEntries.kind, 'working'),
+        isNotNull(workoutSessions.finishedAt),
+        excludeSessionId ? ne(workoutSessions.id, excludeSessionId) : undefined,
+      ),
+    )
+    .orderBy(desc(workoutSessions.startedAt))
+    .limit(n)
+    .all();
+  return sessions.map(({ id }) =>
+    db
+      .select({ set: setEntries })
+      .from(setEntries)
+      .innerJoin(sessionExercises, eq(sessionExercises.id, setEntries.sessionExerciseId))
+      .where(
+        and(
+          eq(sessionExercises.sessionId, id),
+          eq(sessionExercises.exerciseId, exerciseId),
+          eq(setEntries.isCompleted, true),
+          eq(setEntries.kind, 'working'),
+        ),
+      )
+      .orderBy(asc(sessionExercises.sortOrder), asc(setEntries.setIndex))
+      .all()
+      .map((r) => r.set),
+  );
+}
+
+type SuggestionTargets = Pick<SuggestionInput, 'targetSets' | 'repsMin' | 'repsMax'> & {
+  targetDurationSec: number | null;
+};
+
+/** Progression step: the exercise's own, else the default for its equipment (settings). */
+function incrementFor(
+  db: AppDb,
+  exercise: Pick<Exercise, 'equipment' | 'weightIncrementKg'>,
+): number {
+  return (
+    exercise.weightIncrementKg ??
+    resolveIncrements(settingsRepo.get(db, 'defaultIncrements', {}))[exercise.equipment]
+  );
+}
+
+function suggestionFor(
+  db: AppDb,
+  exercise: Pick<Exercise, 'id' | 'trackingType' | 'equipment' | 'weightIncrementKg'>,
+  targets: SuggestionTargets,
+  excludeSessionId?: string,
+): Suggestion {
+  return suggestNextTarget({
+    trackingType: exercise.trackingType,
+    incrementKg: incrementFor(db, exercise),
+    ...targets,
+    lastSessions: getLastWorkingSessions(db, exercise.id, 2, excludeSessionId),
+  });
+}
+
+/**
+ * Progression suggestions for the plan-based exercises of a session (by session exercise id);
+ * exercises without a suggestion (no history, no rep range) are left out.
+ */
+function sessionSuggestions(db: AppDb, sessionId: string): Map<string, Suggestion> {
+  const out = new Map<string, Suggestion>();
+  const rows = db
+    .select({ se: sessionExercises, exercise: exercises })
+    .from(sessionExercises)
+    .innerJoin(exercises, eq(exercises.id, sessionExercises.exerciseId))
+    .where(eq(sessionExercises.sessionId, sessionId))
+    .all();
+  for (const { se, exercise } of rows) {
+    if (!se.planExerciseId) continue;
+    const plan = db
+      .select()
+      .from(planExercises)
+      .where(eq(planExercises.id, se.planExerciseId))
+      .get();
+    const workingSets = db
+      .select({ id: setEntries.id })
+      .from(setEntries)
+      .where(and(eq(setEntries.sessionExerciseId, se.id), eq(setEntries.kind, 'working')))
+      .all().length;
+    const s = suggestionFor(
+      db,
+      exercise,
+      {
+        targetSets: plan?.targetSets ?? workingSets,
+        repsMin: se.targetRepsMin,
+        repsMax: se.targetRepsMax,
+        targetDurationSec: plan?.targetDurationSec ?? null,
+      },
+      sessionId,
+    );
+    if (s.reason !== 'no_history') out.set(se.id, s);
+  }
+  return out;
+}
+
+/** Writes the suggested weight (or duration) into every unfinished working set of the exercise. */
+function applySuggestion(db: AppDb, sessionExerciseId: string, s: Suggestion): void {
+  const patch =
+    s.weightKg != null
+      ? { weightKg: s.weightKg }
+      : s.durationSec != null
+        ? { durationSec: s.durationSec }
+        : null;
+  if (!patch) return;
+  db.update(setEntries)
+    .set(patch)
+    .where(
+      and(
+        eq(setEntries.sessionExerciseId, sessionExerciseId),
+        eq(setEntries.kind, 'working'),
+        eq(setEntries.isCompleted, false),
+      ),
+    )
+    .run();
+}
+
 // ---------- prefill ----------
 
 type SetValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>;
@@ -253,7 +390,8 @@ function prefillSets(
 function insertSessionExercise(
   db: AppDb,
   sessionId: string,
-  exercise: Pick<Exercise, 'id' | 'trackingType'>,
+  exercise: Pick<Exercise, 'id' | 'trackingType'> &
+    Partial<Pick<Exercise, 'equipment' | 'weightIncrementKg'>>,
   sortOrder: number,
   opts: { plan?: PlanExercise; restSec: number; setCount?: number },
 ): string {
@@ -276,6 +414,28 @@ function insertSessionExercise(
   const last = getLastPerformance(db, exercise.id)?.sets ?? [];
   const count = opts.setCount ?? plan?.targetSets ?? Math.max(1, last.length);
   const rows = prefillSets(id, count, last, fallbackValues(exercise.trackingType, plan));
+  // optional: the progression suggestion replaces last time's weight / duration
+  if (plan && exercise.equipment && settingsRepo.get(db, 'progressionAutoFill', false)) {
+    const s = suggestionFor(
+      db,
+      {
+        ...exercise,
+        equipment: exercise.equipment,
+        weightIncrementKg: exercise.weightIncrementKg ?? null,
+      },
+      {
+        targetSets: count,
+        repsMin: plan.repsMin,
+        repsMax: plan.repsMax,
+        targetDurationSec: plan.targetDurationSec,
+      },
+      sessionId,
+    );
+    for (const row of rows) {
+      if (s.weightKg != null) row.weightKg = s.weightKg;
+      else if (s.durationSec != null) row.durationSec = s.durationSec;
+    }
+  }
   if (rows.length) db.insert(setEntries).values(rows).run();
   return id;
 }
@@ -616,6 +776,9 @@ export const sessionRepo = {
   getActive,
   getFull,
   getLastPerformance,
+  getLastWorkingSessions,
+  sessionSuggestions,
+  applySuggestion,
   finish,
   discard: deleteSession,
   deleteSession,

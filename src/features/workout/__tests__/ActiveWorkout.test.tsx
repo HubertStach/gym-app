@@ -175,3 +175,30 @@ test('+ set, warm-up toggle and delete set', async () => {
   await act(() => pressAlert(t.deleteSet));
   expect(full(id)!.exercises[0]!.sets.map((s) => s.setIndex)).toEqual([0, 1, 2]);
 });
+
+test('progression banner: suggestion from history, apply writes the weight into unfinished sets', async () => {
+  const planId = planRepo.create(db, { name: 'Push', color: 'red' });
+  planRepo.addExercises(db, planId, [ex('bench_press')]);
+  for (const day of [1, 3]) {
+    const id = sessionRepo.start(db, { planId, now: new Date(2026, 10, day, 18) });
+    for (const s of full(id)!.exercises[0]!.sets) {
+      sessionRepo.updateSet(db, s.id, { weightKg: 60, reps: 12 });
+      sessionRepo.completeSet(db, s.id, new Date(2026, 10, day, 18, 5));
+    }
+    sessionRepo.finish(db, id, new Date(2026, 10, day, 19));
+  }
+  const active = sessionRepo.start(db, { planId, now: new Date(2026, 10, 5, 18) });
+
+  await renderScreen();
+  const banner = await screen.findByTestId('suggestion-bench_press');
+  expect(banner).toHaveTextContent(t.suggestion.increase('62,5 kg', '3 × 12'), { exact: false });
+  await fireEvent.press(screen.getByTestId('suggestion-apply-bench_press'));
+  expect(full(active)!.exercises[0]!.sets.map((s) => s.weightKg)).toEqual([62.5, 62.5, 62.5]);
+});
+
+test('no history → no banner', async () => {
+  startPlan(['bench_press']);
+  await renderScreen();
+  await screen.findByTestId('workout-exercise-bench_press');
+  expect(screen.queryByTestId('suggestion-bench_press')).toBeNull();
+});
