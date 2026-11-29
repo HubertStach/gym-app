@@ -6,6 +6,8 @@ import {
   maxDurationSeries,
   maxRepsSeries,
   metricSeries,
+  progressMetrics,
+  progressSeries,
   seriesChangePct,
   sessionsPerWeek,
   strengthMetric,
@@ -130,4 +132,27 @@ test('strengthMetric picks e1RM, reps (bodyweight unknown) or duration', () => {
   expect(strengthMetric([es('2026-11-02', [], { trackingType: 'duration' })])).toBe('duration');
   const h = [es('2026-11-02', [[0, 8]], bw)];
   expect(metricSeries(h, 'reps').map((p) => p.value)).toEqual([8]);
+});
+
+test('progress metrics and series (hand-computed example)', () => {
+  // 20.11: 80×5 (e1RM 93,33), 85×3 (93,5); 25.11: 82,5×5 (96,25)
+  const h = [
+    es('2026-11-20', [
+      [80, 5],
+      [85, 3],
+    ]),
+    es('2026-11-25', [[82.5, 5]]),
+  ];
+  expect(progressMetrics(h)).toEqual(['e1rm', 'top', 'volume', 'reps']);
+  expect(values(progressSeries(h, 'e1rm'))).toEqual([93.5, 96.25]);
+  expect(values(progressSeries(h, 'top'))).toEqual([85, 82.5]);
+  expect(values(progressSeries(h, 'volume'))).toEqual([655, 412.5]);
+  expect(values(progressSeries(h, 'reps'))).toEqual([5, 5]);
+
+  const bw = [es('2026-11-20', [[0, 8]], { trackingType: 'bodyweight_reps' })];
+  expect(progressMetrics(bw)).toEqual(['reps', 'top']);
+  expect(progressMetrics([es('2026-11-20', [], { trackingType: 'duration' })])).toEqual([
+    'duration',
+  ]);
+  expect(progressSeries([], 'duration')).toEqual([]);
 });

@@ -1,9 +1,11 @@
 import { router, Stack } from 'expo-router';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
+import { useExerciseHistory } from '@/data/hooks/useAnalytics';
 import { useExercise, useExerciseUsage } from '@/data/hooks/useExercises';
 import { exerciseRepo, type ExerciseWithMuscles } from '@/data/repositories/exerciseRepo';
 import { runRepo } from '@/data/run';
+import { RecentSessionsCard, RecordsCard } from '@/features/analytics/ExerciseHistoryCards';
 import { pl } from '@/i18n/pl';
 import { AppText, Button, Card, Chip, confirmDialog, Screen, spacing, useTheme } from '@/ui';
 
@@ -13,6 +15,7 @@ export function ExerciseDetails({ id }: { id: string }) {
   const { colors } = useTheme();
   const { data: exercise, isLoading, error } = useExercise(id);
   const usage = useExerciseUsage(id);
+  const history = useExerciseHistory(id);
 
   if (isLoading) {
     return (
@@ -78,14 +81,16 @@ export function ExerciseDetails({ id }: { id: string }) {
         <AppText variant={exercise.notes ? 'body' : 'muted'}>{exercise.notes ?? t.noNotes}</AppText>
       </Card>
 
-      <Card>
-        <AppText variant="heading">{t.records}</AppText>
-        <AppText variant="muted">{t.recordsPlaceholder}</AppText>
-      </Card>
-      <Card>
-        <AppText variant="heading">{t.recentSessions}</AppText>
-        <AppText variant="muted">{t.recentPlaceholder}</AppText>
-      </Card>
+      <RecordsCard history={history.data} />
+      <RecentSessionsCard history={history.data} limit={3} />
+      <Button
+        testID="exercise-progress"
+        variant="secondary"
+        title={pl.analytics.showProgress}
+        onPress={() =>
+          router.push({ pathname: '/analytics/exercise/[id]', params: { id: exercise.id } })
+        }
+      />
 
       <Actions exercise={exercise} onDelete={onDelete} />
     </Screen>

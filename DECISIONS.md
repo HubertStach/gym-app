@@ -265,3 +265,9 @@ Szablon wpisu:
 - „Objętość”: serie na partię — ten tydzień vs średnia tygodniowa z zakresu (słupki parami, średnia wyszarzona); objętość tygodniowa.
 - „Regularność”: wykonane vs zaplanowane (tylko należne), seria tygodni (z całej historii), treningi/tydzień, wykres treningów w tygodniach (maks. 26 ostatnich).
 - „Całość” zaczyna się od pierwszego zakończonego treningu (bez danych: rok wstecz).
+
+## 2026-11-29 — T7.3 Progres ćwiczenia
+
+- Metryki (`progressMetrics`): z powtórzeniami → e1RM / najcięższa seria / objętość / maks. powtórzeń; BW bez wagi ciała w którejkolwiek sesji → maks. powtórzeń / najcięższa (bez e1RM i objętości, które wymagają wagi ciała) + podpowiedź; czas i cardio → najdłuższy czas.
+- Rekordy i ostatnie wykonania to wspólne karty (`ExerciseHistoryCards`) — na ekranie progresu (10 sesji) i w szczegółach ćwiczenia (3 sesje), tap → szczegóły sesji.
+- Teksty placeholderów z T3.3 usunięte z `pl.ts`.

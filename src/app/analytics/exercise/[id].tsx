@@ -1,7 +1,8 @@
-import { EmptyState } from '@/ui';
-import { pl } from '@/i18n/pl';
+import { useLocalSearchParams } from 'expo-router';
 
-// shortcut: placeholder so the Strength list can open it; full screen in T7.3.
+import { ExerciseProgress } from '@/features/analytics/ExerciseProgress';
+
 export default function ExerciseProgressRoute() {
-  return <EmptyState icon="chart-line" title={pl.analytics.emptyChart} />;
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <ExerciseProgress id={id} />;
 }

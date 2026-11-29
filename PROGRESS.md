@@ -86,7 +86,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - `analyticsRepo` (surowe wiersze + grupowanie), `src/domain/analytics.ts` (e1rm/topSet/volume/maxReps/maxDuration series, weeklyVolume, adherence, weekStreak, sessionsPerWeek, seriesChangePct), `src/test/factories.ts`. Test wydajności: 300 sesji / 6000 serii < 200 ms.
 - [x] T7.2 Ekran analityki
   - Zakładka Analityka: zakres (4 tyg./3 mies./6 mies./rok/całość) + Siła / Ciało / Objętość / Regularność. `LineChartCard`, `BarChartCard`, `Sparkline`. Testy RNTL: puste stany wszystkich sekcji (AC), dane w sekcjach, wykresy w obu motywach. Trasa `analytics/exercise/[id]` jako placeholder do T7.3. Wygląd wykresów na urządzeniu — do sprawdzenia na telefonie.
-- [ ] T7.3 Progres ćwiczenia
+- [x] T7.3 Progres ćwiczenia
+  - `analytics/exercise/[id]`: przełącznik metryki (e1RM / najcięższa / objętość / powt.; czas dla ćwiczeń czasowych; BW bez wagi ciała → powt. + najcięższa), wykres, rekordy z datami, 10 ostatnich sesji. W `exercises/[id]` rekordy + 3 ostatnie wykonania + „Zobacz progres”. Test na ręcznie policzonym przykładzie (AC); tap w „Siła” → ten ekran (test T7.2).
 
 ## FAZA 8 — Dopracowanie i wydanie
 

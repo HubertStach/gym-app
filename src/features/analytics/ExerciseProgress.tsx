@@ -1,0 +1,87 @@
+import { Stack } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator } from 'react-native';
+
+import { useExerciseHistory } from '@/data/hooks/useAnalytics';
+import { useExercise } from '@/data/hooks/useExercises';
+import {
+  progressMetrics,
+  progressSeries,
+  type ExerciseSession,
+  type ProgressMetric,
+} from '@/domain/analytics';
+import { formatDecimal } from '@/domain/units';
+import { pl } from '@/i18n/pl';
+import { AppText, EmptyState, Screen, SegmentedControl, useTheme } from '@/ui';
+
+import { LineChartCard } from './charts/LineChartCard';
+import { RecentSessionsCard, RecordsCard } from './ExerciseHistoryCards';
+import { fmtKg } from './format';
+
+const t = pl.analytics;
+
+const formatFor = (metric: ProgressMetric) => (v: number) =>
+  metric === 'reps'
+    ? formatDecimal(v, 0)
+    : metric === 'duration'
+      ? t.valueSec(formatDecimal(v, 0))
+      : fmtKg(v);
+
+/** Progress of one exercise: metric switch, chart, records, recent sessions. */
+export function ExerciseProgress({ id }: { id: string }) {
+  const { colors } = useTheme();
+  const exercise = useExercise(id);
+  const history = useExerciseHistory(id);
+  if (exercise.isLoading || history.isLoading) {
+    return (
+      <Screen contentStyle={{ alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={colors.primary} accessibilityLabel={pl.common.loading} />
+      </Screen>
+    );
+  }
+  if (exercise.error || history.error || !exercise.data) {
+    return (
+      <Screen>
+        <AppText style={{ color: colors.danger }}>
+          {exercise.data ? pl.common.error : pl.exercises.notFound}
+        </AppText>
+      </Screen>
+    );
+  }
+  return <ProgressBody name={exercise.data.name} history={history.data} />;
+}
+
+function ProgressBody({ name, history }: { name: string; history: ExerciseSession[] }) {
+  const metrics = progressMetrics(history);
+  const [chosen, setChosen] = useState<ProgressMetric | null>(null);
+  const metric = chosen && metrics.includes(chosen) ? chosen : metrics[0]!;
+  const bwWithoutWeight = history[0]?.trackingType === 'bodyweight_reps' && metrics[0] === 'reps';
+
+  return (
+    <Screen scroll>
+      <Stack.Screen options={{ title: name }} />
+      {history.length === 0 ? (
+        <EmptyState icon="chart-line" title={t.emptyTitle} message={t.emptyWorkout} />
+      ) : (
+        <>
+          {metrics.length > 1 ? (
+            <SegmentedControl
+              testID="metric"
+              options={metrics.map((m) => ({ value: m, label: t.metricOptions[m] }))}
+              value={metric}
+              onChange={setChosen}
+            />
+          ) : null}
+          {bwWithoutWeight ? <AppText variant="caption">{t.noBodyweightHint}</AppText> : null}
+          <LineChartCard
+            testID="progress-chart"
+            points={progressSeries(history, metric)}
+            formatValue={formatFor(metric)}
+          />
+        </>
+      )}
+      <RecordsCard history={history} />
+      <RecentSessionsCard history={history} />
+    </Screen>
+  );
+}

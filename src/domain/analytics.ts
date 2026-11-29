@@ -167,3 +167,34 @@ export function metricSeries(history: readonly ExerciseSession[], metric: Streng
   if (metric === 'reps') return maxRepsSeries(history);
   return e1rmSeries(history);
 }
+
+export type ProgressMetric = 'e1rm' | 'top' | 'volume' | 'reps' | 'duration';
+
+/**
+ * Metrics offered on the exercise progress screen, the first is the default. Time-based
+ * → duration only; bodyweight without a known bodyweight → reps/top (no e1RM, no volume).
+ */
+export function progressMetrics(history: readonly ExerciseSession[]): ProgressMetric[] {
+  const main = strengthMetric(history);
+  if (main === 'duration') return ['duration'];
+  if (main === 'reps') return ['reps', 'top'];
+  return ['e1rm', 'top', 'volume', 'reps'];
+}
+
+export function progressSeries(
+  history: readonly ExerciseSession[],
+  metric: ProgressMetric,
+): SeriesPoint[] {
+  switch (metric) {
+    case 'e1rm':
+      return e1rmSeries(history);
+    case 'top':
+      return topSetSeries(history);
+    case 'volume':
+      return volumeSeries(history);
+    case 'reps':
+      return maxRepsSeries(history);
+    case 'duration':
+      return maxDurationSeries(history);
+  }
+}
