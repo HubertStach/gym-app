@@ -178,7 +178,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `progression.ts` (wszystkie gałęzie), repo (`getLastWorkingSessions`, `sessionSuggestions`, `applySuggestion`, auto-wypełnienie), baner w treningu. Interpretacje: DECISIONS.md.
 - [x] V4.3 Generator serii rozgrzewkowych
   - `warmup.ts` + testy (AC z planu), `sessionRepo.addWarmup`, menu karty, numeracja R1…, limit przerwy 60 s.
-- [ ] V4.4 Kalkulator talerzy
+- [x] V4.4 Kalkulator talerzy
+  - `plates.ts` + testy, `PlateCalculatorSheet` (test RNTL: 100 kg, edycja celu, poniżej gryfu, reszta, lb), dostęp z menu serii/ćwiczenia. Odstępstwa: DECISIONS.md.
 - [ ] V4.5 Superserie
 - [ ] V4.6 Szablony programów
 - [ ] V4.7 Wykrywanie stagnacji

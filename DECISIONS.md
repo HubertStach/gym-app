@@ -474,3 +474,9 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Numeracja serii zależy od rodzaju: R1, R2… dla rozgrzewkowych i 1, 2… dla roboczych (`SetRow.ordinal`); wskazówka „Poprzednio” mapuje serie robocze po numerze roboczym (rozgrzewki nie mają wskazówki).
 - Przerwa po serii rozgrzewkowej ≤ 60 s (`min(restSec, 60)`).
 - Test UI sprawdza efekt akcji w bazie (w Jest `useLiveQuery` nie odświeża widoku po zapisie), a etykiety — na sesji z rozgrzewką dodaną przed renderem.
+
+## 2026-11-29 — V4.4 Kalkulator talerzy
+
+- `platesPerSide` (domena): zachłannie od największego talerza, limit par, wynik zawiera `achievedKg` i `remainderKg`; cel poniżej gryfu → `below_bar`. Sumy liczone z zaokrągleniem do 1e-4 (bez szumu float). Typ `PlateStock` jest teraz w domenie, `settingsRepo` go re-eksportuje.
+- `PlateCalculatorSheet` jest arkuszem na `Sheet` (Modal), nie trasą `formSheet` — kalkulator nie potrzebuje własnego adresu ani nawigacji, a Modal jest już używany w aplikacji. Rysunek jednej strony: prostokąty o wysokości proporcjonalnej do wagi, kolor ze skali `heatScale` wg rangi rozmiaru wśród posiadanych talerzy (bez kolorów olimpijskich), podpisy wag w jednostce użytkownika.
+- Dostęp: pozycja „Kalkulator talerzy” w menu **serii** (długie przytrzymanie numeru; cel = ciężar tej serii) i w menu **ćwiczenia** (cel = ciężar pierwszej serii roboczej), tylko dla sztangi z `weight_reps`. Osobnej ikony przy polu ciężaru nie dodano — wiersz serii jest już ciasny (numer, „Poprzednio”, 2 pola, ✓), a menu serii jest tym samym gestem co zmiana rodzaju serii.

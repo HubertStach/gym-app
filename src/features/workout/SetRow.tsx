@@ -47,13 +47,15 @@ type Props = {
   onCompleted?: (set: SetEntry) => void;
   /** 0-based position among sets of the same kind (warm-ups R1, R2…; working 1, 2…). */
   ordinal?: number;
+  /** Opens the plate calculator for this set's weight (barbell exercises). */
+  onPlates?: (kg: number | null) => void;
 };
 
 /**
  * One set. Values live in local state while typing (no DB write per keystroke) and are
  * saved on blur; ✓ saves the current values and marks the set completed.
  */
-export function SetRow({ set, type, previous, onCompleted, ordinal }: Props) {
+export function SetRow({ set, type, previous, onCompleted, ordinal, onPlates }: Props) {
   const { colors } = useTheme();
   const [draft, setDraft] = useState<SetValues>(() => valuesOf(set));
   const unit = useWeightUnit();
@@ -87,6 +89,7 @@ export function SetRow({ set, type, previous, onCompleted, ordinal }: Props) {
         label: set.kind === 'warmup' ? t.markWorking : t.markWarmup,
         onPress: () => save({ ...draft, kind: set.kind === 'warmup' ? 'working' : 'warmup' }),
       },
+      ...(onPlates ? [{ label: t.plateCalculator, onPress: () => onPlates(draft.weightKg) }] : []),
       {
         label: t.deleteSet,
         destructive: true,

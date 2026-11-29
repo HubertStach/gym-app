@@ -26,6 +26,7 @@ import {
   useTheme,
 } from '@/ui';
 
+import { PlateCalculatorSheet } from './PlateCalculatorSheet';
 import { SET_ROW_COLUMNS, SetRow } from './SetRow';
 
 const t = pl.workout;
@@ -46,12 +47,14 @@ function columns(type: TrackingType, unit: WeightUnit): string[] {
 
 type Props = {
   exercise: SessionExerciseFull;
+  /** Opens the plate calculator (barbell exercises only). */
+  onPlates?: (kg: number | null) => void;
   previous: LastPerformance | null | undefined;
   onSetCompleted?: (set: SetEntry) => void;
 };
 
 /** Set table with column headers for the exercise's tracking type. */
-export function SetTable({ exercise, previous, onSetCompleted }: Props) {
+export function SetTable({ exercise, previous, onSetCompleted, onPlates }: Props) {
   const type = exercise.exercise.trackingType;
   const unit = useWeightUnit();
   const last = previous?.sets ?? [];
@@ -82,6 +85,7 @@ export function SetTable({ exercise, previous, onSetCompleted }: Props) {
             ordinal={ordinal}
             previous={s.kind === 'working' ? (last[ordinal] ?? null) : null}
             onCompleted={onSetCompleted}
+            onPlates={onPlates}
           />
         );
       })}
@@ -170,6 +174,14 @@ export function ExerciseCard({
   const name = exercise.exercise.name;
   const range = formatRepsRange(exercise.targetRepsMin, exercise.targetRepsMax);
   const [editingNote, setEditingNote] = useState(false);
+  const [platesOpen, setPlatesOpen] = useState(false);
+  const [platesKg, setPlatesKg] = useState<number | null>(null);
+  const hasPlates =
+    exercise.exercise.equipment === 'barbell' && exercise.exercise.trackingType === 'weight_reps';
+  const openPlates = (kg: number | null) => {
+    setPlatesKg(kg);
+    setPlatesOpen(true);
+  };
   const [note, setNote] = useState(exercise.notes ?? '');
   const saveNote = useDebouncedCommit((v: string) =>
     attempt(() => runRepo(sessionRepo.updateExerciseNotes, exercise.id, v)),
@@ -197,6 +209,14 @@ export function ExerciseCard({
                 attempt(() => {
                   if (runRepo(sessionRepo.addWarmup, exercise.id) === 0) Alert.alert(t.warmupNone);
                 }),
+            },
+          ]
+        : []),
+      ...(hasPlates
+        ? [
+            {
+              label: t.plateCalculator,
+              onPress: () => openPlates(firstWorking?.weightKg ?? null),
             },
           ]
         : []),
@@ -264,7 +284,19 @@ export function ExerciseCard({
       {suggestion ? (
         <SuggestionBanner exercise={exercise} previous={previous} suggestion={suggestion} />
       ) : null}
-      <SetTable exercise={exercise} previous={previous} onSetCompleted={onSetCompleted} />
+      <SetTable
+        exercise={exercise}
+        previous={previous}
+        onSetCompleted={onSetCompleted}
+        onPlates={hasPlates ? openPlates : undefined}
+      />
+      {hasPlates ? (
+        <PlateCalculatorSheet
+          visible={platesOpen}
+          initialKg={platesKg}
+          onClose={() => setPlatesOpen(false)}
+        />
+      ) : null}
       <View style={styles.addSet}>
         <Button
           testID={`add-set-${exercise.exercise.seedKey ?? exercise.exerciseId}`}

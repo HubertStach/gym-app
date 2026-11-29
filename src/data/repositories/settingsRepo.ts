@@ -1,10 +1,12 @@
 import { eq } from 'drizzle-orm';
 
+import type { PlateStock } from '@/domain/plates';
+
 import { appSettings } from '../schema';
 import type { AppDb, Exercise } from '../types';
 
 export type Equipment = Exercise['equipment'];
-export type PlateStock = { weightKg: number; pairs: number };
+export type { PlateStock };
 
 export type Settings = {
   weightUnit: 'kg' | 'lb';

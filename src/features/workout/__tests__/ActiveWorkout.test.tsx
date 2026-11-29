@@ -250,3 +250,22 @@ test('warm-up is not offered without a weight', async () => {
   await fireEvent.press(await screen.findByTestId('exercise-menu-bench_press'));
   expect((lastAlert()[2] as AlertButton[]).some((b) => b.text === t.addWarmup)).toBe(false);
 });
+
+test('plate calculator is offered for barbell exercises only (set menu and exercise menu)', async () => {
+  const planId = planRepo.create(db, { name: 'Mix', color: 'red' });
+  planRepo.addExercises(db, planId, [ex('bench_press'), ex('db_fly')]);
+  sessionRepo.start(db, { planId, now: new Date(2026, 10, 25, 18) });
+  await renderScreen();
+  const offers = () => (lastAlert()[2] as AlertButton[]).some((b) => b.text === t.plateCalculator);
+
+  await fireEvent.press(await screen.findByTestId('exercise-menu-bench_press'));
+  expect(offers()).toBe(true);
+  await fireEvent.press(screen.getByTestId('exercise-menu-db_fly'));
+  expect(offers()).toBe(false);
+
+  const rows = screen.getAllByTestId('set-0-menu'); // bench first, fly second
+  await fireEvent(rows[0]!, 'longPress');
+  expect(offers()).toBe(true);
+  await fireEvent(rows[1]!, 'longPress');
+  expect(offers()).toBe(false);
+});
