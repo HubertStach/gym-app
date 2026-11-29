@@ -164,3 +164,14 @@ Szablon wpisu:
 - `swapExercise`: zachowuje pozycję, przerwę i liczbę serii; czyści cele i `planExerciseId`; serie od nowa z historii nowego ćwiczenia.
 - `finish` przenumerowuje `setIndex` i `sortOrder` po usunięciu nieukończonych.
 - `updateSet` waliduje zakresy (zod): powtórzenia/czas całkowite ≥ 0, ciężar −1000…1000 (ujemny = asysta).
+
+## 2026-11-29 — T5.2 Ekran treningu
+
+- `expo-haptics@~58.0.8`, `expo-keep-awake@~58.0.4`: `expo install` dopisał je do package.json, ale nie zainstalował (Windows) — doinstalowane `npm i`; `expo-doctor` 20/20.
+- `SetRow`: wartości w stanie lokalnym podczas pisania, zapis do DB na blur; ✓ zapisuje bieżący szkic i oznacza ukończenie (✓ może zostać naciśnięte bez blur pola). Ponowne ✓ cofa ukończenie.
+- „Poprzednio” = seria o **tym samym indeksie** z ostatniego wykonania (brak → „—”); pola są i tak wypełnione wg reguły z T5.1 (indeks, potem ostatnia seria).
+- `distance_duration`: pola w km i min, w bazie metry i sekundy (zaokrąglone do całych).
+- ✓ aktywne: powtórzenia > 0 (×powt.), czas > 0 (czas), dystans lub czas > 0 (cardio).
+- Numer serii = `setIndex + 1`, rozgrzewka = „R”.
+- Ostatnie wykonania (`useLastPerformances`) nie są live — historia nie zmienia się w trakcie treningu.
+- Ekran: `presentation: 'fullScreenModal'`, własny nagłówek (zamknij ↓, nazwa planu, stoper liczony od `startedAt`).

@@ -75,6 +75,10 @@ function AppStack() {
             sheetGrabberVisible: true,
           }}
         />
+        <Stack.Screen
+          name="workout/active"
+          options={{ headerShown: false, presentation: 'fullScreenModal' }}
+        />
         <Stack.Screen name="dev-ui" />
       </Stack.Protected>
     </Stack>

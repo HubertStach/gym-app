@@ -6,7 +6,8 @@ export function formatRest(sec: number): string {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
 
-function repsText(min: number | null, max: number | null): string | null {
+/** "8–12", "5" (min = max or only one set), null without targets. */
+export function formatRepsRange(min: number | null, max: number | null): string | null {
   if (min != null && max != null) return min === max ? `${min}` : `${min}–${max}`;
   return min != null ? `${min}` : max != null ? `${max}` : null;
 }
@@ -29,7 +30,7 @@ export function formatTargets(
         : null
       : type === 'distance_duration'
         ? null
-        : repsText(pe.repsMin, pe.repsMax);
+        : formatRepsRange(pe.repsMin, pe.repsMax);
   const parts = [per ? `${pe.targetSets} × ${per}` : `${pe.targetSets} ×`];
   if (pe.targetWeightKg != null && type !== 'duration' && type !== 'distance_duration') {
     const w =
