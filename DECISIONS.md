@@ -390,3 +390,12 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Alias `@modules/*` (tsconfig + Jest), globalny `jest.mock('@modules/workout-live')` w `jestSetup.ts` (mock w `modules/workout-live/__mocks__`).
 - V2.1 = tylko stan w pamięci (`WorkoutLiveStore`); powiadomienia w V2.2, SharedPreferences w V2.2, Live Update (`canPostPromoted`) w V2.4.
 - **Kotlin nie został skompilowany** — w środowisku agenta brak Android SDK (`ANDROID_HOME` puste). Weryfikacja: `npx expo run:android` / `eas build --profile development`.
+
+## 2026-11-29 — V2.2 Powiadomienie „trening w toku”
+
+- Stan (`WorkoutLiveStore`) w SharedPreferences `workout_live`, rysowanie w `WorkoutNotifications.render` (kanał `workout_live` LOW, VISIBILITY_PUBLIC, chronometr w górę dla treningu i w dół dla przerwy, `contentIntent` = `gymapp://workout/active` z `FLAG_IMMUTABLE`, akcje „+15 s”/„Pomiń” → `RestActionReceiver`).
+- Pasek postępu `setProgress(totalSec, 0, false)` z planu pominięty: statyczny (0 %) nie niesie informacji, a sekundy pokazuje chronometr.
+- Teksty natywne (etykiety akcji, nazwy kanałów, „Koniec przerwy”) w `res/values/strings.xml` modułu — wyjątek od „teksty UI tylko w pl.ts”; tytuły/podtytuły powiadomienia przychodzą z JS (`pl.ts`).
+- `startRest`: podtytuł przerwy = `nextLabel ?: subtitle`; tytuł = `title` z JS („Przerwa”).
+- Ikona: wektor „fitness_center” (monochromatyczny) w `res/drawable`.
+- Kotlin **niezbudowany** (brak Android SDK) — pisany ostrożnie względem API androidx.core 1.17; błędy kompilacji wyjdą przy pierwszym `expo run:android`.

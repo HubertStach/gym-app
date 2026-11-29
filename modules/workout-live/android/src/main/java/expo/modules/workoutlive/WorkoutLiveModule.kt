@@ -1,5 +1,6 @@
 package expo.modules.workoutlive
 
+import android.content.Context
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
@@ -22,42 +23,71 @@ class StartRestParams : Record {
   @Field var nextLabel: String? = null
 }
 
-/** JS API of the live workout notification. V2.1 = skeleton: state only, no notifications yet. */
+/** JS API of the live workout notification (state in WorkoutLiveStore, drawing in WorkoutNotifications). */
 class WorkoutLiveModule : Module() {
+  private val context: Context
+    get() = appContext.reactContext?.applicationContext
+      ?: throw IllegalStateException("React context is not available")
+
   override fun definition() = ModuleDefinition {
     Name("WorkoutLive")
 
     Events("onAction")
 
-    Function("showWorkout") { _: ShowWorkoutParams ->
-      WorkoutLiveStore.mode = "workout"
-      WorkoutLiveStore.restEndsAt = null
+    Function("showWorkout") { p: ShowWorkoutParams ->
+      val s = WorkoutLiveStore.update(context) {
+        it.copy(
+          mode = "workout",
+          sessionId = p.sessionId,
+          title = p.title,
+          subtitle = p.subtitle,
+          startedAt = p.startedAt.toLong(),
+          colorArgb = p.colorArgb.toLong().toInt(),
+          restEndsAt = null,
+        )
+      }
+      WorkoutNotifications.render(context, s)
     }
 
     Function("startRest") { p: StartRestParams ->
-      WorkoutLiveStore.mode = "rest"
-      WorkoutLiveStore.restEndsAt = p.endsAt.toLong()
+      val s = WorkoutLiveStore.update(context) {
+        it.copy(
+          mode = "rest",
+          restEndsAt = p.endsAt.toLong(),
+          totalSec = p.totalSec,
+          restTitle = p.title,
+          nextLabel = p.nextLabel ?: p.subtitle,
+        )
+      }
+      WorkoutNotifications.render(context, s)
     }
 
     Function("adjustRest") { deltaSec: Int ->
-      WorkoutLiveStore.restEndsAt = WorkoutLiveStore.restEndsAt?.plus(deltaSec * 1000L)
+      val s = WorkoutLiveStore.update(context) {
+        val ends = it.restEndsAt
+        if (it.mode == "rest" && ends != null) it.copy(restEndsAt = ends + deltaSec * 1000L) else it
+      }
+      WorkoutNotifications.render(context, s)
     }
 
     Function("endRest") {
-      WorkoutLiveStore.mode = "workout"
-      WorkoutLiveStore.restEndsAt = null
+      val s = WorkoutLiveStore.update(context) {
+        if (it.mode == "rest") it.copy(mode = "workout", restEndsAt = null) else it
+      }
+      WorkoutNotifications.render(context, s)
     }
 
     Function("hide") {
-      WorkoutLiveStore.mode = "hidden"
-      WorkoutLiveStore.restEndsAt = null
+      val s = WorkoutLiveStore.update(context) { it.copy(mode = "hidden", restEndsAt = null) }
+      WorkoutNotifications.render(context, s)
     }
 
     Function("getState") {
+      val s = WorkoutLiveStore.read(context)
       mapOf(
-        "mode" to WorkoutLiveStore.mode,
-        "restEndsAt" to WorkoutLiveStore.restEndsAt?.toDouble(),
-        "lastNativeActionAt" to WorkoutLiveStore.lastNativeActionAt.toDouble()
+        "mode" to s.mode,
+        "restEndsAt" to s.restEndsAt?.toDouble(),
+        "lastNativeActionAt" to s.lastNativeActionAt.toDouble(),
       )
     }
 

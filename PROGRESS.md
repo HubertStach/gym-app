@@ -154,7 +154,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
 ## FAZA V2 — Timer przerwy na ekranie blokady
 - [x] V2.1 Szkielet modułu natywnego
   - `modules/workout-live` (Kotlin + TS API + mock), alias `@modules`. `prebuild --clean` i autolinking OK; **Kotlin niezbudowany (brak Android SDK)**. [ ] test ręczny: build dev client i `WorkoutLive.getState()` z JS → `hidden`.
-- [ ] V2.2 Powiadomienie „trening w toku” z chronometrem
+- [x] V2.2 Powiadomienie „trening w toku” z chronometrem
+  - `WorkoutLiveStore` (SharedPreferences) + `WorkoutNotifications` + moduł. **Kotlin niezbudowany.** [ ] test ręczny: start treningu → rosnący czas na ekranie blokady; ✓ serii → odliczanie przerwy (wymaga V2.5).
 - [ ] V2.3 Koniec przerwy (alarm) i akcje z ekranu blokady
 - [ ] V2.4 Live Update (Android 16+)
 - [ ] V2.5 Integracja z JS i uprawnienia

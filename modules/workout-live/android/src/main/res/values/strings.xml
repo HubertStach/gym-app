@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="workout_live_channel_live">Trening w toku</string>
+  <string name="workout_live_channel_rest_done">Koniec przerwy</string>
+  <string name="workout_live_action_add15">+15 s</string>
+  <string name="workout_live_action_skip">Pomiń</string>
+  <string name="workout_live_rest_done_title">Koniec przerwy</string>
+  <string name="workout_live_rest_done_text">Czas na kolejną serię</string>
+</resources>
