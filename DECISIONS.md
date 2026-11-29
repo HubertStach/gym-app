@@ -380,3 +380,13 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Arkusz po dotknięciu partii: „najwięcej serii” liczy wagi 1 / 0,5 (główna / pomocnicza); ćwiczenie trafiające w kilka grup tego slugu liczy się raz, w najsilniejszej roli. W trybie „Ostatni tydzień” ranking obejmuje tylko ten tydzień.
 - Legenda heat liczona z progów (`heatLabels`), więc podsumowanie/plan (progi na jeden trening) mają poprawne opisy zamiast tygodniowych „1–4 … 20+”.
 - Mapa w podsumowaniu ukryta, gdy trening nie ma ukończonych serii roboczych z mapowanymi partiami.
+
+## 2026-11-29 — V2.1 Szkielet modułu `modules/workout-live`
+
+- `create-expo-module --local` zawiesił się na pobieraniu szablonu, więc szkielet napisany ręcznie wg układu modułów Expo (`expo-module.config.json`, `android/build.gradle` z `expo-module-gradle-plugin`, Kotlin w `expo.modules.workoutlive`). Autolinking go widzi (`expo-modules-autolinking resolve`), `prebuild --clean` przechodzi.
+- Uprawnienia (`POST_NOTIFICATIONS`, `USE_EXACT_ALARM`, `VIBRATE`, `POST_PROMOTED_NOTIFICATIONS`) i `RestActionReceiver`/`RestDoneReceiver` (`exported=false`) są w `AndroidManifest.xml` biblioteki zamiast w osobnym config pluginie — manifest modułu scala się z aplikacją automatycznie (mniej kodu, ten sam efekt).
+- `colorArgb` i czasy (ms epoch) przechodzą jako `Double` (0xFFRRGGBB i epoch przekraczają `Int`).
+- `modules/workout-live/index.ts`: gdy natywnego modułu brak (np. Expo Go) — ciche zaślepki + `console.warn` w dev, zamiast `UnavailabilityError`, żeby JS nie wywalał się w testach i na innych platformach.
+- Alias `@modules/*` (tsconfig + Jest), globalny `jest.mock('@modules/workout-live')` w `jestSetup.ts` (mock w `modules/workout-live/__mocks__`).
+- V2.1 = tylko stan w pamięci (`WorkoutLiveStore`); powiadomienia w V2.2, SharedPreferences w V2.2, Live Update (`canPostPromoted`) w V2.4.
+- **Kotlin nie został skompilowany** — w środowisku agenta brak Android SDK (`ANDROID_HOME` puste). Weryfikacja: `npx expo run:android` / `eas build --profile development`.

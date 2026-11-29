@@ -12,6 +12,7 @@ module.exports = {
   ],
   moduleNameMapper: {
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
+    '^@modules/(.*)$': '<rootDir>/modules/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   globalSetup: '<rootDir>/src/test/globalSetup.js',

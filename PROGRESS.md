@@ -152,7 +152,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - Analityka → Objętość: `MuscleHeatMap` (przełącznik średnia/ostatni tydzień, arkusz z partiami i 3 ćwiczeniami); wykres słupkowy i mapa liczą z jednej funkcji `muscleSetStats` (test domeny). Podsumowanie i edytor planu: mapa z progami `PER_WORKOUT_THRESHOLDS` [0,2,5,8,12], legenda liczona z progów (`heatLabels`). [ ] test ręczny: mapy w analityce/podsumowaniu/planie na telefonie.
 
 ## FAZA V2 — Timer przerwy na ekranie blokady
-- [ ] V2.1 Szkielet modułu natywnego
+- [x] V2.1 Szkielet modułu natywnego
+  - `modules/workout-live` (Kotlin + TS API + mock), alias `@modules`. `prebuild --clean` i autolinking OK; **Kotlin niezbudowany (brak Android SDK)**. [ ] test ręczny: build dev client i `WorkoutLive.getState()` z JS → `hidden`.
 - [ ] V2.2 Powiadomienie „trening w toku” z chronometrem
 - [ ] V2.3 Koniec przerwy (alarm) i akcje z ekranu blokady
 - [ ] V2.4 Live Update (Android 16+)

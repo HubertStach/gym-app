@@ -21,3 +21,6 @@ jest.mock('expo-notifications', () => ({
   AndroidImportance: { HIGH: 4, DEFAULT: 3 },
   SchedulableTriggerInputTypes: { DATE: 'date' },
 }));
+
+// Native lock-screen notification module: modules/workout-live/__mocks__ in every test.
+jest.mock('@modules/workout-live');
