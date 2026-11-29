@@ -1,4 +1,4 @@
-import { addDays, format, getISODay, startOfWeek } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, getISODay, startOfWeek } from 'date-fns';
 import { pl } from 'date-fns/locale';
 
 /** Local calendar date "YYYY-MM-DD". Never derive it from toISOString() (UTC shift). */
@@ -26,6 +26,11 @@ export function addDaysKey(key: DateKey, n: number): DateKey {
 
 export function isoWeekday(key: DateKey): IsoWeekday {
   return getISODay(fromDateKey(key)) as IsoWeekday;
+}
+
+/** Calendar days from `from` to `to` (negative if `to` is earlier); DST-safe. */
+export function daysBetweenKeys(from: DateKey, to: DateKey): number {
+  return differenceInCalendarDays(fromDateKey(to), fromDateKey(from));
 }
 
 /** All keys from `from` to `to` inclusive; empty if from > to. */

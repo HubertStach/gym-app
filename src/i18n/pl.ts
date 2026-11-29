@@ -374,6 +374,15 @@ export const pl = {
     noSets: 'Brak ukończonych serii',
     notes: 'Notatka',
   },
+  schedule: {
+    errors: {
+      planRequired: 'Wybierz plan',
+      rotationPlans: 'Rotacja wymaga co najmniej dwóch planów',
+      weekdaysRequired: 'Wybierz co najmniej jeden dzień tygodnia',
+      dateInvalid: 'Podaj datę w formacie DD.MM.RRRR',
+      endBeforeStart: 'Data końca nie może być przed datą startu',
+    },
+  },
   onboarding: {
     welcome: 'Witaj w GymApp',
     stepOf: (step: number, total: number) => `Krok ${step} z ${total}`,

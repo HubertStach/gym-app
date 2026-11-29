@@ -71,7 +71,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 ## FAZA 6 — Kalendarz
 
-- [ ] T6.1 Domena i repozytorium harmonogramu
+- [x] T6.1 Domena i repozytorium harmonogramu
+  - `schedule.ts`: 13 przypadków (pn/śr/pt, rotacja przez granicę miesiąca, liczenie od startDate, endDate, skip, add, dwa plany dnia, statusy). Dodatkowo `scheduleRepo.skip(occ)` (reguła → skip, jednorazowy → usuń) i `daysBetweenKeys`.
 - [ ] T6.2 Reguły harmonogramu
 - [ ] T6.3 Ekran kalendarza
 - [ ] T6.4 Pełny ekran „Dziś”

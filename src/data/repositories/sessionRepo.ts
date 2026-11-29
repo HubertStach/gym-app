@@ -1,4 +1,18 @@
-import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, max, ne } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  max,
+  ne,
+} from 'drizzle-orm';
 import { z } from 'zod';
 
 import { bodyweightOn } from '@/domain/bodyMetrics';
@@ -90,6 +104,14 @@ const sessionSetsQuery = (db: AppDb, sessionId: string) =>
     .innerJoin(sessionExercises, eq(sessionExercises.id, setEntries.sessionExerciseId))
     .where(eq(sessionExercises.sessionId, sessionId))
     .orderBy(asc(setEntries.setIndex));
+
+/** Sessions (finished or not) with dates in [from, to], oldest first. */
+const rangeQuery = (db: AppDb, from: string, to: string) =>
+  db
+    .select()
+    .from(workoutSessions)
+    .where(and(gte(workoutSessions.date, from), lte(workoutSessions.date, to)))
+    .orderBy(asc(workoutSessions.startedAt));
 
 /** Finished sessions, newest first. */
 const historyQuery = (db: AppDb, limit = 50, offset = 0) =>
@@ -587,6 +609,7 @@ export const sessionRepo = {
   sessionExercisesQuery,
   sessionSetsQuery,
   historyQuery,
+  rangeQuery,
   buildFull,
   start,
   getActive,

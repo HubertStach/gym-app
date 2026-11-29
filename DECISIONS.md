@@ -211,3 +211,12 @@ Szablon wpisu:
 - Edycja zakończonej sesji: ta sama `SetTable` co w treningu (bez „Poprzednio” i timera). Nowa seria jest nieukończona — liczy się dopiero po ✓; odznaczenie ✓ wyklucza serię ze statystyk.
 - Podgląd pokazuje ukończone serie (rozgrzewka jako „R”).
 - Link „Historia treningów” w Profilu.
+
+## 2026-11-29 — T6.1 Harmonogram
+
+- Pominięcie dnia (`skip`) **nie** przesuwa rotacji (wg planu: prostota > precyzja). Indeks rotacji = liczba dni treningowych od `startDate` (arytmetycznie: pełne tygodnie × liczba dni + reszta).
+- `weekly` używa tylko `planIds[0]` — walidacja przycina listę; rotacja wymaga ≥ 2 planów. Dni tygodnia deduplikowane i sortowane.
+- Wystąpienia planów zarchiwizowanych lub usuniętych są pomijane (w `buildSchedule`, nie w domenie).
+- „Przenieś” = skip + add; dla jednorazowego wpisu „skip” = usunięcie wpisu (`scheduleRepo.skip`), więc przeniesienie nie zostawia śmieci.
+- Status `done` wymaga **zakończonej** sesji tego planu tego dnia; trwająca się nie liczy.
+- `buildSchedule` (czysta) w `scheduleRepo` — hook tylko subskrybuje tabele (reguły, wpisy z zakresu, sesje z zakresu, plany).

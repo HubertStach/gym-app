@@ -1,6 +1,7 @@
 import {
   addDaysKey,
   ageOn,
+  daysBetweenKeys,
   formatDayLong,
   formatDisplayDate,
   formatMonthYear,
@@ -154,6 +155,14 @@ describe('formatting', () => {
   test('formatShort', () => {
     expect(formatShort('2026-12-01')).toBe('01.12');
     expect(formatShort('2027-01-09')).toBe('09.01');
+  });
+
+  test('daysBetweenKeys (across DST and years)', () => {
+    expect(daysBetweenKeys('2026-03-28', '2026-03-30')).toBe(2);
+    expect(daysBetweenKeys('2026-10-24', '2026-10-26')).toBe(2);
+    expect(daysBetweenKeys('2026-12-31', '2027-01-01')).toBe(1);
+    expect(daysBetweenKeys('2026-12-01', '2026-11-30')).toBe(-1);
+    expect(daysBetweenKeys('2026-12-01', '2026-12-01')).toBe(0);
   });
 
   test('formatMonthYear (standalone month name)', () => {
