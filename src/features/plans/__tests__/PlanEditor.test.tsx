@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
+import { Alert } from 'react-native';
 
 import { db } from '@/data/db';
 import { planRepo } from '@/data/repositories/planRepo';
@@ -38,6 +39,7 @@ function makePlan(exerciseKeys: string[]) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   usePickerStore.setState({ result: null, createdId: null });
 });
 
@@ -161,5 +163,66 @@ describe('PlanExerciseConfig', () => {
     await fireEvent.changeText(screen.getByTestId('config-notes'), 'Łokcie pod barkami');
     await fireEvent(screen.getByTestId('config-notes'), 'blur');
     expect(pe(id).notes).toBe('Łokcie pod barkami');
+  });
+});
+
+describe('PlanEditor supersets', () => {
+  const groups = (planId: string) =>
+    planRepo.get(db, planId)!.exercises.map((e) => e.supersetGroup);
+
+  test('long-press selects, tapping adds, "Połącz" creates the superset', async () => {
+    const id = makePlan(['bench_press', 'barbell_row', 'plank']);
+    await render(<PlanEditor id={id} />);
+    await fireEvent(await screen.findByTestId('plan-exercise-bench_press'), 'longPress');
+    expect(screen.getByTestId('plan-select-bar')).toBeTruthy();
+    expect(screen.getByTestId('plan-join-superset')).toBeDisabled();
+    // while selecting a tap toggles instead of opening the exercise
+    await fireEvent.press(screen.getByTestId('plan-exercise-barbell_row'));
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByTestId('plan-join-superset')).toBeEnabled();
+
+    await fireEvent.press(screen.getByTestId('plan-join-superset'));
+    expect(groups(id)).toEqual(['A', 'A', null]);
+    expect(screen.queryByTestId('plan-select-bar')).toBeNull();
+  });
+
+  test('non-adjacent selection → message, nothing changes', async () => {
+    const id = makePlan(['bench_press', 'barbell_row', 'plank']);
+    await render(<PlanEditor id={id} />);
+    await fireEvent(await screen.findByTestId('plan-exercise-bench_press'), 'longPress');
+    await fireEvent.press(screen.getByTestId('plan-exercise-plank'));
+    await fireEvent.press(screen.getByTestId('plan-join-superset'));
+    expect(Alert.alert).toHaveBeenCalledWith(t.supersetNeedsNeighbours);
+    expect(groups(id)).toEqual([null, null, null]);
+    expect(screen.getByTestId('plan-select-bar')).toBeTruthy(); // still selecting
+  });
+
+  test('cancel leaves selection mode; deselecting the last row does too', async () => {
+    const id = makePlan(['bench_press', 'barbell_row']);
+    await render(<PlanEditor id={id} />);
+    await fireEvent(await screen.findByTestId('plan-exercise-bench_press'), 'longPress');
+    await fireEvent.press(screen.getByText(t.cancelSelection));
+    expect(screen.queryByTestId('plan-select-bar')).toBeNull();
+    await fireEvent(screen.getByTestId('plan-exercise-bench_press'), 'longPress');
+    await fireEvent.press(screen.getByTestId('plan-exercise-bench_press'));
+    expect(screen.queryByTestId('plan-select-bar')).toBeNull();
+  });
+
+  test('an existing superset shows A1 / A2 labels and can be split', async () => {
+    const id = makePlan(['bench_press', 'barbell_row', 'plank']);
+    const [a, b] = planRepo.get(db, id)!.exercises;
+    planRepo.joinSuperset(db, id, [a!.id, b!.id]);
+    await render(<PlanEditor id={id} />);
+    expect(await screen.findByTestId('plan-superset-label-bench_press')).toHaveTextContent(
+      t.supersetBadge('A1'),
+    );
+    expect(screen.getByTestId('plan-superset-label-barbell_row')).toHaveTextContent(
+      t.supersetBadge('A2'),
+    );
+    expect(screen.queryByTestId('plan-superset-label-plank')).toBeNull();
+    expect(screen.queryByTestId('plan-split-superset-barbell_row')).toBeNull(); // only on the first
+
+    await fireEvent.press(screen.getByTestId('plan-split-superset-bench_press'));
+    expect(groups(id)).toEqual([null, null, null]);
   });
 });

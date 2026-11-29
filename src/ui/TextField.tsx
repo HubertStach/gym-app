@@ -1,9 +1,16 @@
+import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { AppText } from './AppText';
 import { fontSize, radius, spacing, touchTarget, useTheme } from './theme';
 
-export type TextFieldProps = TextInputProps & { label?: string; error?: string | null };
+export type TextInputHandle = ComponentRef<typeof TextInput>;
+export type TextFieldProps = TextInputProps & {
+  label?: string;
+  error?: string | null;
+  /** Forwarded to the TextInput (React 19: ref is an ordinary prop). */
+  ref?: Ref<TextInputHandle>;
+};
 
 export function TextField({ label, error, style, ...rest }: TextFieldProps) {
   const { colors } = useTheme();

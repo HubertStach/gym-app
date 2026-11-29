@@ -77,3 +77,23 @@ test('minutes never negative; hexToArgb', () => {
   );
   expect(hexToArgb('#FF8A3D')).toBe(0xffff8a3d);
 });
+
+test('superset: next label goes round by round, not exercise by exercise', () => {
+  const s = (isCompleted: boolean) => set({ isCompleted });
+  const live = (a: boolean[], b: boolean[]) =>
+    buildLiveContent(
+      session([
+        { name: 'Wyciskanie', supersetGroup: 'A', sets: a.map(s) },
+        { name: 'Wiosłowanie', supersetGroup: 'A', sets: b.map(s) },
+        { name: 'Plank', sets: [s(false)] },
+      ]),
+      NOW,
+      t,
+    );
+  // A1 set 1 done → A2 set 1 (not A1 set 2)
+  expect(live([true, false], [false, false]).nextLabel).toBe('Następnie: Wiosłowanie · 80 kg × 8');
+  // round 1 done → back to A1 set 2
+  expect(live([true, false], [true, false]).nextLabel).toBe('Następnie: Wyciskanie · 80 kg × 8');
+  // superset finished → the next exercise
+  expect(live([true, true], [true, true]).nextLabel).toBe('Następnie: Plank · 80 kg × 8');
+});

@@ -45,7 +45,11 @@ export function useLiveNotification() {
         planName: data.planNameSnapshot,
         startedAt: data.startedAt.getTime(),
         unit,
-        exercises: data.exercises.map((e) => ({ name: e.exercise.name, sets: e.sets })),
+        exercises: data.exercises.map((e) => ({
+          name: e.exercise.name,
+          supersetGroup: e.supersetGroup,
+          sets: e.sets,
+        })),
       },
       minute,
       t,

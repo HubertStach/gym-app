@@ -100,6 +100,8 @@ type CardProps = Props & {
   onSwap: (exercise: SessionExerciseFull) => void;
   /** Progression suggestion for this exercise, if any. */
   suggestion?: Suggestion;
+  /** "A1", "A2"… when the exercise is part of a superset. */
+  supersetLabel?: string;
 };
 
 /** Runs a repo write; a failure shows an alert (live queries keep the UI in sync). */
@@ -170,6 +172,7 @@ export function ExerciseCard({
   isLast,
   onSwap,
   suggestion,
+  supersetLabel,
 }: CardProps) {
   const name = exercise.exercise.name;
   const range = formatRepsRange(exercise.targetRepsMin, exercise.targetRepsMax);
@@ -239,7 +242,7 @@ export function ExerciseCard({
     <Card testID={`workout-exercise-${exercise.exercise.seedKey ?? exercise.exerciseId}`}>
       <View style={styles.titleRow}>
         <View style={styles.flex}>
-          <AppText variant="heading">{name}</AppText>
+          <AppText variant="heading">{supersetLabel ? `${supersetLabel} · ${name}` : name}</AppText>
           {range ? <AppText variant="muted">{t.repsTarget(range)}</AppText> : null}
         </View>
         <IconButton

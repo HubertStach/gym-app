@@ -57,6 +57,7 @@ beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   db.delete(workoutSessions).run();
   usePickerStore.setState({ result: null, createdId: null });
+  useWorkoutUiStore.setState({ restEndsAt: null, restTotalSec: 0, focus: null });
 });
 
 test('no active session → empty state', async () => {
@@ -268,4 +269,72 @@ test('plate calculator is offered for barbell exercises only (set menu and exerc
   expect(offers()).toBe(true);
   await fireEvent(rows[1]!, 'longPress');
   expect(offers()).toBe(false);
+});
+
+describe('superset in a workout', () => {
+  /** bench (rest 90) + row (rest 150) as superset A, then plank; 3 sets each, weights filled in. */
+  function startSuperset() {
+    const planId = planRepo.create(db, { name: 'Push', color: 'red' });
+    const [bench, row] = planRepo.addExercises(db, planId, [
+      ex('bench_press'),
+      ex('barbell_row'),
+      ex('plank'),
+    ]);
+    planRepo.updatePlanExercise(db, bench!, { restSec: 90 });
+    planRepo.updatePlanExercise(db, row!, { restSec: 150 });
+    planRepo.joinSuperset(db, planId, [bench!, row!]);
+    const id = sessionRepo.start(db, { planId, now: new Date(2026, 10, 25, 18) });
+    for (const e of full(id)!.exercises)
+      for (const s of e.sets)
+        sessionRepo.updateSet(db, s.id, { weightKg: 50, reps: 8, durationSec: 30 });
+    return id;
+  }
+
+  test('the group is framed with A1 / A2 labels; the plank stays outside', async () => {
+    startSuperset();
+    await renderScreen();
+    const frame = await screen.findByTestId('superset-A');
+    expect(within(frame).getByText(`A1 · ${'Wyciskanie sztangi na ławce płaskiej'}`)).toBeTruthy();
+    expect(within(frame).getByTestId('workout-exercise-barbell_row')).toBeTruthy();
+    expect(within(frame).queryByTestId('workout-exercise-plank')).toBeNull();
+    expect(screen.getByTestId('workout-exercise-plank')).toBeTruthy();
+  });
+
+  test('first exercise of a round: no rest, the keyboard goes to the next exercise', async () => {
+    const id = startSuperset();
+    // the target SetRow consumes the focus request, so watch the requests themselves
+    const requestFocus = jest.spyOn(useWorkoutUiStore.getState(), 'setFocus');
+    await renderScreen();
+    await fireEvent.press(
+      within(await screen.findByTestId('workout-exercise-bench_press')).getByTestId('set-0-check'),
+    );
+    expect(useWorkoutUiStore.getState().restEndsAt).toBeNull();
+    const rowId = full(id)!.exercises[1]!.id;
+    expect(requestFocus).toHaveBeenCalledWith({ sessionExerciseId: rowId, setIndex: 0 });
+  });
+
+  test('last exercise of a round: rest = the longest in the group, focus on the next round', async () => {
+    const id = startSuperset();
+    const [bench, row] = full(id)!.exercises;
+    sessionRepo.completeSet(db, bench!.sets[0]!.id, new Date(2026, 10, 25, 18, 5)); // A1 done
+    const requestFocus = jest.spyOn(useWorkoutUiStore.getState(), 'setFocus');
+    await renderScreen();
+    await fireEvent.press(
+      within(await screen.findByTestId('workout-exercise-barbell_row')).getByTestId('set-0-check'),
+    );
+    expect(useWorkoutUiStore.getState().restTotalSec).toBe(150); // max(90, 150)
+    expect(requestFocus).toHaveBeenCalledWith({ sessionExerciseId: bench!.id, setIndex: 1 });
+    expect(row!.id).not.toBe(bench!.id);
+  });
+
+  test('a normal exercise still rests after each set and does not steal the focus', async () => {
+    startSuperset();
+    const requestFocus = jest.spyOn(useWorkoutUiStore.getState(), 'setFocus');
+    await renderScreen();
+    await fireEvent.press(
+      within(await screen.findByTestId('workout-exercise-plank')).getByTestId('set-0-check'),
+    );
+    expect(useWorkoutUiStore.getState().restEndsAt).not.toBeNull();
+    expect(requestFocus).not.toHaveBeenCalled();
+  });
 });

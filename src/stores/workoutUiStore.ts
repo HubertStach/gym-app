@@ -5,6 +5,9 @@ type WorkoutUiState = {
   restEndsAt: number | null;
   /** Length of the current rest (for the progress bar), seconds. */
   restTotalSec: number;
+  /** Set the user should type into next (superset rounds); consumed by that SetRow. */
+  focus: { sessionExerciseId: string; setIndex: number } | null;
+  setFocus: (f: WorkoutUiState['focus']) => void;
   start: (sec: number, now: number) => void;
   /** ±seconds; never ends before `now`. */
   adjust: (deltaSec: number, now: number) => void;
@@ -15,6 +18,8 @@ type WorkoutUiState = {
 export const useWorkoutUiStore = create<WorkoutUiState>()((set, get) => ({
   restEndsAt: null,
   restTotalSec: 0,
+  focus: null,
+  setFocus: (focus) => set({ focus }),
   start: (sec, now) =>
     set({ restEndsAt: now + Math.max(0, sec) * 1000, restTotalSec: Math.max(0, sec) }),
   adjust: (deltaSec, now) => {

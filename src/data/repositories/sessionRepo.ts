@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { bodyweightOn } from '@/domain/bodyMetrics';
 import { toDateKey } from '@/domain/dates';
 import { warmupSets } from '@/domain/warmup';
+import { normalizeSupersetGroups } from '@/domain/superset';
 import { suggestNextTarget, type Suggestion, type SuggestionInput } from '@/domain/progression';
 
 import { newId } from '../ids';
@@ -757,6 +758,24 @@ function swapExercise(db: AppDb, sessionExerciseId: string, newExerciseId: strin
   });
 }
 
+/** Same as the plan: a reorder / removal must not leave torn or single-exercise groups. */
+function normalizeSupersets(db: AppDb, sessionId: string) {
+  const rows = db
+    .select()
+    .from(sessionExercises)
+    .where(eq(sessionExercises.sessionId, sessionId))
+    .orderBy(asc(sessionExercises.sortOrder))
+    .all();
+  normalizeSupersetGroups(rows).forEach((r, i) => {
+    if (r.supersetGroup !== rows[i]!.supersetGroup) {
+      db.update(sessionExercises)
+        .set({ supersetGroup: r.supersetGroup })
+        .where(eq(sessionExercises.id, r.id))
+        .run();
+    }
+  });
+}
+
 function removeExercise(db: AppDb, sessionExerciseId: string): void {
   db.transaction((tx) => {
     const se = tx
@@ -767,6 +786,7 @@ function removeExercise(db: AppDb, sessionExerciseId: string): void {
     if (!se) return;
     tx.delete(sessionExercises).where(eq(sessionExercises.id, se.id)).run(); // sets cascade
     renumberExercises(tx, se.sessionId);
+    normalizeSupersets(tx, se.sessionId);
   });
 }
 
@@ -803,6 +823,7 @@ function moveExercise(db: AppDb, sessionExerciseId: string, direction: 'up' | 'd
       .set({ sortOrder: se.sortOrder })
       .where(eq(sessionExercises.id, other.id))
       .run();
+    normalizeSupersets(tx, se.sessionId);
   });
 }
 

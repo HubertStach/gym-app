@@ -5,9 +5,14 @@ import { ZodError } from 'zod';
 
 import { usePlan, type PlanEditorData } from '@/data/hooks/usePlans';
 import { useProfile } from '@/data/hooks/useProfile';
-import { planRepo, type PlanExerciseWithExercise } from '@/data/repositories/planRepo';
+import {
+  planRepo,
+  SupersetSelectionError,
+  type PlanExerciseWithExercise,
+} from '@/data/repositories/planRepo';
 import { runRepo } from '@/data/run';
 import { PER_WORKOUT_THRESHOLDS, volumeMapData } from '@/domain/muscleMap';
+import { supersetLabels } from '@/domain/superset';
 import { formatDecimal } from '@/domain/units';
 import { usePickerResult } from '@/features/exercises/usePickerResult';
 import { useWeightUnit } from '@/data/hooks/useSetting';
@@ -88,6 +93,26 @@ function EditorBody({ plan }: { plan: PlanEditorData }) {
   usePickerResult((ids) => attempt(() => runRepo(planRepo.addExercises, plan.id, ids)));
 
   const last = plan.exercises.length - 1;
+  const labels = supersetLabels(
+    plan.exercises.map((e) => ({ id: e.id, supersetGroup: e.supersetGroup })),
+  );
+  // long-press starts selecting exercises to join; null = normal mode
+  const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
+  const toggle = (peId: string) =>
+    setSelection((s) => {
+      const next = new Set(s ?? []);
+      if (next.has(peId)) next.delete(peId);
+      else next.add(peId);
+      return next.size === 0 ? null : next;
+    });
+  const join = () => {
+    try {
+      runRepo(planRepo.joinSuperset, plan.id, [...(selection ?? [])]);
+      setSelection(null);
+    } catch (err) {
+      Alert.alert(err instanceof SupersetSelectionError ? t.supersetNeedsNeighbours : t.saveError);
+    }
+  };
 
   return (
     <Screen scroll>
@@ -151,8 +176,31 @@ function EditorBody({ plan }: { plan: PlanEditorData }) {
       <View style={styles.section}>
         <AppText variant="heading">{t.exercisesHeader}</AppText>
         {plan.exercises.length === 0 ? <AppText variant="muted">{t.noExercises}</AppText> : null}
+        {selection ? (
+          <View style={styles.selectBar} testID="plan-select-bar">
+            <AppText variant="caption" style={styles.flex}>
+              {selection.size < 2 ? t.selectHint : t.selectedCount(selection.size)}
+            </AppText>
+            <Button
+              testID="plan-join-superset"
+              title={t.joinSuperset}
+              disabled={selection.size < 2}
+              onPress={join}
+            />
+            <Button variant="ghost" title={t.cancelSelection} onPress={() => setSelection(null)} />
+          </View>
+        ) : null}
         {plan.exercises.map((pe, i) => (
-          <ExerciseRow key={pe.id} pe={pe} isFirst={i === 0} isLast={i === last} />
+          <ExerciseRow
+            key={pe.id}
+            pe={pe}
+            isFirst={i === 0}
+            isLast={i === last}
+            label={labels.get(pe.id)}
+            selecting={selection != null}
+            selected={selection?.has(pe.id) ?? false}
+            onToggle={() => toggle(pe.id)}
+          />
         ))}
         <Button
           testID="plan-add-exercises"
@@ -204,27 +252,70 @@ function ExerciseRow({
   pe,
   isFirst,
   isLast,
+  label,
+  selecting,
+  selected,
+  onToggle,
 }: {
   pe: PlanExerciseWithExercise;
   isFirst: boolean;
   isLast: boolean;
+  /** "A1", "A2"… inside a superset. */
+  label?: string;
+  selecting: boolean;
+  selected: boolean;
+  onToggle: () => void;
 }) {
   const { colors } = useTheme();
   const unit = useWeightUnit();
   const name = pe.exercise.name;
+  const key = pe.exercise.seedKey ?? pe.exerciseId;
   return (
-    <View style={[styles.row, { borderBottomColor: colors.border }]}>
+    <View
+      style={[
+        styles.row,
+        { borderBottomColor: colors.border },
+        pe.supersetGroup != null && {
+          borderLeftWidth: 4,
+          borderLeftColor: colors.primary,
+          paddingLeft: spacing.sm,
+        },
+        selected && { backgroundColor: colors.primaryMuted },
+      ]}
+    >
       <Pressable
-        testID={`plan-exercise-${pe.exercise.seedKey ?? pe.exerciseId}`}
-        accessibilityRole="button"
+        testID={`plan-exercise-${key}`}
+        accessibilityRole={selecting ? 'checkbox' : 'button'}
+        accessibilityLabel={selecting ? t.selectExercise(name) : undefined}
+        accessibilityState={selecting ? { checked: selected } : undefined}
         style={styles.rowBody}
+        onLongPress={onToggle}
         onPress={() =>
-          router.push({ pathname: '/plans/exercise-config', params: { planExerciseId: pe.id } })
+          selecting
+            ? onToggle()
+            : router.push({ pathname: '/plans/exercise-config', params: { planExerciseId: pe.id } })
         }
       >
+        {label ? (
+          <AppText
+            variant="caption"
+            testID={`plan-superset-label-${key}`}
+            style={{ color: colors.primary }}
+          >
+            {t.supersetBadge(label)}
+          </AppText>
+        ) : null}
         <AppText numberOfLines={2}>{name}</AppText>
         <AppText variant="muted">{formatTargets(pe, pe.exercise.trackingType, unit)}</AppText>
       </Pressable>
+      {label?.endsWith('1') ? (
+        <IconButton
+          testID={`plan-split-superset-${key}`}
+          icon="link-variant-off"
+          accessibilityLabel={t.splitSuperset(label.slice(0, -1))}
+          onPress={() => attempt(() => runRepo(planRepo.splitSuperset, pe.id))}
+        />
+      ) : null}
       <IconButton
         icon="chevron-up"
         accessibilityLabel={t.moveUp(name)}
@@ -266,6 +357,7 @@ const styles = StyleSheet.create({
     minHeight: touchTarget + 16,
   },
   rowBody: { flex: 1, gap: spacing.xs, paddingVertical: spacing.sm },
+  selectBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   muscleRow: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
 });

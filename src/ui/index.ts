@@ -16,7 +16,7 @@ export { Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';
 export { Sheet } from './Sheet';
 export { Switch } from './Switch';
-export { TextField, type TextFieldProps } from './TextField';
+export { TextField, type TextFieldProps, type TextInputHandle } from './TextField';
 export { WeightField } from './WeightField';
 export { useDebouncedCommit } from './useDebouncedCommit';
 export { useNow } from './useNow';

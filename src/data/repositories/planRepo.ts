@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, inArray, isNotNull, lt, max } from 'drizzle-orm';
 
+import { normalizeSupersetGroups } from '@/domain/superset';
 import { pl } from '@/i18n/pl';
 
 import { newId } from '../ids';
@@ -20,6 +21,13 @@ import {
 } from './planInput';
 import { exerciseRepo } from './exerciseRepo';
 import { DEFAULT_REST_SEC, settingsRepo } from './settingsRepo';
+
+export class SupersetSelectionError extends Error {
+  constructor() {
+    super('Superset needs at least 2 neighbouring exercises of one plan');
+    this.name = 'SupersetSelectionError';
+  }
+}
 
 export class PlanNotFoundError extends Error {
   constructor(id: string) {
@@ -304,6 +312,72 @@ function updatePlanExercise(
   });
 }
 
+/** Drops torn / single-exercise groups and renames the rest A, B, C… (after any reorder or removal). */
+function normalizeSupersets(db: AppDb, planId: string) {
+  const rows = db
+    .select()
+    .from(planExercises)
+    .where(eq(planExercises.planId, planId))
+    .orderBy(asc(planExercises.sortOrder))
+    .all();
+  const fixed = normalizeSupersetGroups(rows);
+  fixed.forEach((r, i) => {
+    if (r.supersetGroup !== rows[i]!.supersetGroup) {
+      db.update(planExercises)
+        .set({ supersetGroup: r.supersetGroup })
+        .where(eq(planExercises.id, r.id))
+        .run();
+    }
+  });
+}
+
+/**
+ * Joins neighbouring exercises into one superset (ids may be given in any order). Throws
+ * SupersetSelectionError unless there are ≥ 2 ids that are adjacent in the plan.
+ */
+function joinSuperset(db: AppDb, planId: string, ids: readonly string[], now: Date = new Date()) {
+  db.transaction((tx) => {
+    const rows = tx
+      .select()
+      .from(planExercises)
+      .where(eq(planExercises.planId, planId))
+      .orderBy(asc(planExercises.sortOrder))
+      .all();
+    const picked = rows.map((r, i) => ({ r, i })).filter(({ r }) => ids.includes(r.id));
+    const adjacent = picked.every(({ i }, k) => k === 0 || i === picked[k - 1]!.i + 1);
+    if (new Set(ids).size < 2 || picked.length !== new Set(ids).size || !adjacent) {
+      throw new SupersetSelectionError();
+    }
+    for (const { r } of picked) {
+      tx.update(planExercises)
+        .set({ supersetGroup: 'new' })
+        .where(eq(planExercises.id, r.id))
+        .run();
+    }
+    normalizeSupersets(tx, planId);
+    touch(tx, planId, now);
+  });
+}
+
+/** Dissolves the superset the exercise belongs to. */
+function splitSuperset(db: AppDb, planExerciseId: string, now: Date = new Date()) {
+  db.transaction((tx) => {
+    const current = planExerciseQuery(tx, planExerciseId).get();
+    if (!current?.supersetGroup) return;
+    tx.update(planExercises)
+      .set({ supersetGroup: null })
+      .where(
+        and(
+          eq(planExercises.planId, current.planId),
+          eq(planExercises.supersetGroup, current.supersetGroup),
+        ),
+      )
+      .run();
+    normalizeSupersets(tx, current.planId);
+    touch(tx, current.planId, now);
+  });
+}
+
 /** Rewrites sortOrder as 0..n-1 in the current order. */
 function renumber(db: AppDb, planId: string) {
   db.select({ id: planExercises.id })
@@ -322,6 +396,7 @@ function removePlanExercise(db: AppDb, id: string, now: Date = new Date()): void
     if (!current) return;
     tx.delete(planExercises).where(eq(planExercises.id, id)).run();
     renumber(tx, current.planId);
+    normalizeSupersets(tx, current.planId);
     touch(tx, current.planId, now);
   });
 }
@@ -360,6 +435,7 @@ function movePlanExercise(
       .set({ sortOrder: current.sortOrder })
       .where(eq(planExercises.id, neighbour.id))
       .run();
+    normalizeSupersets(tx, current.planId);
     touch(tx, current.planId, now);
   });
 }
@@ -393,5 +469,8 @@ export const planRepo = {
   updatePlanExercise,
   removePlanExercise,
   movePlanExercise,
+  joinSuperset,
+  splitSuperset,
+  normalizeSupersets,
   reorderPlans,
 };

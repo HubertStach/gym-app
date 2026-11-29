@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { useWeightUnit } from '@/data/hooks/useSetting';
@@ -9,7 +9,17 @@ import { runRepo } from '@/data/run';
 import type { SetEntry, TrackingType } from '@/data/types';
 import { fromUnit, toUnit } from '@/domain/units';
 import { pl } from '@/i18n/pl';
-import { actionMenu, AppText, NumberField, radius, spacing, touchTarget, useTheme } from '@/ui';
+import { useWorkoutUiStore } from '@/stores/workoutUiStore';
+import {
+  actionMenu,
+  AppText,
+  NumberField,
+  radius,
+  spacing,
+  touchTarget,
+  useTheme,
+  type TextInputHandle,
+} from '@/ui';
 
 import { formatPrevious } from './format';
 
@@ -60,6 +70,20 @@ export function SetRow({ set, type, previous, onCompleted, ordinal, onPlates }: 
   const [draft, setDraft] = useState<SetValues>(() => valuesOf(set));
   const unit = useWeightUnit();
   const n = (ordinal ?? set.setIndex) + 1;
+  // superset: the workout screen points at the next set to fill in
+  const inputRef = useRef<TextInputHandle>(null);
+  const focus = useWorkoutUiStore((s) => s.focus);
+  const isFocusTarget =
+    focus != null &&
+    focus.sessionExerciseId === set.sessionExerciseId &&
+    focus.setIndex === ordinal &&
+    set.kind === 'working' &&
+    !set.isCompleted;
+  useEffect(() => {
+    if (!isFocusTarget) return;
+    inputRef.current?.focus();
+    useWorkoutUiStore.getState().setFocus(null);
+  }, [isFocusTarget]);
   const label = set.kind === 'warmup' ? t.warmupLabel : t.setLabel(n);
 
   const save = (v: SetPatch): boolean => {
@@ -121,6 +145,7 @@ export function SetRow({ set, type, previous, onCompleted, ordinal, onPlates }: 
         commitOn="change"
         allowNegative={allowNegative}
         selectTextOnFocus
+        ref={key === 'weight' || key === 'duration' || key === 'km' ? inputRef : undefined}
         onBlur={() => save(draft)}
         style={styles.input}
       />

@@ -1,3 +1,4 @@
+import { nextWorkingSet } from './superset';
 import { formatWeight, type WeightUnit } from './units';
 
 export type LiveSet = {
@@ -13,7 +14,7 @@ export type LiveSession = {
   startedAt: number;
   unit: WeightUnit;
   /** In workout order; sets in set order. */
-  exercises: { name: string; sets: LiveSet[] }[];
+  exercises: { name: string; supersetGroup?: string | null; sets: LiveSet[] }[];
 };
 /** UI strings (domain stays free of i18n; the caller passes pl.* texts). */
 export type LiveTexts = {
@@ -38,13 +39,22 @@ export function buildLiveContent(session: LiveSession, now: number, t: LiveTexts
   const done = working.filter((s) => s.isCompleted).length;
   const minutes = Math.max(0, Math.floor((now - session.startedAt) / 60_000));
 
+  // supersets go round by round (A1 set 1, A2 set 1, A1 set 2 …), other exercises in order
+  const next = nextWorkingSet(
+    session.exercises.map((e, i) => ({
+      sessionExerciseId: String(i),
+      supersetGroup: e.supersetGroup ?? null,
+      sets: e.sets
+        .filter((s) => s.kind === 'working')
+        .map((s, k) => ({ setIndex: k, isCompleted: s.isCompleted })),
+    })),
+  );
   let nextLabel: string | null = null;
-  for (const e of session.exercises) {
-    const set = e.sets.find((s) => s.kind === 'working' && !s.isCompleted);
-    if (!set) continue;
+  if (next) {
+    const e = session.exercises[Number(next.sessionExerciseId)]!;
+    const set = e.sets.filter((s) => s.kind === 'working')[next.setIndex]!;
     const detail = setDetail(set, session.unit, t);
     nextLabel = t.next(detail ? `${e.name} · ${detail}` : e.name);
-    break;
   }
   return {
     title: session.planName ?? t.defaultTitle,

@@ -180,7 +180,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `warmup.ts` + testy (AC z planu), `sessionRepo.addWarmup`, menu karty, numeracja R1…, limit przerwy 60 s.
 - [x] V4.4 Kalkulator talerzy
   - `plates.ts` + testy, `PlateCalculatorSheet` (test RNTL: 100 kg, edycja celu, poniżej gryfu, reszta, lb), dostęp z menu serii/ćwiczenia. Odstępstwa: DECISIONS.md.
-- [ ] V4.5 Superserie
+- [x] V4.5 Superserie
+  - `superset.ts` (normalizacja, etykiety, `nextStepAfterSet`, `nextWorkingSet`), repo (join/split/normalizacja w planie i sesji), edytor planu (zaznaczanie), trening (ramka, rundy, przerwa, fokus), powiadomienie rundami. Odstępstwa: DECISIONS.md. [ ] test ręczny: superseria w treningu (fokus klawiatury po ✓).
 - [ ] V4.6 Szablony programów
 - [ ] V4.7 Wykrywanie stagnacji
 
