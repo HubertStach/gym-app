@@ -1,7 +1,15 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useActiveSessionRow, useLastPerformances, useSessionFull } from '@/data/hooks/useSession';
@@ -129,38 +137,45 @@ function WorkoutBody({ session }: { session: SessionFull }) {
         onClose={() => router.back()}
         right={<Button testID="workout-finish" title={t.finish} onPress={confirmFinish} />}
       />
-      <ScrollView
-        contentContainerStyle={styles.list}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+      <KeyboardAvoidingView
+        style={styles.root}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {session.exercises.length === 0 ? <AppText variant="muted">{t.noExercises}</AppText> : null}
-        {session.exercises.map((e, i) => (
-          <ExerciseCard
-            key={e.id}
-            exercise={e}
-            previous={previous.get(e.exerciseId)}
-            isFirst={i === 0}
-            isLast={i === last}
-            onSwap={(x) => openPicker(x.id)}
-            onSetCompleted={() => startRest(e.restSec ?? defaultRest, Date.now())}
-          />
-        ))}
-        <View style={styles.actions}>
-          <Button
-            testID="workout-add-exercise"
-            variant="secondary"
-            title={t.addExercise}
-            onPress={() => openPicker(null)}
-          />
-          <Button
-            testID="workout-discard"
-            variant="ghost"
-            title={t.discard}
-            onPress={confirmDiscard}
-          />
-        </View>
-      </ScrollView>
+        <ScrollView
+          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          {session.exercises.length === 0 ? (
+            <AppText variant="muted">{t.noExercises}</AppText>
+          ) : null}
+          {session.exercises.map((e, i) => (
+            <ExerciseCard
+              key={e.id}
+              exercise={e}
+              previous={previous.get(e.exerciseId)}
+              isFirst={i === 0}
+              isLast={i === last}
+              onSwap={(x) => openPicker(x.id)}
+              onSetCompleted={() => startRest(e.restSec ?? defaultRest, Date.now())}
+            />
+          ))}
+          <View style={styles.actions}>
+            <Button
+              testID="workout-add-exercise"
+              variant="secondary"
+              title={t.addExercise}
+              onPress={() => openPicker(null)}
+            />
+            <Button
+              testID="workout-discard"
+              variant="ghost"
+              title={t.discard}
+              onPress={confirmDiscard}
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
       <RestTimerBar />
     </SafeAreaView>
   );

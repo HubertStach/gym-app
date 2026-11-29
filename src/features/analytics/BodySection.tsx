@@ -9,7 +9,7 @@ import { bmi, movingAverage, weightChange, type DatePoint } from '@/domain/bodyM
 import type { DateKey } from '@/domain/dates';
 import { formatDecimal, formatSignedDecimal, formatSignedWeight } from '@/domain/units';
 import { pl } from '@/i18n/pl';
-import { AppText, Card, Chip, EmptyState, spacing } from '@/ui';
+import { AppText, Card, Chip, EmptyState, spacing, useTheme } from '@/ui';
 
 import { LineChartCard } from './charts/LineChartCard';
 import { fmtCm, fmtPct, weightFormatter } from './format';
@@ -27,7 +27,9 @@ export function BodySection({ from, to }: { from: DateKey; to: DateKey }) {
   const profile = useProfile();
   const [metric, setMetric] = useState<Metric>('waistCm');
   const unit = useWeightUnit();
+  const { colors } = useTheme();
   if (all.isLoading) return null;
+  if (all.error) return <AppText style={{ color: colors.danger }}>{pl.common.error}</AppText>;
   if (all.data.length === 0) {
     return <EmptyState icon="scale-bathroom" title={t.emptyTitle} message={t.emptyBody} />;
   }

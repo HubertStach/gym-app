@@ -18,6 +18,9 @@ export const pl = {
     loading: 'Ładowanie…',
     error: 'Wystąpił błąd',
     retry: 'Spróbuj ponownie',
+    crashTitle: 'Coś poszło nie tak',
+    crashMessage:
+      'Twoje dane są bezpieczne w telefonie. Spróbuj ponownie lub uruchom aplikację jeszcze raz.',
     search: 'Szukaj',
     empty: 'Brak danych',
     invalidNumber: 'Nieprawidłowa liczba',

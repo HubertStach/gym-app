@@ -11,7 +11,7 @@ const light = {
   textMuted: '#5E6470',
   primary: '#2563EB',
   onPrimary: '#FFFFFF',
-  success: '#16A34A',
+  success: '#15803D', // ≥ 4.5:1 on surface/bg (used for text)
   warning: '#D97706',
   danger: '#DC2626',
   border: '#D9DCE2',
@@ -32,6 +32,8 @@ const dark: typeof light = {
 };
 
 export type ThemeColors = typeof light;
+/** Both palettes (contrast test, dev gallery). */
+export const palettes = { light, dark } as const;
 
 /** Plan colors (stored as hex in workout_plans.color). */
 export const planPalette = [

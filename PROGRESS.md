@@ -97,6 +97,33 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Jednostka kg/lb w całej prezentacji i wpisywaniu (`useWeightUnit`, `WeightField`, formattery z `unit`); domyślna przerwa, pierwszy dzień tygodnia (też w kalendarzu), motyw (root layout), backup, „Usuń wszystkie dane” (podwójne potwierdzenie, przywraca katalog), wersja. Przypomnienia — w T8.3. Testy: zapis ustawień, usuwanie, AC 180 lb → 81,65 kg (seria, pomiar), cele planu w lb.
 - [x] T8.3 Powiadomienia
   - `expo-notifications` (plugin w app.json). (a) koniec przerwy na `restEndsAt` (anulowane przy skip/końcu, przy otwartej aplikacji bez banera), (b) przypomnienia w dni treningowe o wybranej godzinie na 14 dni do przodu (`reminderSchedule` w domenie). Przełączniki w Ustawieniach, zgoda dopiero przy włączeniu. Testy na mockach. **AC (powiadomienie przy zablokowanym ekranie) — do sprawdzenia na development buildzie (T8.6).**
-- [ ] T8.4 Jakość UX
+- [x] T8.4 Jakość UX
+  - Error Boundary w root layout, `KeyboardAvoidingView` (iOS) w `Screen` i ekranie treningu, `keyboardDismissMode="on-drag"`, test kontrastu WCAG obu motywów (jasny `success` przyciemniony), większe pole dotyku chipów i numeru serii, stan błędu w sekcji „Ciało”. `dev-ui` przekierowuje poza `__DEV__` (od T0.4).
+
+  Checklista ekranów (S = stany ładowania/błędu/pusty, A = etykiety a11y przycisków-ikon, D = cele dotyku ≥ 48 dp, C = ciemny motyw z tokenów + test kontrastu, K = klawiatura nie zasłania pól):
+
+  | Ekran | S | A | D | C | K |
+  |---|---|---|---|---|---|
+  | Onboarding | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Dziś | ✓ | ✓ | ✓ | ✓ | – |
+  | Plany (lista) | ✓ | ✓ | ✓ | ✓ | – |
+  | Ćwiczenia (lista) / picker | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Szczegóły ćwiczenia | ✓ | ✓ | ✓ | ✓ | – |
+  | Edycja ćwiczenia | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Edytor planu | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Konfiguracja ćwiczenia w planie | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Trening | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Podsumowanie treningu | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Historia / szczegóły treningu | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Kalendarz | ✓ | ✓ | ✓¹ | ✓ | – |
+  | Reguły / edycja reguły | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Analityka | ✓ | ✓ | ✓ | ✓ | – |
+  | Progres ćwiczenia | ✓ | ✓ | ✓ | ✓ | – |
+  | Profil / edycja profilu | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Pomiary / edycja pomiaru | ✓ | ✓ | ✓ | ✓ | ✓ |
+  | Ustawienia | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+  ¹ Dzień kalendarza ma 44 × 44 dp (7 kolumn musi się zmieścić na wąskim telefonie; 44 pt = minimum Apple HIG).
+  Weryfikacja: przegląd kodu + testy (RNTL, kontrast). Wygląd w trybie ciemnym i zachowanie klawiatury na Androidzie (edge-to-edge) — do sprawdzenia na telefonie.
 - [ ] T8.5 Scenariusze E2E
 - [ ] T8.6 Build i dystrybucja

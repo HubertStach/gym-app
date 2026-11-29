@@ -134,6 +134,7 @@ export function SetRow({ set, type, previous, onCompleted }: Props) {
         testID={`set-${set.setIndex}-menu`}
         onPress={openMenu}
         onLongPress={openMenu}
+        hitSlop={{ left: 10, right: 4 }}
         accessibilityRole="button"
         accessibilityLabel={label}
         style={styles.num}

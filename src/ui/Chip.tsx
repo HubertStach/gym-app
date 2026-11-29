@@ -23,7 +23,7 @@ export function Chip({ label, selected, onPress, color, testID }: Props) {
       accessibilityRole={onPress ? 'checkbox' : 'text'}
       accessibilityState={onPress ? { checked: !!selected } : undefined}
       // Visual chip is compact; hitSlop keeps the touch target ≥ 48 dp.
-      hitSlop={{ top: 8, bottom: 8 }}
+      hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
       style={[
         styles.chip,
         {

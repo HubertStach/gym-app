@@ -300,3 +300,12 @@ Szablon wpisu:
 - Ustawienia: `restAlerts`, `reminderEnabled`, `reminderTime` (domyślnie wyłączone). Zgoda proszona dopiero przy włączeniu; odmowa → przełącznik zostaje wyłączony + komunikat.
 - Kanały Android: „Timer przerwy” (HIGH, wibracja) i „Przypomnienia o treningu”.
 - Błędy API powiadomień są wyciszane — nigdy nie psują aplikacji.
+
+## 2026-11-29 — T8.4 Jakość UX
+
+- Error Boundary = eksport `ErrorBoundary` z `src/app/_layout.tsx` (mechanizm Expo Router): komunikat PL + „Spróbuj ponownie”; treść błędu tylko w `__DEV__`.
+- Klawiatura: `KeyboardAvoidingView` tylko na iOS (`padding`); Android zmienia rozmiar okna sam — do potwierdzenia na urządzeniu (edge-to-edge).
+- Kontrast: test WCAG (`src/ui/__tests__/contrast.test.ts`) dla par tekst/tło obu motywów (AA 4,5:1; ikony `warning` 3:1). Jasny `success` `#16A34A` → `#15803D` (3,3 → 5,0:1).
+- Cele dotyku: chip `hitSlop` też w poziomie; numer serii `hitSlop` w lewo; dzień kalendarza zostaje 44 dp (szerokość 7 kolumn).
+- Etykiety a11y przycisków-ikon wymusza typ `IconButton` (`accessibilityLabel` wymagane); pozostałe ikony bez tekstu mają etykiety lub są dekoracyjne (kropki, sparkline ukryte).
+- `dev-ui` zostaje w drzewie tras, ale poza `__DEV__` przekierowuje na start, a link jest tylko w `__DEV__`.

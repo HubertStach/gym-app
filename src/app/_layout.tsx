@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 
 import { useDatabaseReady } from '@/data/hooks/useDatabaseReady';
@@ -6,7 +6,7 @@ import { useProfile } from '@/data/hooks/useProfile';
 import { useSetting } from '@/data/hooks/useSetting';
 import { NotificationSync } from '@/features/notifications/NotificationSync';
 import { pl } from '@/i18n/pl';
-import { AppText, Screen, ThemeSchemeContext, useTheme } from '@/ui';
+import { AppText, Button, Screen, ThemeSchemeContext, useTheme } from '@/ui';
 
 function Loading() {
   const { colors } = useTheme();
@@ -24,6 +24,22 @@ function ErrorScreen({ title, error }: { title: string; error: Error }) {
       <AppText variant="muted" selectable>
         {error.message}
       </AppText>
+    </Screen>
+  );
+}
+
+/** Last-resort screen for render errors anywhere below (Expo Router error boundary). */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <Screen edges={['top', 'left', 'right', 'bottom']}>
+      <AppText variant="heading">{pl.common.crashTitle}</AppText>
+      <AppText variant="muted">{pl.common.crashMessage}</AppText>
+      {__DEV__ ? (
+        <AppText variant="caption" selectable>
+          {error.message}
+        </AppText>
+      ) : null}
+      <Button title={pl.common.retry} onPress={() => void retry()} />
     </Screen>
   );
 }
