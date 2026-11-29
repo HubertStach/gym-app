@@ -73,6 +73,29 @@ drizzle/           # migracje SQL
 maestro/           # scenariusze E2E
 ```
 
-## Build
+## Build (EAS)
 
-Instrukcja w T8.6.
+Profile w `eas.json`:
+
+| Profil | Co powstaje | Do czego |
+|---|---|---|
+| `development` | APK z `expo-dev-client` | codzienna praca (`npx expo start` + ta aplikacja zamiast Expo Go); wymagany dla powiadomień |
+| `preview` | instalowalny APK (dystrybucja wewnętrzna) | testy na telefonie, E2E (Maestro) |
+| `production` | AAB/IPA do sklepów (numer builda podbijany automatycznie) | publikacja |
+
+Pierwszy raz (wymaga konta Expo):
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init          # dopisze extra.eas.projectId do app.json
+```
+
+Build APK do zainstalowania na Androidzie:
+
+```bash
+npx eas-cli@latest build --profile preview --platform android
+```
+
+Po zakończeniu EAS pokaże link/QR do pobrania APK. Development build: `--profile development`, potem `npx expo start`.
+
+Ikona i splash: placeholder (sztanga) w `assets/icon.svg`; PNG generuje `python scripts/make-icons.py assets/images`.

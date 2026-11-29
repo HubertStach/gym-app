@@ -1,0 +1,11 @@
+<!-- Placeholder app icon (source of assets/images/*.png — regenerate: python scripts/make-icons.py assets/images) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#2563EB"/>
+  <g fill="#FFFFFF">
+    <rect x="312" y="482" width="400" height="60"/>
+    <rect x="262" y="352" width="60" height="320"/>
+    <rect x="702" y="352" width="60" height="320"/>
+    <rect x="202" y="412" width="60" height="200"/>
+    <rect x="762" y="412" width="60" height="200"/>
+  </g>
+</svg>

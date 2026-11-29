@@ -317,3 +317,10 @@ Szablon wpisu:
 - Potwierdzenie w natywnym `Alert` przez `android:id/button1` (przycisk pozytywny), bo ma ten sam tekst co przycisk „Zakończ” w nagłówku. Scenariusze są pod Androida (zgodnie z AC).
 - Reguła w 03 obejmuje wszystkie dni tygodnia, żeby „dziś” zawsze miało trening niezależnie od dnia uruchomienia.
 - README przepisany po polsku (uruchamianie, testy, baza, E2E, struktura); sekcja „Build” w T8.6.
+
+## 2026-11-29 — T8.6 Build i dystrybucja
+
+- `expo-dev-client@~58.0.22` (`npm i`, wersja z SDK); `expo-doctor` 20/20.
+- `eas.json`: `development` (dev client, APK, internal), `preview` (APK, internal), `production` (`autoIncrement`, wersja zdalna `appVersionSource: remote`). `extra.eas.projectId` dopisze `eas init` (wymaga konta — robi człowiek).
+- Ikona/splash: brak narzędzi graficznych w środowisku, więc PNG generuje skrypt w czystym Pythonie (`scripts/make-icons.py`, zlib) z prostokątów sztangi; źródło SVG w `assets/icon.svg`. iOS używa tego samego `icon.png` (usunięty szablonowy `assets/expo.icon`). Splash: niebieskie tło, w trybie ciemnym tło `#0E1013`.
+- Kolor tła adaptacyjnej ikony Androida = primary `#2563EB`.

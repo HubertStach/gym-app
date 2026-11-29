@@ -127,4 +127,5 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   Weryfikacja: przegląd kodu + testy (RNTL, kontrast). Wygląd w trybie ciemnym i zachowanie klawiatury na Androidzie (edge-to-edge) — do sprawdzenia na telefonie.
 - [x] T8.5 Scenariusze E2E
   - `maestro/01–05_*.yaml` + `config.yaml` (kolejność), instrukcja w `README.md` (przepisany po polsku). **AC (przechodzą na emulatorze Android) — do uruchomienia przez Ciebie**; nie uruchamiałem Maestro (brak emulatora w tym środowisku).
-- [ ] T8.6 Build i dystrybucja
+- [x] T8.6 Build i dystrybucja
+  - `expo-dev-client`, `eas.json` (development/preview APK/production), ikona i splash (placeholder sztanga: `assets/icon.svg` + `scripts/make-icons.py`), README: uruchamianie, testy, build, struktura. **AC (`eas build --profile preview --platform android` daje instalowalny APK) — do uruchomienia przez Ciebie** (wymaga konta Expo i `eas init`).
