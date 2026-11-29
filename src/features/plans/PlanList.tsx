@@ -11,6 +11,7 @@ import { pl } from '@/i18n/pl';
 import {
   actionMenu,
   AppText,
+  Button,
   Chip,
   confirmDialog,
   EmptyState,
@@ -59,6 +60,14 @@ export function PlanList() {
 
   return (
     <View style={styles.root}>
+      <View style={styles.toolbar}>
+        <Button
+          testID="plans-from-template"
+          variant="secondary"
+          title={t.fromTemplate}
+          onPress={() => router.push('/plans/from-template')}
+        />
+      </View>
       {hasArchived ? (
         <View style={styles.archivedToggle}>
           <Chip
@@ -172,6 +181,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { marginTop: spacing.xxl, alignSelf: 'center' },
   list: { gap: spacing.md, padding: spacing.lg, paddingBottom: 96 + spacing.xxl },
+  toolbar: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   archivedToggle: { flexDirection: 'row', paddingHorizontal: spacing.lg },
   card: {
     flexDirection: 'row',

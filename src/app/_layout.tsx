@@ -118,6 +118,7 @@ function AppStack() {
             options={{ title: pl.exercisePicker.titles.plan, presentation: 'modal' }}
           />
           <Stack.Screen name="plans/[id]" options={{ title: pl.plans.editorTitle }} />
+          <Stack.Screen name="plans/from-template" options={{ title: pl.templates.title }} />
           <Stack.Screen
             name="plans/exercise-config"
             options={{

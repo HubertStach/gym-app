@@ -491,3 +491,11 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - `TextField`/`NumberField` przyjmują `ref` (React 19: zwykły prop); `Date.now()` do startu przerwy wyniesiony poza komponent (lint React Compiler).
 - Testy UI: w Jest widok nie odświeża się między kliknięciami, więc stan „A1 ukończone” ustawiany jest w bazie przed renderem, a żądania fokusu sprawdzane szpiegiem na `setFocus`.
 - Poza zakresem V4.5: oznaczenia superserii w historii i edycji sesji (V5.1).
+
+## 2026-11-29 — V4.6 Szablony programów
+
+- Dane statyczne w `src/data/templates/programs.ts` (FBW A/B, Upper/Lower, PPL — dokładnie wg planu: serie, zakresy powtórzeń, przerwy; plank = czas 45 s). Test pilnuje, że każdy `seedKey` istnieje w seedzie.
+- `templateRepo.applyTemplate({ templateId, weekdays, startDate, now })`: jedna transakcja (plany + ćwiczenia + reguła `rotation`); nazwa zajęta → „(2)”, „(3)”… (bez rozróżniania wielkości liter, liczą się też zarchiwizowane plany); ćwiczenia usunięte/ukryte pomijane i zwracane w `skipped`; błędne dane (brak dni, zły szablon) → wyjątek i brak zmian w bazie.
+- Kolory planów w szablonach: orange / teal (FBW), orange / emerald (U/L), orange / violet / emerald (PPL).
+- Kreator (`/plans/from-template`, wejście: przycisk „Z szablonu” nad listą planów): karty programów z opisem i mapą `heat` **średniego tygodnia** (serie planów × liczba dni tygodnia / liczba planów; zmienia się z wybranymi dniami), dni tygodnia (domyślne z szablonu), data startu (DD.MM.RRRR, jak w regułach), podgląd 6 najbliższych treningów (`expandSchedule` na regule roboczej), „Utwórz program”. Po utworzeniu: ostrzeżenie o pominiętych ćwiczeniach i powrót do listy.
+- Przycisk wejścia jest zawsze widoczny (także przy istniejących planach), bo szablon można dodać w każdej chwili.
