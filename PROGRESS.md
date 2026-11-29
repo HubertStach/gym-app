@@ -125,5 +125,6 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
   ¹ Dzień kalendarza ma 44 × 44 dp (7 kolumn musi się zmieścić na wąskim telefonie; 44 pt = minimum Apple HIG).
   Weryfikacja: przegląd kodu + testy (RNTL, kontrast). Wygląd w trybie ciemnym i zachowanie klawiatury na Androidzie (edge-to-edge) — do sprawdzenia na telefonie.
-- [ ] T8.5 Scenariusze E2E
+- [x] T8.5 Scenariusze E2E
+  - `maestro/01–05_*.yaml` + `config.yaml` (kolejność), instrukcja w `README.md` (przepisany po polsku). **AC (przechodzą na emulatorze Android) — do uruchomienia przez Ciebie**; nie uruchamiałem Maestro (brak emulatora w tym środowisku).
 - [ ] T8.6 Build i dystrybucja

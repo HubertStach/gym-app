@@ -1,0 +1,21 @@
+appId: com.hubertstach.gymapp
+name: 05 Analityka i progres ćwiczenia
+---
+- launchApp
+- tapOn: "Analityka"
+- assertVisible: "Wyciskanie sztangi na ławce płaskiej"
+- tapOn: "Wyciskanie sztangi na ławce płaskiej"
+- assertVisible:
+    id: "progress-chart"
+- assertVisible:
+    id: "records-card"
+- assertVisible: "62,5 kg.*"
+- back
+- tapOn:
+    id: "analytics-section-regularity"
+- assertVisible:
+    id: "reg-streak"
+- tapOn:
+    id: "analytics-section-body"
+- assertVisible:
+    id: "chart-weight"

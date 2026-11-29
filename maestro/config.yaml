@@ -1,0 +1,11 @@
+# Flows share app state: 01 starts from a clean install, the next ones build on it.
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01_onboarding
+    - 02_create_plan
+    - 03_schedule
+    - 04_workout
+    - 05_analytics

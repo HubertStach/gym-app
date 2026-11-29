@@ -309,3 +309,11 @@ Szablon wpisu:
 - Cele dotyku: chip `hitSlop` też w poziomie; numer serii `hitSlop` w lewo; dzień kalendarza zostaje 44 dp (szerokość 7 kolumn).
 - Etykiety a11y przycisków-ikon wymusza typ `IconButton` (`accessibilityLabel` wymagane); pozostałe ikony bez tekstu mają etykiety lub są dekoracyjne (kropki, sparkline ukryte).
 - `dev-ui` zostaje w drzewie tras, ale poza `__DEV__` przekierowuje na start, a link jest tylko w `__DEV__`.
+
+## 2026-11-29 — T8.5 Scenariusze E2E
+
+- Scenariusze zależą od siebie (plan z 02 jest używany w 03–05), kolejność wymusza `maestro/config.yaml` (`executionOrder.flowsOrder`); tylko 01 czyści stan (`clearState`).
+- Elementy po `testID` (Android: `resource-id`); teksty Maestro to wyrażenia regularne — nawiasy w nazwach ćwiczeń escape'owane.
+- Potwierdzenie w natywnym `Alert` przez `android:id/button1` (przycisk pozytywny), bo ma ten sam tekst co przycisk „Zakończ” w nagłówku. Scenariusze są pod Androida (zgodnie z AC).
+- Reguła w 03 obejmuje wszystkie dni tygodnia, żeby „dziś” zawsze miało trening niezależnie od dnia uruchomienia.
+- README przepisany po polsku (uruchamianie, testy, baza, E2E, struktura); sekcja „Build” w T8.6.

@@ -1,0 +1,56 @@
+appId: com.hubertstach.gymapp
+name: 04 Trening — 3 serie, zakończenie, historia
+---
+- launchApp
+- tapOn: "Dziś"
+- tapOn:
+    id: "today-start-Push"
+- assertVisible:
+    id: "workout-elapsed"
+# Seria 1: 60 kg × 12 (powtórzenia z celu planu)
+- tapOn:
+    id: "set-0-weight"
+- eraseText
+- inputText: "60"
+- tapOn:
+    id: "set-0-check"
+- assertVisible:
+    id: "rest-timer"
+- tapOn:
+    id: "rest-skip"
+# Serie 2–3
+- tapOn:
+    id: "set-1-weight"
+- eraseText
+- inputText: "60"
+- tapOn:
+    id: "set-1-check"
+- tapOn:
+    id: "rest-skip"
+- tapOn:
+    id: "set-2-weight"
+- eraseText
+- inputText: "62,5"
+- tapOn:
+    id: "set-2-check"
+- tapOn:
+    id: "rest-skip"
+# Zakończ (nieukończone serie dipów zostaną usunięte)
+- tapOn:
+    id: "workout-finish"
+# confirm in the native dialog (positive button; the header button has the same text)
+- tapOn:
+    id: "android:id/button1"
+- assertVisible:
+    id: "summary-volume"
+- assertVisible:
+    id: "summary-sets"
+- tapOn:
+    id: "summary-done"
+- assertVisible:
+    id: "today-done-Push"
+# Historia w profilu
+- tapOn: "Profil"
+- tapOn:
+    id: "profile-history"
+- assertVisible: "Push"

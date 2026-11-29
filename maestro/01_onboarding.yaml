@@ -1,0 +1,34 @@
+appId: com.hubertstach.gymapp
+name: 01 Onboarding
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Witaj w GymApp"
+# Krok 1: o Tobie
+- tapOn:
+    id: "onboarding-name"
+- inputText: "Hubert"
+- tapOn: "Mężczyzna"
+- tapOn:
+    id: "onboarding-birth-date"
+- inputText: "01.01.1993"
+- hideKeyboard
+- tapOn:
+    id: "onboarding-next"
+# Krok 2: wymiary
+- tapOn:
+    id: "onboarding-height"
+- inputText: "180"
+- tapOn:
+    id: "onboarding-weight"
+- inputText: "82,5"
+- hideKeyboard
+- tapOn:
+    id: "onboarding-next"
+# Krok 3: cel i jednostki
+- tapOn: "Siła"
+- tapOn:
+    id: "onboarding-finish"
+- assertVisible: "Cześć, Hubert!"
+- assertVisible:
+    id: "today-card"

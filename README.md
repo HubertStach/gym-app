@@ -1,56 +1,78 @@
-# Welcome to your Expo app 👋
+# GymApp
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikacja mobilna (Expo / React Native) do planowania treningów, rejestrowania serii i śledzenia
+progresu. Dane trzymane są lokalnie w SQLite (Drizzle ORM). Interfejs jest po polsku.
 
-## Get started
+Specyfikacja: [PLAN.md](PLAN.md) · postęp: [PROGRESS.md](PROGRESS.md) · decyzje: [DECISIONS.md](DECISIONS.md)
 
-1. Install dependencies
+## Wymagania
 
-   ```bash
-   npm install
-   ```
+- Node.js 24+ i npm
+- Telefon z Expo Go (fazy 0–7) albo development build (powiadomienia, od T8.3) — patrz „Build”
+- Do E2E: emulator Androida i [Maestro](https://maestro.mobile.dev)
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Uruchamianie
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # po zmianie babel/metro: npx expo start -c
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Zeskanuj kod QR w Expo Go albo otwórz development build. Typy tras (`.expo/types`) generują się
+przy `expo start`.
 
-### Other setup steps
+## Testy i jakość
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm run typecheck && npm run lint && npm test
+```
 
-## Learn more
+- Logika domenowa (`src/domain`) — czyste funkcje z testami jednostkowymi.
+- Repozytoria (`src/data/repositories`) — testy na SQLite w pamięci (`better-sqlite3`, `src/test/createTestDb.ts`).
+- Ekrany — React Native Testing Library (z bazą testową w miejscu `@/data/db`).
 
-To learn more about developing your project with Expo, look at the following resources:
+## Baza danych
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- Schemat: `src/data/schema.ts`. Po zmianie: `npm run db:generate` (nowa migracja w `drizzle/`).
+- Wygenerowanych migracji nie edytujemy. Migracje i seed katalogu ćwiczeń uruchamiają się przy starcie aplikacji.
+- Kopia zapasowa: Profil → Ustawienia → Kopia zapasowa (eksport/import JSON).
 
-## Join the community
+## Testy E2E (Maestro)
 
-Join our community of developers creating universal apps.
+Scenariusze w `maestro/` (kolejność w `maestro/config.yaml` — każdy korzysta ze stanu poprzedniego):
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Plik | Co sprawdza |
+|---|---|
+| `01_onboarding.yaml` | czysta instalacja → onboarding → ekran „Dziś” |
+| `02_create_plan.yaml` | plan „Push” z dwoma ćwiczeniami z pickera |
+| `03_schedule.yaml` | reguła harmonogramu (Push codziennie) → „Rozpocznij” na „Dziś” |
+| `04_workout.yaml` | trening: 3 serie, timer przerwy, zakończenie, podsumowanie, historia |
+| `05_analytics.yaml` | analityka: progres ćwiczenia, rekordy, regularność, ciało |
+
+Uruchomienie:
+
+1. Zainstaluj Maestro (Windows: przez WSL — `curl -fsSL "https://get.maestro.mobile.dev" | bash`; macOS/Linux tak samo).
+2. Uruchom emulator Androida i zainstaluj na nim aplikację (APK z profilu `preview` albo development build — patrz „Build”).
+3. W katalogu projektu: `maestro test maestro/`
+
+Scenariusze używają `testID` (na Androidzie widoczne jako `resource-id`). `01` czyści dane aplikacji.
+
+## Struktura
+
+```
+src/
+├─ app/            # ekrany (Expo Router) — tylko kompozycja, bez dostępu do bazy
+├─ features/       # komponenty ekranów pogrupowane wg funkcji
+├─ data/           # schemat, repozytoria (zapis), hooki live (odczyt), backup, seed
+├─ domain/         # czysta logika (daty, jednostki, statystyki, rekordy, harmonogram…)
+├─ stores/         # stan efemeryczny (zustand): picker, timer przerwy
+├─ ui/             # motyw i UI kit
+├─ i18n/pl.ts      # wszystkie teksty interfejsu
+└─ test/           # baza testowa, fabryki danych, helpery
+drizzle/           # migracje SQL
+maestro/           # scenariusze E2E
+```
+
+## Build
+
+Instrukcja w T8.6.

@@ -1,0 +1,35 @@
+appId: com.hubertstach.gymapp
+name: 02 Plan z dwoma ćwiczeniami
+---
+- launchApp
+- tapOn: "Plany"
+- tapOn:
+    id: "plan-add"
+- tapOn:
+    id: "plan-name-input"
+- eraseText
+- inputText: "Push"
+- hideKeyboard
+- tapOn:
+    id: "plan-add-exercises"
+# Picker: dwa ćwiczenia w jednym przejściu
+- tapOn:
+    id: "exercise-search"
+- inputText: "wyciskanie sztangi"
+- tapOn: "Wyciskanie sztangi na ławce płaskiej"
+- tapOn:
+    id: "exercise-search"
+- eraseText
+- inputText: "pompki na"
+# text matchers are regular expressions: escape the parentheses
+- tapOn: 'Pompki na poręczach \(dipy\)'
+- hideKeyboard
+- tapOn:
+    id: "picker-confirm"
+- assertVisible:
+    id: "plan-exercise-bench_press"
+- assertVisible:
+    id: "plan-exercise-dips"
+- assertVisible: "Partie w tym planie"
+- back
+- assertVisible: "Push"

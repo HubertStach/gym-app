@@ -1,0 +1,35 @@
+appId: com.hubertstach.gymapp
+name: 03 Harmonogram — Push codziennie
+---
+- launchApp
+- tapOn: "Kalendarz"
+- tapOn:
+    id: "calendar-rules"
+- tapOn:
+    id: "rule-add"
+- tapOn:
+    id: "rule-plan-Push"
+# wszystkie dni → dzisiaj na pewno jest trening
+- tapOn:
+    id: "rule-day-1"
+- tapOn:
+    id: "rule-day-2"
+- tapOn:
+    id: "rule-day-3"
+- tapOn:
+    id: "rule-day-4"
+- tapOn:
+    id: "rule-day-5"
+- tapOn:
+    id: "rule-day-6"
+- tapOn:
+    id: "rule-day-7"
+- assertVisible:
+    id: "rule-preview-item"
+- tapOn:
+    id: "rule-save"
+- assertVisible: "Push · pn, wt, śr, czw, pt, sob, nd.*"
+- back
+- tapOn: "Dziś"
+- assertVisible:
+    id: "today-start-Push"
