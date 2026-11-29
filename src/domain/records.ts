@@ -82,3 +82,37 @@ export function detectNewRecords(
   }
   return out;
 }
+
+/**
+ * Ids of sessions that set at least one record (vs that exercise's earlier sessions).
+ * `history` must be ordered by session start; sets of one exercise in a session must be
+ * contiguous per exercise (any order across exercises).
+ */
+export function sessionsWithNewRecords(
+  history: readonly (ExerciseSetHistory & { exerciseId: string })[],
+): Set<string> {
+  const byExercise = new Map<string, Map<string, ExerciseSetHistory[]>>();
+  for (const h of history) {
+    const sessions = byExercise.get(h.exerciseId) ?? new Map<string, ExerciseSetHistory[]>();
+    sessions.set(h.sessionId, [...(sessions.get(h.sessionId) ?? []), h]);
+    byExercise.set(h.exerciseId, sessions);
+  }
+  const out = new Set<string>();
+  for (const sessions of byExercise.values()) {
+    let best: Records | null = null; // running bests before the current session
+    for (const [sessionId, sets] of sessions) {
+      const now = computeRecords(sets);
+      if (best) {
+        for (const type of RECORD_TYPES) {
+          const p = best[type];
+          const n = now[type];
+          if (p && n && n.value > p.value) out.add(sessionId);
+          if (n && (!p || n.value > p.value)) best[type] = n;
+        }
+      } else {
+        best = now;
+      }
+    }
+  }
+  return out;
+}

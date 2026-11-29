@@ -66,7 +66,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - Domena: `oneRepMax`, `load`, `stats`, `records` (100% linii, oba przypadki z AC). `statsRepo` (historia ćwiczenia, rekordy sesji, poprzednia objętość planu). Testy RNTL: zakończ (komunikat, odrzucenie pustej), odrzuć, dodaj/zamień/usuń ćwiczenie, + seria, rozgrzewka, usuń serię, podsumowanie. Przejście aktywny trening → podsumowanie (`router.replace` z pełnoekranowego modala) — do sprawdzenia na telefonie.
 - [x] T5.5 Start treningu i wznawianie
   - `startWorkout`/`resumeWorkout` w `features/workout/useStartWorkout.ts` (funkcje, nie hook). Wejścia: „Dziś” (lista planów + Pusty trening), ikona ▶ na karcie planu; baner Wznów/Odrzuć. Test RNTL przepływów startu. AC (pełny przepływ ręcznie na telefonie) — **do sprawdzenia przez Ciebie**; historia (ostatni krok) dochodzi w T5.6.
-- [ ] T5.6 Historia treningów
+- [x] T5.6 Historia treningów
+  - Lista (FlashList z nagłówkami miesięcy, kolor planu, czas, serie, objętość, 🏆) + szczegóły (podgląd, Edytuj = ta sama `SetTable`, + Seria, Usuń). Link „Historia treningów” w Profilu. Testy: logika listy, PR po edycji, usuwanie.
 
 ## FAZA 6 — Kalendarz
 

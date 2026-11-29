@@ -77,13 +77,20 @@ export function ProfileScreen() {
       </Card>
 
       <Card>
-        {/* shortcut: "Historia treningów" (T5.6) and "Ustawienia" (T8.2) links are added with their screens. */}
+        {/* shortcut: "Ustawienia" (T8.2) link is added with its screen. */}
         <ListItem
           testID="profile-measurements"
           icon="scale-bathroom"
           title={t.measurements}
           subtitle={t.measurementsSubtitle}
           onPress={() => router.push('/body')}
+        />
+        <ListItem
+          testID="profile-history"
+          icon="history"
+          title={pl.sessions.historyTitle}
+          subtitle={pl.sessions.historySubtitle}
+          onPress={() => router.push('/sessions')}
         />
       </Card>
     </Screen>

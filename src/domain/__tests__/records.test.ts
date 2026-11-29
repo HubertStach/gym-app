@@ -1,4 +1,9 @@
-import { computeRecords, detectNewRecords, type ExerciseSetHistory } from '../records';
+import {
+  computeRecords,
+  detectNewRecords,
+  sessionsWithNewRecords,
+  type ExerciseSetHistory,
+} from '../records';
 
 const h = (p: Partial<ExerciseSetHistory>): ExerciseSetHistory => ({
   sessionId: 's1',
@@ -59,4 +64,18 @@ test('more reps at lower weight → max_reps (and e1RM if higher)', () => {
   const before = [h({ weightKg: 80, reps: 5 })];
   const out = detectNewRecords(before, [h({ sessionId: 's2', weightKg: 72.5, reps: 10 })]);
   expect(out.map((r) => r.type)).toEqual(['max_e1rm', 'max_reps', 'max_session_volume']);
+});
+
+test('sessionsWithNewRecords matches detectNewRecords per session', () => {
+  const history = [
+    { ...h({ sessionId: 'a', weightKg: 80, reps: 5 }), exerciseId: 'bench' },
+    { ...h({ sessionId: 'a', trackingType: 'duration', durationSec: 60 }), exerciseId: 'plank' },
+    { ...h({ sessionId: 'b', weightKg: 75, reps: 5 }), exerciseId: 'bench' }, // weaker
+    { ...h({ sessionId: 'c', weightKg: 80, reps: 5 }), exerciseId: 'bench' }, // ties a
+    { ...h({ sessionId: 'c', trackingType: 'duration', durationSec: 90 }), exerciseId: 'plank' },
+    { ...h({ sessionId: 'd', weightKg: 82.5, reps: 3 }), exerciseId: 'bench' }, // heavier
+  ];
+  expect([...sessionsWithNewRecords(history)].sort()).toEqual(['c', 'd']);
+  // records are against the best so far, not the previous session (b was weaker)
+  expect(sessionsWithNewRecords(history).has('b')).toBe(false);
 });

@@ -73,3 +73,8 @@ export function parseDisplayDate(input: string): DateKey | null {
 export function formatShort(key: DateKey): string {
   return format(fromDateKey(key), 'dd.MM');
 }
+
+/** "2026-11-29" → "listopad 2026" (month section headers). */
+export function formatMonthYear(key: DateKey): string {
+  return format(fromDateKey(key), 'LLLL yyyy', { locale: pl });
+}

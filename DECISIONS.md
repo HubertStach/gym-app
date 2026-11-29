@@ -203,3 +203,11 @@ Szablon wpisu:
 - Tymczasowe „Dziś”: baner + lista planów z „Rozpocznij” + „Pusty trening” (link do galerii UI w `__DEV__` zostaje). Pełna wersja w T6.4.
 - Karta planu: ikona ▶ „Rozpocznij” (ukryta dla zarchiwizowanych).
 - Test `smoke` z T0.2 sprawdza teraz nowy ekran „Dziś” (z bazą testową).
+
+## 2026-11-29 — T5.6 Historia treningów
+
+- Lista ładuje całą historię naraz (`historyQuery` + `finishedSetsQuery`, subskrypcja per tabela) i liczy w JS (`buildHistory`): serie/objętość tylko z ukończonych roboczych, 🏆 = sesja pobiła rekord względem **najlepszego dotąd** wyniku ćwiczenia (`sessionsWithNewRecords`). Paginacja, gdy historia urośnie do tysięcy sesji.
+- Kolor planu z aktualnego planu (także zarchiwizowanego); usunięty plan → szary pasek, nazwa ze snapshotu.
+- Edycja zakończonej sesji: ta sama `SetTable` co w treningu (bez „Poprzednio” i timera). Nowa seria jest nieukończona — liczy się dopiero po ✓; odznaczenie ✓ wyklucza serię ze statystyk.
+- Podgląd pokazuje ukończone serie (rozgrzewka jako „R”).
+- Link „Historia treningów” w Profilu.

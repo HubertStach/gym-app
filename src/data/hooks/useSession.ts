@@ -1,9 +1,13 @@
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
+import { sessionsWithNewRecords } from '@/domain/records';
+import { isCountedSet, setVolumeKg } from '@/domain/stats';
+
 import { db } from '../db';
 import { sessionRepo, type LastPerformance, type SessionFull } from '../repositories/sessionRepo';
-import { statsRepo, type SessionInsights } from '../repositories/statsRepo';
+import { planRepo } from '../repositories/planRepo';
+import { statsRepo, type FinishedSetRow, type SessionInsights } from '../repositories/statsRepo';
 import type { WorkoutSession } from '../types';
 import { liveResult, type LiveResult } from './liveResult';
 
@@ -62,4 +66,56 @@ export function useSessionInsights(sessionId: string, version: string): SessionI
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sessionId, version],
   );
+}
+
+export type HistoryItem = WorkoutSession & {
+  planColor: string | null;
+  durationSec: number;
+  setCount: number;
+  volumeKg: number;
+  hasRecord: boolean;
+};
+
+/** Pure: finished sessions (newest first) with counted sets, volume and the PR flag. */
+export function buildHistory(
+  sessions: readonly WorkoutSession[],
+  sets: readonly FinishedSetRow[],
+  planColors: ReadonlyMap<string, string>,
+): HistoryItem[] {
+  const counted = sets.filter(isCountedSet);
+  const records = sessionsWithNewRecords(counted);
+  const stats = new Map<string, { n: number; v: number }>();
+  for (const s of counted) {
+    const cur = stats.get(s.sessionId) ?? { n: 0, v: 0 };
+    stats.set(s.sessionId, {
+      n: cur.n + 1,
+      v: cur.v + setVolumeKg(s, s.trackingType, s.bodyweightKg),
+    });
+  }
+  return sessions.map((s) => ({
+    ...s,
+    planColor: (s.planId && planColors.get(s.planId)) || null,
+    durationSec: s.finishedAt
+      ? Math.max(0, Math.round((s.finishedAt.getTime() - s.startedAt.getTime()) / 1000))
+      : 0,
+    setCount: stats.get(s.id)?.n ?? 0,
+    volumeKg: stats.get(s.id)?.v ?? 0,
+    hasRecord: records.has(s.id),
+  }));
+}
+
+/** Live workout history (one subscription per table). */
+export function useSessionHistory(): LiveResult<HistoryItem[]> {
+  // shortcut: loads the whole history at once; paginate when it gets into thousands.
+  const sessions = useLiveQuery(sessionRepo.historyQuery(db, 100_000));
+  const sets = useLiveQuery(statsRepo.finishedSetsQuery(db));
+  const plans = useLiveQuery(planRepo.plansQuery(db, true));
+  const all = [sessions, sets, plans];
+  const error = all.find((q) => q.error)?.error ?? null;
+  const colors = useMemo(() => new Map(plans.data.map((p) => [p.id, p.color])), [plans.data]);
+  const data = useMemo(
+    () => buildHistory(sessions.data, sets.data, colors),
+    [sessions.data, sets.data, colors],
+  );
+  return { data, isLoading: all.some((q) => !q.updatedAt) && !error, error };
 }

@@ -83,6 +83,8 @@ function AppStack() {
           name="workout/summary/[id]"
           options={{ title: pl.workout.summary.title, headerBackVisible: false }}
         />
+        <Stack.Screen name="sessions/index" options={{ title: pl.sessions.historyTitle }} />
+        <Stack.Screen name="sessions/[id]" options={{ title: pl.sessions.detailsTitle }} />
         <Stack.Screen name="dev-ui" />
       </Stack.Protected>
     </Stack>

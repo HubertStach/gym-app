@@ -3,6 +3,7 @@ import {
   ageOn,
   formatDayLong,
   formatDisplayDate,
+  formatMonthYear,
   formatShort,
   fromDateKey,
   isoWeekday,
@@ -153,5 +154,10 @@ describe('formatting', () => {
   test('formatShort', () => {
     expect(formatShort('2026-12-01')).toBe('01.12');
     expect(formatShort('2027-01-09')).toBe('09.01');
+  });
+
+  test('formatMonthYear (standalone month name)', () => {
+    expect(formatMonthYear('2026-11-29')).toBe('listopad 2026');
+    expect(formatMonthYear('2027-01-01')).toBe('styczeń 2027');
   });
 });

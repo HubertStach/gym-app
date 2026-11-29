@@ -35,6 +35,37 @@ function exerciseHistory(db: AppDb, exerciseId: string): ExerciseSetHistory[] {
     .all();
 }
 
+/**
+ * All sets of finished sessions with their context, in session order (history list;
+ * main table set_entries, so live hooks refresh on set edits).
+ */
+const finishedSetsQuery = (db: AppDb) =>
+  db
+    .select({
+      sessionId: workoutSessions.id,
+      date: workoutSessions.date,
+      bodyweightKg: workoutSessions.bodyweightKg,
+      exerciseId: sessionExercises.exerciseId,
+      trackingType: exercises.trackingType,
+      kind: setEntries.kind,
+      isCompleted: setEntries.isCompleted,
+      weightKg: setEntries.weightKg,
+      reps: setEntries.reps,
+      durationSec: setEntries.durationSec,
+      distanceM: setEntries.distanceM,
+    })
+    .from(setEntries)
+    .innerJoin(sessionExercises, eq(sessionExercises.id, setEntries.sessionExerciseId))
+    .innerJoin(workoutSessions, eq(workoutSessions.id, sessionExercises.sessionId))
+    .innerJoin(exercises, eq(exercises.id, sessionExercises.exerciseId))
+    .where(isNotNull(workoutSessions.finishedAt))
+    .orderBy(
+      asc(workoutSessions.startedAt),
+      asc(sessionExercises.sortOrder),
+      asc(setEntries.setIndex),
+    );
+export type FinishedSetRow = ReturnType<ReturnType<typeof finishedSetsQuery>['all']>[number];
+
 export type ExerciseNewRecords = { exerciseId: string; name: string; records: NewRecord[] };
 export type SessionInsights = {
   newRecords: ExerciseNewRecords[];
@@ -95,4 +126,4 @@ function sessionInsights(db: AppDb, sessionId: string): SessionInsights {
   return { newRecords, previousVolumeKg };
 }
 
-export const statsRepo = { exerciseHistory, sessionInsights };
+export const statsRepo = { exerciseHistory, sessionInsights, finishedSetsQuery };
