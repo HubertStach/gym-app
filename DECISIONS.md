@@ -228,3 +228,12 @@ Szablon wpisu:
 - Podgląd: 6 najbliższych wystąpień od `max(dziś, start)` w oknie 120 dni, liczony z tego samego `expandSchedule` (bez skipów istniejącej reguły).
 - Zarchiwizowane plany nie są do wyboru (chyba że już są w edytowanej regule).
 - Przełącznik aktywności: natywny `Switch` RN.
+
+## 2026-11-29 — T6.3 Ekran kalendarza
+
+- `react-native-calendars@1.1314.0` przez `npm i` (czysty JS, ostatnia stabilna; `expo install` nie działa na tym Windows). `expo-doctor` 20/20.
+- `markingType="multi-dot"` rysuje tylko pełne kropki, a legenda wymaga też obrysu (zaplanowany) — dzień renderuje własny `dayComponent` (numer + do 4 kropek: pełna w kolorze planu = wykonany, obrys = zaplanowany, czerwona = opuszczony). Zakończone treningi bez wpisu w harmonogramie też dostają pełną kropkę.
+- `LocaleConfig` PL w `features/calendar/locale.ts`, `firstDay={1}`; kalendarz ma `key={scheme}` (biblioteka cache'uje style motywu).
+- Lista dnia: „Rozpocznij” tylko dla dzisiejszych wystąpień (trening dostaje datę rozpoczęcia, więc start z innego dnia nie oznaczyłby tamtego wystąpienia); „Pomiń” i „Przenieś na…” dla zaplanowanych i opuszczonych.
+- „Przenieś na…” i „+ Zaplanuj trening” to proste arkusze na RN `Modal` (kalendarz / lista planów).
+- Przycisk reguł harmonogramu w nagłówku zakładki.

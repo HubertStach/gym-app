@@ -1,10 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 
 import { pl } from '@/i18n/pl';
-import { useTheme } from '@/ui';
+import { IconButton, useTheme } from '@/ui';
 
-// shortcut: only tabs whose screens exist; Kalendarz/Analityka join in T6.3/T7.2.
+// shortcut: only tabs whose screens exist; Analityka joins in T7.2.
 export default function TabLayout() {
   const { colors } = useTheme();
   return (
@@ -37,6 +37,27 @@ export default function TabLayout() {
           tabBarIcon: ({ focused, size }) => (
             <MaterialCommunityIcons
               name="clipboard-list-outline"
+              color={focused ? colors.primary : colors.textMuted}
+              size={size}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="calendar"
+        options={{
+          title: pl.tabs.calendar,
+          headerRight: () => (
+            <IconButton
+              testID="calendar-rules"
+              icon="calendar-sync"
+              accessibilityLabel={pl.calendar.rules}
+              onPress={() => router.push('/schedule/rules')}
+            />
+          ),
+          tabBarIcon: ({ focused, size }) => (
+            <MaterialCommunityIcons
+              name="calendar-month"
               color={focused ? colors.primary : colors.textMuted}
               size={size}
             />
