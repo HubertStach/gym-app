@@ -8,7 +8,7 @@ import { db } from '@/data/db';
 import { planRepo } from '@/data/repositories/planRepo';
 import { exercises, workoutPlans } from '@/data/schema';
 import { pl } from '@/i18n/pl';
-import { planPalette } from '@/ui';
+import { planColorKeys } from '@/ui';
 
 import { PlanList } from '../PlanList';
 
@@ -51,12 +51,12 @@ test('empty state suggests the first plan and creates it', async () => {
 
   await fireEvent.press(screen.getByText(t.createFirst));
   const [plan] = planRepo.list(db);
-  expect(plan).toMatchObject({ name: t.newPlanName, color: planPalette[0] });
+  expect(plan).toMatchObject({ name: t.newPlanName, color: planColorKeys[0]! });
   expect(router.push).toHaveBeenCalledWith({ pathname: '/plans/[id]', params: { id: plan!.id } });
 });
 
 test('card shows count, muscles and opens the editor; FAB picks the next color', async () => {
-  const id = planRepo.create(db, { name: 'Push', color: planPalette[0] });
+  const id = planRepo.create(db, { name: 'Push', color: planColorKeys[0]! });
   const bench = db.select().from(exercises).where(eq(exercises.seedKey, 'bench_press')).get()!;
   planRepo.addExercises(db, id, [bench.id]);
 
@@ -69,11 +69,11 @@ test('card shows count, muscles and opens the editor; FAB picks the next color',
   expect(router.push).toHaveBeenLastCalledWith({ pathname: '/plans/[id]', params: { id } });
 
   await fireEvent.press(screen.getByTestId('plan-add'));
-  expect(planRepo.list(db).map((p) => p.color)).toEqual([planPalette[0], planPalette[1]]);
+  expect(planRepo.list(db).map((p) => p.color)).toEqual([planColorKeys[0]!, planColorKeys[1]!]);
 });
 
 test('menu: duplicate, archive and delete after confirmation', async () => {
-  const id = planRepo.create(db, { name: 'Pull', color: planPalette[0] });
+  const id = planRepo.create(db, { name: 'Pull', color: planColorKeys[0]! });
   await renderList();
   const openMenu = async () => fireEvent.press(await screen.findByTestId(`plan-menu-${id}`));
 

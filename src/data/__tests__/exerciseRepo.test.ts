@@ -49,7 +49,7 @@ const createError = (db: AppDb, patch: Partial<ExerciseInput>) => {
 
 function usePlan(db: AppDb, exerciseId: string) {
   db.insert(workoutPlans)
-    .values({ id: 'p1', name: 'A', color: '#000', sortOrder: 0, createdAt: now, updatedAt: now })
+    .values({ id: 'p1', name: 'A', color: 'orange', sortOrder: 0, createdAt: now, updatedAt: now })
     .run();
   db.insert(planExercises).values({ id: 'pe1', planId: 'p1', exerciseId, sortOrder: 0 }).run();
 }

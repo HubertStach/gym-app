@@ -45,7 +45,7 @@ const pressAlert = (label: string) =>
   (lastAlert()[2] as AlertButton[]).find((b) => b.text === label)!.onPress!();
 
 function startPlan(keys: string[], now = new Date(2026, 10, 25, 18)) {
-  const planId = planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'Push', color: 'red' });
   planRepo.addExercises(db, planId, keys.map(ex));
   return sessionRepo.start(db, { planId, now });
 }

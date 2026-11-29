@@ -6,7 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatRest } from '@/features/plans/format';
 import { pl } from '@/i18n/pl';
 import { restRemainingSec, useWorkoutUiStore } from '@/stores/workoutUiStore';
-import { AppText, fontWeight, radius, spacing, touchTarget, useNow, useTheme } from '@/ui';
+import {
+  AppText,
+  fontWeight,
+  radius,
+  shadowColor,
+  spacing,
+  touchTarget,
+  useNow,
+  useTheme,
+} from '@/ui';
 
 const t = pl.workout.rest;
 const HIDE_AFTER_MS = 3000;
@@ -104,7 +113,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
     elevation: 6,
-    shadowColor: '#000',
+    shadowColor,
     shadowOpacity: 0.2,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },

@@ -32,7 +32,7 @@ export function MonthCalendar({
   weekStartsOn = 1,
   testID,
 }: Props) {
-  const { scheme, colors } = useTheme();
+  const { scheme, colors, planColor } = useTheme();
   const todayKey = toDateKey(new Date());
 
   const Day = useMemo(
@@ -64,7 +64,7 @@ export function MonthCalendar({
             </AppText>
             <View style={styles.dots}>
               {dayDots.slice(0, MAX_DOTS).map((d) => {
-                const color = d.kind === 'missed' ? colors.danger : d.color;
+                const color = d.kind === 'missed' ? colors.danger : planColor(d.color);
                 return (
                   <View
                     key={d.key}
@@ -83,7 +83,7 @@ export function MonthCalendar({
           </Pressable>
         );
       },
-    [dots, selected, todayKey, onSelect, colors],
+    [dots, selected, todayKey, onSelect, colors, planColor],
   );
 
   return (
@@ -101,6 +101,12 @@ export function MonthCalendar({
         monthTextColor: colors.text,
         textSectionTitleColor: colors.textMuted,
         arrowColor: colors.primary,
+        dayTextColor: colors.text,
+        textDisabledColor: colors.textMuted,
+        todayTextColor: colors.primary,
+        selectedDayBackgroundColor: colors.primary,
+        selectedDayTextColor: colors.onPrimary,
+        dotColor: colors.primary,
         textMonthFontWeight: fontWeight.semibold,
         textMonthFontSize: fontSize.lg,
       }}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { useSetting } from '@/data/hooks/useSetting';
 import { DEFAULT_REMINDER_TIME, settingsRepo } from '@/data/repositories/settingsRepo';
@@ -7,7 +7,7 @@ import { runRepo } from '@/data/run';
 import { parseTime } from '@/domain/reminders';
 import { ensurePermission } from '@/features/notifications/notifications';
 import { pl } from '@/i18n/pl';
-import { AppText, Card, spacing, TextField } from '@/ui';
+import { AppText, Card, spacing, Switch, TextField } from '@/ui';
 
 const t = pl.settings;
 

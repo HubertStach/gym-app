@@ -14,7 +14,7 @@ const ex = (db: AppDb, key: string) =>
 
 test('exercise history: completed working sets of finished sessions, grouped per session', () => {
   const db = createTestDb();
-  const planId = planRepo.create(db, { name: 'P', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'P', color: 'red' });
   planRepo.addExercises(db, planId, [ex(db, 'bench_press')]);
   const s = sessionRepo.start(db, { planId, now: new Date(2026, 10, 20, 18) });
   const [w, a, b] = sessionRepo.getFull(db, s)!.exercises[0]!.sets;

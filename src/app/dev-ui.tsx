@@ -14,7 +14,7 @@ import {
   IconButton,
   ListItem,
   NumberField,
-  planPalette,
+  planColors,
   Screen,
   SegmentedControl,
   spacing,
@@ -92,8 +92,8 @@ function Gallery({
         <View style={styles.row}>
           <Chip label={t.chip} selected={chip} onPress={() => setChip(!chip)} />
           <Chip label={t.chip} />
-          {planPalette.map((c) => (
-            <View key={c} style={[styles.swatch, { backgroundColor: c }]} />
+          {Object.entries(planColors).map(([k, c]) => (
+            <View key={k} style={[styles.swatch, { backgroundColor: c[scheme] }]} />
           ))}
         </View>
         <SegmentedControl

@@ -52,7 +52,7 @@ beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   db.delete(workoutSessions).run();
   db.delete(workoutPlans).run();
-  planId = planRepo.create(db, { name: 'Push', color: '#3B82F6' });
+  planId = planRepo.create(db, { name: 'Push', color: 'teal' });
   planRepo.addExercises(db, planId, [ex('bench_press')]);
 });
 
@@ -63,9 +63,9 @@ test('history items: newest first, counted sets, volume, PR flag, plan color', (
   sessionRepo.start(db, { planId, now: new Date(2026, 10, 12) }); // in progress — not listed
   const items = history();
   expect(items.map((i) => [i.id, i.setCount, i.volumeKg, i.hasRecord, i.planColor])).toEqual([
-    [c, 3, 1050, false, '#3B82F6'],
-    [b, 3, 1200, true, '#3B82F6'],
-    [a, 3, 1125, false, '#3B82F6'],
+    [c, 3, 1050, false, 'teal'],
+    [b, 3, 1200, true, 'teal'],
+    [a, 3, 1125, false, 'teal'],
   ]);
   expect(items[0]!.durationSec).toBe(3600);
   expect(withMonthHeaders(items).map((r) => (r.type === 'month' ? r.title : r.key))).toEqual([

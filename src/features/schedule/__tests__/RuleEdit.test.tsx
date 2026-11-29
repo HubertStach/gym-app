@@ -40,9 +40,9 @@ beforeEach(() => {
   db.delete(scheduleRules).run();
   db.delete(workoutPlans).run();
   ids = {
-    A: planRepo.create(db, { name: 'A', color: '#EF4444' }),
-    B: planRepo.create(db, { name: 'B', color: '#3B82F6' }),
-    C: planRepo.create(db, { name: 'C', color: '#22C55E' }),
+    A: planRepo.create(db, { name: 'A', color: 'red' }),
+    B: planRepo.create(db, { name: 'B', color: 'teal' }),
+    C: planRepo.create(db, { name: 'C', color: 'emerald' }),
   };
 });
 afterEach(() => jest.useRealTimers());

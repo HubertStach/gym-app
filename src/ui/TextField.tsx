@@ -12,7 +12,10 @@ export function TextField({ label, error, style, ...rest }: TextFieldProps) {
       {label ? <AppText variant="muted">{label}</AppText> : null}
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.textSubtle}
+        cursorColor={colors.primary}
+        selectionColor={colors.primaryMuted}
+        selectionHandleColor={colors.primary}
         style={[
           styles.input,
           {

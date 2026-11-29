@@ -346,3 +346,18 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Powiadomienie końca przerwy przez `expo-notifications` (`REST_ID` w `features/notifications/notifications.ts`) — do usunięcia w V2.5.
 - Zapytania analityczne (`analyticsRepo`, `statsRepo`) już filtrują `kind = 'working'`.
 - Brak trasy `workout/start` (V3.3) i brak kolumn v2 w schemacie (V4.1) — zgodnie z planem.
+
+## 2026-11-29 — V0.3 Migracja kolorów planów: mapowanie semantyczne zamiast „po indeksie”
+
+- Problem: PLAN-v2 §3 każe mapować stare hexy na klucze „wg indeksu w starej palecie”; nowa paleta ma inną kolejność i skład (brak niebieskiego), więc indeks zmieniłby kolor (np. czerwony → pomarańczowy).
+- Decyzja: mapowanie po odcieniu, niebieski (brak w nowej palecie) → `lime`; nieznane → `orange` (`drizzle/0002_plan_color_keys.sql`, test `planColorMigration.test.ts`):
+  `#EF4444→red` · `#F97316→orange` · `#EAB308→amber` · `#22C55E→emerald` · `#14B8A6→teal` · `#3B82F6→lime` · `#8B5CF6→violet` · `#EC4899→pink`.
+- Powód: użytkownik zachowuje rozpoznawalne kolory planów; wynik jest udokumentowany i przetestowany.
+
+## 2026-11-29 — V0.3 Klucze kolorów w `src/domain/planColors.ts`, walidacja zod
+
+- `planInputSchema.color` = `z.enum(PLAN_COLOR_KEYS)` (klucze w domenie, hex-y w `theme.ts`), żeby warstwa danych nie importowała UI. `getPlanColor` dla nieznanego klucza zwraca `orange` (stare dane).
+- `useTheme()` zwraca dodatkowo `planColor(key)`; kropki kalendarza/„Dziś” niosą klucz, kolor rozwiązywany przy renderze.
+- Backup: `schemaVersion` = liczba migracji (teraz 3) — kopie z v1 (schema 2) nie wczytają się (istniejące, ścisłe porównanie). Zrób nową kopię po aktualizacji.
+- `shadowColor` (`#000000`) wyeksportowany z `theme.ts` (cienie FAB/pasek przerwy).
+- Ikona/splash (PNG, placeholder) nadal mają dawną barwę — tło splash/adaptive icon ustawione na `#0E0E10`; grafika do wymiany osobno.

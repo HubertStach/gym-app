@@ -15,8 +15,8 @@ const TO = '2026-12-06';
 
 function setup() {
   const db = createTestDb();
-  const a = planRepo.create(db, { name: 'A', color: '#EF4444' });
-  const b = planRepo.create(db, { name: 'B', color: '#3B82F6' });
+  const a = planRepo.create(db, { name: 'A', color: 'red' });
+  const b = planRepo.create(db, { name: 'B', color: 'teal' });
   return { db, a, b };
 }
 const input = (p: Partial<RuleInput> = {}): RuleInput => ({

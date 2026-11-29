@@ -1,4 +1,5 @@
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
+import { useMemo } from 'react';
 import { ActivityIndicator } from 'react-native';
 
 import { useDatabaseReady } from '@/data/hooks/useDatabaseReady';
@@ -64,62 +65,80 @@ function ThemedApp() {
 }
 
 function AppStack() {
-  const { colors } = useTheme();
+  const { scheme, colors } = useTheme();
+  const navTheme = useMemo(
+    () => ({
+      dark: scheme === 'dark',
+      // React Navigation defaults are blue — replace every color
+      colors: {
+        primary: colors.primary,
+        background: colors.bg,
+        card: colors.surface,
+        text: colors.text,
+        border: colors.border,
+        notification: colors.danger,
+      },
+      fonts: DefaultTheme.fonts,
+    }),
+    [scheme, colors],
+  );
   const { data: profile, isLoading, error } = useProfile();
   if (error) return <ErrorScreen title={pl.common.error} error={error} />;
   if (isLoading) return <Loading />;
   const hasProfile = profile !== null;
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.surface },
-        headerTintColor: colors.text,
-        contentStyle: { backgroundColor: colors.bg },
-      }}
-    >
-      <Stack.Protected guard={!hasProfile}>
-        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-      </Stack.Protected>
-      {/* Every app route must be listed here — unlisted routes are reachable without a profile. */}
-      <Stack.Protected guard={hasProfile}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="profile-edit"
-          options={{ title: pl.profileScreen.editTitle, presentation: 'modal' }}
-        />
-        <Stack.Screen name="body/index" options={{ title: pl.body.listTitle }} />
-        <Stack.Screen name="body/edit" options={{ title: pl.body.editTitle }} />
-        <Stack.Screen name="exercises/[id]" options={{ title: pl.exercises.detailsTitle }} />
-        <Stack.Screen name="exercises/edit" options={{ title: pl.exercises.newTitle }} />
-        <Stack.Screen
-          name="exercises/picker"
-          options={{ title: pl.exercisePicker.titles.plan, presentation: 'modal' }}
-        />
-        <Stack.Screen name="plans/[id]" options={{ title: pl.plans.editorTitle }} />
-        <Stack.Screen
-          name="plans/exercise-config"
-          options={{
-            title: pl.plans.config.title,
-            presentation: 'formSheet',
-            sheetGrabberVisible: true,
-          }}
-        />
-        <Stack.Screen
-          name="workout/active"
-          options={{ headerShown: false, presentation: 'fullScreenModal' }}
-        />
-        <Stack.Screen
-          name="workout/summary/[id]"
-          options={{ title: pl.workout.summary.title, headerBackVisible: false }}
-        />
-        <Stack.Screen name="sessions/index" options={{ title: pl.sessions.historyTitle }} />
-        <Stack.Screen name="sessions/[id]" options={{ title: pl.sessions.detailsTitle }} />
-        <Stack.Screen name="schedule/rules" options={{ title: pl.schedule.rulesTitle }} />
-        <Stack.Screen name="schedule/rule-edit" options={{ title: pl.schedule.ruleNewTitle }} />
-        <Stack.Screen name="analytics/exercise/[id]" options={{ title: pl.analytics.title }} />
-        <Stack.Screen name="settings" options={{ title: pl.settings.title }} />
-        <Stack.Screen name="dev-ui" />
-      </Stack.Protected>
-    </Stack>
+    <ThemeProvider value={navTheme}>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.surface },
+          headerTintColor: colors.text,
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      >
+        <Stack.Protected guard={!hasProfile}>
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+        </Stack.Protected>
+        {/* Every app route must be listed here — unlisted routes are reachable without a profile. */}
+        <Stack.Protected guard={hasProfile}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="profile-edit"
+            options={{ title: pl.profileScreen.editTitle, presentation: 'modal' }}
+          />
+          <Stack.Screen name="body/index" options={{ title: pl.body.listTitle }} />
+          <Stack.Screen name="body/edit" options={{ title: pl.body.editTitle }} />
+          <Stack.Screen name="exercises/[id]" options={{ title: pl.exercises.detailsTitle }} />
+          <Stack.Screen name="exercises/edit" options={{ title: pl.exercises.newTitle }} />
+          <Stack.Screen
+            name="exercises/picker"
+            options={{ title: pl.exercisePicker.titles.plan, presentation: 'modal' }}
+          />
+          <Stack.Screen name="plans/[id]" options={{ title: pl.plans.editorTitle }} />
+          <Stack.Screen
+            name="plans/exercise-config"
+            options={{
+              title: pl.plans.config.title,
+              presentation: 'formSheet',
+              sheetGrabberVisible: true,
+            }}
+          />
+          <Stack.Screen
+            name="workout/active"
+            options={{ headerShown: false, presentation: 'fullScreenModal' }}
+          />
+          <Stack.Screen
+            name="workout/summary/[id]"
+            options={{ title: pl.workout.summary.title, headerBackVisible: false }}
+          />
+          <Stack.Screen name="sessions/index" options={{ title: pl.sessions.historyTitle }} />
+          <Stack.Screen name="sessions/[id]" options={{ title: pl.sessions.detailsTitle }} />
+          <Stack.Screen name="schedule/rules" options={{ title: pl.schedule.rulesTitle }} />
+          <Stack.Screen name="schedule/rule-edit" options={{ title: pl.schedule.ruleNewTitle }} />
+          <Stack.Screen name="analytics/exercise/[id]" options={{ title: pl.analytics.title }} />
+          <Stack.Screen name="settings" options={{ title: pl.settings.title }} />
+          <Stack.Screen name="dev-ui" />
+        </Stack.Protected>
+      </Stack>
+    </ThemeProvider>
   );
 }

@@ -119,7 +119,7 @@ describe('NotificationSync', () => {
   });
 
   test('reminders: training days of the next 14 days at the set time', async () => {
-    const planId = planRepo.create(db, { name: 'Push', color: '#EF4444' });
+    const planId = planRepo.create(db, { name: 'Push', color: 'red' });
     scheduleRepo.createRule(db, {
       kind: 'weekly',
       planIds: [planId],

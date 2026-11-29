@@ -28,7 +28,7 @@ const layout = (id: string) =>
 
 /** Finished session of one exercise on day `d` of November with the given sets. */
 function log(key: string, d: number, sets: [number, number][]) {
-  const planId = planRepo.create(db, { name: 'P', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'P', color: 'red' });
   planRepo.addExercises(db, planId, [ex(key)]);
   const id = sessionRepo.start(db, { planId, now: new Date(2026, 10, d, 18) });
   const se = sessionRepo.getFull(db, id)!.exercises[0]!;

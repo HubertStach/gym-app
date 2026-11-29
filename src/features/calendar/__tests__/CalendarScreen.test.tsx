@@ -25,8 +25,8 @@ function setup() {
   db.delete(workoutSessions).run();
   db.delete(scheduleRules).run();
   db.delete(workoutPlans).run();
-  A = planRepo.create(db, { name: 'A', color: '#EF4444' });
-  B = planRepo.create(db, { name: 'B', color: '#3B82F6' });
+  A = planRepo.create(db, { name: 'A', color: 'red' });
+  B = planRepo.create(db, { name: 'B', color: 'teal' });
   const bench = db.select().from(exercises).where(eq(exercises.seedKey, 'bench_press')).get()!;
   planRepo.addExercises(db, A, [bench.id]);
   const rule = { weekdays: [1, 3, 5], startDate: '2026-11-30', endDate: null, isActive: true };

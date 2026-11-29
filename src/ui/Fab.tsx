@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from './AppText';
 import type { IconName } from './IconButton';
-import { fontWeight, spacing, useTheme } from './theme';
+import { fontWeight, shadowColor, spacing, useTheme } from './theme';
 
 type Props = {
   label: string;
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor,
     shadowOpacity: 0.2,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },

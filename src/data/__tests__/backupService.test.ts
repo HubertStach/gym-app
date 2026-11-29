@@ -25,7 +25,7 @@ function fullDb(): AppDb {
   settingsRepo.set(db, 'defaultRestSec', 90);
   bodyRepo.upsertMeasurement(db, { date: '2026-11-01', weightKg: 82.5, waistCm: 85 });
   const bench = db.select().from(exercises).where(eq(exercises.seedKey, 'bench_press')).get()!;
-  const planId = planRepo.create(db, { name: 'Push', color: '#EF4444', description: 'opis' });
+  const planId = planRepo.create(db, { name: 'Push', color: 'red', description: 'opis' });
   planRepo.addExercises(db, planId, [bench.id]);
   scheduleRepo.createRule(db, {
     kind: 'rotation',
@@ -42,7 +42,7 @@ function fullDb(): AppDb {
 test('AC: round trip — export → empty DB → import → identical data', () => {
   const source = fullDb();
   const backup = backupService.exportAll(source, now);
-  expect(backup).toMatchObject({ app: 'gymapp', schemaVersion: 2 });
+  expect(backup).toMatchObject({ app: 'gymapp', schemaVersion: 3 });
   expect(backup.data.set_entries).toHaveLength(5 * 5 * 4);
 
   // through JSON text, as on the device

@@ -59,7 +59,7 @@ test('multi: three exercises go to a plan in one pass, in tap order', async () =
   const ids = usePickerStore.getState().consume()!;
   expect(ids).toEqual([id('back_squat'), id('bench_press'), id('deadlift')]);
 
-  const planId = planRepo.create(db, { name: 'A', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'A', color: 'red' });
   planRepo.addExercises(db, planId, ids);
   expect(planRepo.get(db, planId)!.exercises.map((e) => e.exercise.seedKey)).toEqual([
     'back_squat',

@@ -62,7 +62,7 @@ export function SessionHistory() {
 }
 
 function SessionRow({ item }: { item: HistoryItem }) {
-  const { colors } = useTheme();
+  const { colors, planColor } = useTheme();
   const unit = useWeightUnit();
   const name = item.planNameSnapshot ?? pl.workout.emptyWorkout;
   return (
@@ -75,7 +75,12 @@ function SessionRow({ item }: { item: HistoryItem }) {
         { borderBottomColor: colors.border, opacity: pressed ? 0.7 : 1 },
       ]}
     >
-      <View style={[styles.bar, { backgroundColor: item.planColor ?? colors.border }]} />
+      <View
+        style={[
+          styles.bar,
+          { backgroundColor: item.planColor ? planColor(item.planColor) : colors.border },
+        ]}
+      />
       <View style={styles.body}>
         <AppText variant="caption">{formatDayLong(item.date)}</AppText>
         <AppText numberOfLines={1}>{name}</AppText>

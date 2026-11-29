@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 test('export shares a dated JSON file with all data', async () => {
-  planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  planRepo.create(db, { name: 'Push', color: 'red' });
   await render(<BackupSection />);
   await fireEvent.press(screen.getByTestId('backup-export'));
   const [name, content] = jest.mocked(shareJsonFile).mock.lastCall!;
@@ -41,7 +41,7 @@ test('export shares a dated JSON file with all data', async () => {
 });
 
 test('broken file: message, data untouched', async () => {
-  planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  planRepo.create(db, { name: 'Push', color: 'red' });
   jest.mocked(pickJsonText).mockResolvedValue('{"app":"gymapp"');
   await render(<BackupSection />);
   await fireEvent.press(screen.getByTestId('backup-import'));
@@ -50,10 +50,10 @@ test('broken file: message, data untouched', async () => {
 });
 
 test('valid file: confirm, then all data is replaced', async () => {
-  planRepo.create(db, { name: 'Stary', color: '#EF4444' });
+  planRepo.create(db, { name: 'Stary', color: 'red' });
   const backup = backupService.exportAll(db, new Date(2026, 10, 20, 12));
   db.delete(workoutPlans).run();
-  planRepo.create(db, { name: 'Nowy', color: '#EF4444' });
+  planRepo.create(db, { name: 'Nowy', color: 'red' });
   jest.mocked(pickJsonText).mockResolvedValue(JSON.stringify(backup));
 
   await render(<BackupSection />);

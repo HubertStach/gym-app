@@ -7,7 +7,7 @@ import { planRepo } from '@/data/repositories/planRepo';
 import { exercises } from '@/data/schema';
 import { pl } from '@/i18n/pl';
 import { usePickerStore } from '@/stores/pickerStore';
-import { planPalette } from '@/ui';
+import { planColorKeys } from '@/ui';
 
 import { PlanEditor } from '../PlanEditor';
 import { PlanExerciseConfig } from '../PlanExerciseConfig';
@@ -31,7 +31,7 @@ const ex = (key: string) => db.select().from(exercises).where(eq(exercises.seedK
 const keys = (planId: string) => planRepo.get(db, planId)!.exercises.map((e) => e.exercise.seedKey);
 
 function makePlan(exerciseKeys: string[]) {
-  const id = planRepo.create(db, { name: 'Push', color: planPalette[0] });
+  const id = planRepo.create(db, { name: 'Push', color: planColorKeys[0]! });
   planRepo.addExercises(db, id, exerciseKeys.map(ex));
   return id;
 }
@@ -67,7 +67,7 @@ describe('PlanEditor', () => {
     expect(planRepo.get(db, id)!.name).toBe('Push A');
 
     await fireEvent.press(screen.getByTestId('plan-color-3'));
-    expect(planRepo.get(db, id)!.color).toBe(planPalette[3]);
+    expect(planRepo.get(db, id)!.color).toBe(planColorKeys[3]!);
 
     const desc = screen.getByTestId('plan-description-input');
     await fireEvent.changeText(desc, 'Klatka i barki');

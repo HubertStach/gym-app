@@ -1,4 +1,4 @@
-import { palettes } from '../theme';
+import { getPlanColor, palette, planColorKeys } from '../theme';
 
 /** WCAG 2.x contrast ratio of two #RRGGBB colors. */
 function contrast(a: string, b: string): number {
@@ -12,7 +12,7 @@ function contrast(a: string, b: string): number {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
-describe.each(Object.entries(palettes))('%s theme', (_, c) => {
+describe.each(Object.entries(palette))('%s theme', (_, c) => {
   // text pairs used across the app: WCAG AA (4.5:1)
   test.each([
     ['text', 'bg'],
@@ -20,6 +20,7 @@ describe.each(Object.entries(palettes))('%s theme', (_, c) => {
     ['textMuted', 'bg'],
     ['textMuted', 'surface'],
     ['textMuted', 'surfaceAlt'],
+    ['primary', 'bg'],
     ['primary', 'surface'],
     ['onPrimary', 'primary'],
     ['danger', 'surface'],
@@ -33,4 +34,14 @@ describe.each(Object.entries(palettes))('%s theme', (_, c) => {
   test('warning on surface ≥ 3', () => {
     expect(contrast(c.warning, c.surface)).toBeGreaterThanOrEqual(3);
   });
+});
+
+describe.each(['light', 'dark'] as const)('plan colors (%s)', (scheme) => {
+  test.each(planColorKeys)('%s on surface ≥ 3 (non-text marker)', (key) => {
+    expect(contrast(getPlanColor(key, scheme), palette[scheme].surface)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test('unknown plan color key falls back to orange', () => {
+  expect(getPlanColor('#EF4444', 'dark')).toBe(getPlanColor('orange', 'dark'));
 });

@@ -36,7 +36,7 @@ const zodMessage = (fn: () => unknown) => {
 };
 
 function planWith(db: AppDb, keys: string[], name = 'Push') {
-  const id = planRepo.create(db, { name, color: '#EF4444' }, now);
+  const id = planRepo.create(db, { name, color: 'red' }, now);
   planRepo.addExercises(
     db,
     id,
@@ -50,7 +50,7 @@ describe('create / update / list', () => {
   it('creates plans in order and lists summary with exercise count and primary muscles', () => {
     const db = createTestDb();
     const push = planWith(db, ['bench_press', 'dips', 'lateral_raise']);
-    const empty = planRepo.create(db, { name: '  Nogi ', color: '#3B82F6' }, now);
+    const empty = planRepo.create(db, { name: '  Nogi ', color: 'teal' }, now);
 
     const plans = planRepo.list(db);
     expect(plans.map((p) => [p.id, p.name, p.sortOrder, p.exerciseCount])).toEqual([
@@ -69,7 +69,7 @@ describe('create / update / list', () => {
 
   it('reports the last finished session date per plan', () => {
     const db = createTestDb();
-    const id = planRepo.create(db, { name: 'Push', color: '#EF4444' }, now);
+    const id = planRepo.create(db, { name: 'Push', color: 'red' }, now);
     const session = (sid: string, date: string, finished: boolean) => ({
       id: sid,
       planId: id,
@@ -89,22 +89,22 @@ describe('create / update / list', () => {
 
   it('validates name and color', () => {
     const db = createTestDb();
-    expect(zodMessage(() => planRepo.create(db, { name: '  ', color: '#EF4444' }))).toBe(
+    expect(zodMessage(() => planRepo.create(db, { name: '  ', color: 'red' }))).toBe(
       pl.plans.errors.nameLength,
     );
-    expect(zodMessage(() => planRepo.create(db, { name: 'A', color: 'red' }))).toBe(
+    expect(zodMessage(() => planRepo.create(db, { name: 'A', color: 'nope' as never }))).toBe(
       pl.plans.errors.colorInvalid,
     );
   });
 
   it('updates fields and keeps the rest', () => {
     const db = createTestDb();
-    const id = planRepo.create(db, { name: 'Push', color: '#EF4444' }, now);
-    planRepo.update(db, id, { description: ' klatka ', color: '#22C55E' }, later);
+    const id = planRepo.create(db, { name: 'Push', color: 'red' }, now);
+    planRepo.update(db, id, { description: ' klatka ', color: 'emerald' }, later);
     const p = planRepo.get(db, id)!;
     expect([p.name, p.color, p.description, p.updatedAt]).toEqual([
       'Push',
-      '#22C55E',
+      'emerald',
       'klatka',
       later,
     ]);
@@ -112,7 +112,7 @@ describe('create / update / list', () => {
 
   it('hides archived plans unless asked', () => {
     const db = createTestDb();
-    const id = planRepo.create(db, { name: 'Push', color: '#EF4444' }, now);
+    const id = planRepo.create(db, { name: 'Push', color: 'red' }, now);
     planRepo.archive(db, id);
     expect(planRepo.list(db)).toEqual([]);
     expect(planRepo.list(db, { includeArchived: true })).toHaveLength(1);
@@ -122,9 +122,9 @@ describe('create / update / list', () => {
 
   it('reorders plans', () => {
     const db = createTestDb();
-    const a = planRepo.create(db, { name: 'A', color: '#EF4444' });
-    const b = planRepo.create(db, { name: 'B', color: '#EF4444' });
-    const c = planRepo.create(db, { name: 'C', color: '#EF4444' });
+    const a = planRepo.create(db, { name: 'A', color: 'red' });
+    const b = planRepo.create(db, { name: 'B', color: 'red' });
+    const c = planRepo.create(db, { name: 'C', color: 'red' });
     planRepo.reorderPlans(db, [c, a, b]);
     expect(planRepo.list(db).map((p) => p.name)).toEqual(['C', 'A', 'B']);
   });

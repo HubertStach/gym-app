@@ -1,20 +1,21 @@
 import { router } from 'expo-router';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { usePlanList } from '@/data/hooks/usePlans';
 import { useScheduleRules } from '@/data/hooks/useSchedule';
 import { scheduleRepo } from '@/data/repositories/scheduleRepo';
 import { runRepo } from '@/data/run';
 import { pl } from '@/i18n/pl';
-import { AppText, confirmDialog, EmptyState, Fab, IconButton, spacing, useTheme } from '@/ui';
+import {
+  AppText,
+  confirmDialog,
+  EmptyState,
+  Fab,
+  IconButton,
+  spacing,
+  Switch,
+  useTheme,
+} from '@/ui';
 
 import { describeRule } from './format';
 

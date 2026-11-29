@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { PLAN_COLOR_KEYS } from '@/domain/planColors';
 import { pl } from '@/i18n/pl';
 
 const e = pl.plans.errors;
@@ -11,7 +12,7 @@ const trimmedOrNull = z
 
 export const planInputSchema = z.object({
   name: z.string().trim().min(1, { error: e.nameLength }).max(60, { error: e.nameLength }),
-  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, { error: e.colorInvalid }),
+  color: z.enum(PLAN_COLOR_KEYS, { error: e.colorInvalid }),
   description: trimmedOrNull,
 });
 export type PlanInput = z.input<typeof planInputSchema>;

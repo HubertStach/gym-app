@@ -32,7 +32,7 @@ const KEY: Record<TrackingType, string> = {
 /** First set of a fresh session with one exercise of this type. */
 function firstSet(type: TrackingType): SetEntry {
   db.delete(workoutSessions).run();
-  const planId = planRepo.create(db, { name: 'P', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'P', color: 'red' });
   const exerciseId = db.select().from(exercises).where(eq(exercises.seedKey, KEY[type])).get()!.id;
   planRepo.addExercises(db, planId, [exerciseId]);
   const id = sessionRepo.start(db, { planId, now: new Date(2026, 10, 29, 18) });

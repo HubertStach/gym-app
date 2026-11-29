@@ -42,7 +42,7 @@ test('occurrence status → dot kind in plan color', () => {
     ],
     new Map([['2026-11-30', [session('s1', '2026-11-30', 'A')]]]),
     new Map([['A', '#A']]),
-    '#000',
+    'orange',
   );
   expect(kinds(m, '2026-11-30')).toEqual(['done:#A']); // the session is the occurrence
   expect(kinds(m, '2026-12-01')).toEqual(['missed:#B']);
@@ -63,11 +63,11 @@ test('unscheduled finished sessions get a filled dot; unfinished do not', () => 
       ],
     ]),
     new Map([['A', '#A']]),
-    '#000',
+    'orange',
   );
-  expect(kinds(m, '2026-12-02')).toEqual(['done:#A', 'done:#000']);
+  expect(kinds(m, '2026-12-02')).toEqual(['done:#A', 'done:orange']);
 });
 
 test('no occurrence, no session → no dots (e.g. after skip)', () => {
-  expect(dayDots([], new Map(), new Map(), '#000').size).toBe(0);
+  expect(dayDots([], new Map(), new Map(), 'orange').size).toBe(0);
 });

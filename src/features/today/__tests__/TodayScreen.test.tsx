@@ -30,7 +30,7 @@ const sessions = () => db.select().from(workoutSessions).all();
 let A: string;
 /** Plan A (bench) on Mon/Wed/Fri from Mon 30.11; today = Wed 2.12.2026. */
 function scheduleA() {
-  A = planRepo.create(db, { name: 'A', color: '#EF4444' });
+  A = planRepo.create(db, { name: 'A', color: 'red' });
   const bench = db.select().from(exercises).where(eq(exercises.seedKey, 'bench_press')).get()!;
   planRepo.addExercises(db, A, [bench.id]);
   scheduleRepo.createRule(db, {

@@ -34,7 +34,7 @@ function attempt(fn: () => void) {
 }
 
 export function CalendarScreen() {
-  const { colors } = useTheme();
+  const { colors, planColor } = useTheme();
   const today = toDateKey(new Date());
   const weekStartsOn = useSetting('weekStartsOn', 1);
   const [month, setMonth] = useState(monthStartOf(today));
@@ -47,9 +47,8 @@ export function CalendarScreen() {
 
   const planColors = useMemo(() => new Map(plans.data.map((p) => [p.id, p.color])), [plans.data]);
   const dots = useMemo(
-    () =>
-      dayDots(schedule.data.occurrences, schedule.data.sessionsByDate, planColors, colors.primary),
-    [schedule.data, planColors, colors.primary],
+    () => dayDots(schedule.data.occurrences, schedule.data.sessionsByDate, planColors, 'orange'),
+    [schedule.data, planColors],
   );
 
   const occurrences = schedule.data.occurrences.filter((o) => o.date === selected);
@@ -81,7 +80,7 @@ export function CalendarScreen() {
         {occurrences.map((o, i) => (
           <Card key={`${o.planId}-${i}`} testID={`occurrence-${o.date}-${o.planName}`}>
             <View style={styles.row}>
-              <View style={[styles.bar, { backgroundColor: o.planColor }]} />
+              <View style={[styles.bar, { backgroundColor: planColor(o.planColor) }]} />
               <View style={styles.flex}>
                 <AppText>{o.planName}</AppText>
                 <AppText

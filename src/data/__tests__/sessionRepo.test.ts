@@ -19,7 +19,7 @@ const ex = (db: AppDb, key: string) =>
   db.select().from(exercises).where(eq(exercises.seedKey, key)).get()!.id;
 
 function makePlan(db: AppDb, keys: string[]) {
-  const id = planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  const id = planRepo.create(db, { name: 'Push', color: 'red' });
   planRepo.addExercises(
     db,
     id,

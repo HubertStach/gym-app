@@ -38,7 +38,7 @@ function log(planId: string, d: number, benchKg: number) {
 
 test('stats match the domain summary; records and comparison with the previous plan session', async () => {
   bodyRepo.upsertMeasurement(db, { date: '2026-11-01', weightKg: 80 });
-  const planId = planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'Push', color: 'red' });
   planRepo.addExercises(db, planId, [ex('bench_press'), ex('pull_up')]);
   log(planId, 20, 77.5);
   const id = log(planId, 25, 80);
@@ -69,7 +69,7 @@ test('stats match the domain summary; records and comparison with the previous p
 });
 
 test('first session of a plan: no records, "first" note', async () => {
-  const planId = planRepo.create(db, { name: 'Nogi', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'Nogi', color: 'red' });
   planRepo.addExercises(db, planId, [ex('back_squat')]);
   const id = sessionRepo.start(db, { planId, now: new Date(2026, 10, 26, 18) });
   const set = sessionRepo.getFull(db, id)!.exercises[0]!.sets[0]!;

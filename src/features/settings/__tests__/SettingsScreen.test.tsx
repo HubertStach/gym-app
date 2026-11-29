@@ -68,7 +68,7 @@ test('delete all data needs two confirmations', async () => {
     heightCm: 180,
     goal: 'strength',
   });
-  planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  planRepo.create(db, { name: 'Push', color: 'red' });
   await renderWithSafeArea(<SettingsScreen />);
   await fireEvent.press(await screen.findByTestId('settings-delete-all'));
   await pressAlert(pl.common.delete);
@@ -83,7 +83,7 @@ describe('AC: lb everywhere, kg in the DB', () => {
   beforeEach(() => settingsRepo.set(db, 'weightUnit', 'lb'));
 
   test('set row: 180 lb typed → 81,65 kg stored; column in lb', async () => {
-    const planId = planRepo.create(db, { name: 'P', color: '#EF4444' });
+    const planId = planRepo.create(db, { name: 'P', color: 'red' });
     planRepo.addExercises(db, planId, [bench()]);
     const id = sessionRepo.start(db, { planId, now: new Date(2026, 10, 29, 18) });
     const set = sessionRepo.getFull(db, id)!.exercises[0]!.sets[0]!;
@@ -106,7 +106,7 @@ describe('AC: lb everywhere, kg in the DB', () => {
   });
 
   test('plan targets are shown in lb', async () => {
-    const planId = planRepo.create(db, { name: 'P', color: '#EF4444' });
+    const planId = planRepo.create(db, { name: 'P', color: 'red' });
     const [peId] = planRepo.addExercises(db, planId, [bench()]);
     planRepo.updatePlanExercise(db, peId!, { targetWeightKg: 80 });
     await renderWithSafeArea(<PlanEditor id={planId} />);

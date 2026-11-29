@@ -82,6 +82,7 @@ function toInput(d: {
 }
 
 function RuleForm({ rule, plans }: { rule: ScheduleRule | null; plans: PlanSummary[] }) {
+  const { planColor } = useTheme();
   const today = toDateKey(new Date());
   const [kind, setKind] = useState<Kind>(rule?.kind ?? 'weekly');
   const [planIds, setPlanIds] = useState<string[]>(rule?.planIds ?? []);
@@ -172,7 +173,7 @@ function RuleForm({ rule, plans }: { rule: ScheduleRule | null; plans: PlanSumma
               key={p.id}
               testID={`rule-plan-${p.name}`}
               label={p.name}
-              color={p.color}
+              color={planColor(p.color)}
               selected={kind === 'weekly' ? planIds[0] === p.id : false}
               onPress={() =>
                 kind === 'weekly' ? setPlanIds([p.id]) : setPlanIds((ids) => [...ids, p.id])

@@ -26,7 +26,7 @@ function logSession(db: AppDb, planId: string, d: number, weight: number, reps: 
 
 test('history: completed working sets of finished sessions, oldest first', () => {
   const db = createTestDb();
-  const planId = planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'Push', color: 'red' });
   planRepo.addExercises(db, planId, [ex(db, 'bench_press')]);
   logSession(db, planId, 22, 80, 5);
   logSession(db, planId, 20, 75, 5);
@@ -44,7 +44,7 @@ test('history: completed working sets of finished sessions, oldest first', () =>
 
 test('insights: records vs earlier sessions only, and previous plan volume', () => {
   const db = createTestDb();
-  const planId = planRepo.create(db, { name: 'Push', color: '#EF4444' });
+  const planId = planRepo.create(db, { name: 'Push', color: 'red' });
   planRepo.addExercises(db, planId, [ex(db, 'bench_press')]);
   const first = logSession(db, planId, 20, 77.5, 5);
   const second = logSession(db, planId, 25, 80, 5);

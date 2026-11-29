@@ -28,7 +28,7 @@ const UPCOMING_DAYS = 60;
 const UPCOMING_COUNT = 3;
 
 export function TodayScreen() {
-  const { colors } = useTheme();
+  const { colors, planColor } = useTheme();
   const today = toDateKey(new Date());
   const weekStartsOn = useSetting('weekStartsOn', 1);
   const weekStart = startOfWeekKey(today, weekStartsOn);
@@ -41,9 +41,8 @@ export function TodayScreen() {
 
   const planColors = useMemo(() => new Map(plans.data.map((p) => [p.id, p.color])), [plans.data]);
   const dots = useMemo(
-    () =>
-      dayDots(schedule.data.occurrences, schedule.data.sessionsByDate, planColors, colors.primary),
-    [schedule.data, planColors, colors.primary],
+    () => dayDots(schedule.data.occurrences, schedule.data.sessionsByDate, planColors, 'orange'),
+    [schedule.data, planColors],
   );
 
   const todays = schedule.data.occurrences.filter((o) => o.date === today);
@@ -72,7 +71,7 @@ export function TodayScreen() {
         ) : null}
         {todays.map((o, i) => (
           <View key={`${o.planId}-${i}`} style={styles.row}>
-            <View style={[styles.dot, { backgroundColor: o.planColor }]} />
+            <View style={[styles.dot, { backgroundColor: planColor(o.planColor) }]} />
             <AppText style={styles.flex}>{o.planName}</AppText>
             {o.status === 'done' ? (
               <AppText testID={`today-done-${o.planName}`} style={{ color: colors.success }}>
@@ -113,7 +112,7 @@ export function TodayScreen() {
               </AppText>
               <View style={styles.weekDots}>
                 {(dots.get(d) ?? []).slice(0, 3).map((x) => {
-                  const color = x.kind === 'missed' ? colors.danger : x.color;
+                  const color = x.kind === 'missed' ? colors.danger : planColor(x.color);
                   return (
                     <View
                       key={x.key}
@@ -143,7 +142,7 @@ export function TodayScreen() {
         ) : null}
         {upcoming.map((o, i) => (
           <View key={`${o.date}-${o.planId}-${i}`} style={styles.row} testID="upcoming-item">
-            <View style={[styles.dot, { backgroundColor: o.planColor }]} />
+            <View style={[styles.dot, { backgroundColor: planColor(o.planColor) }]} />
             <AppText style={styles.flex}>{o.planName}</AppText>
             <AppText variant="muted">{formatDayLong(o.date)}</AppText>
           </View>

@@ -16,7 +16,7 @@ import {
   EmptyState,
   Fab,
   IconButton,
-  planPalette,
+  planColorKeys,
   radius,
   spacing,
   useTheme,
@@ -43,7 +43,7 @@ export function PlanList() {
   const createPlan = () =>
     attempt(() => {
       // next palette color after all plans so far (archived included)
-      const color = planPalette[list.data.length % planPalette.length]!;
+      const color = planColorKeys[list.data.length % planColorKeys.length]!;
       openEditor(runRepo(planRepo.create, { name: t.newPlanName, color }));
     });
 
@@ -113,7 +113,7 @@ function openMenu(plan: PlanSummary) {
 }
 
 function PlanCard({ plan }: { plan: PlanSummary }) {
-  const { colors } = useTheme();
+  const { colors, planColor } = useTheme();
   return (
     <Pressable
       testID={`plan-card-${plan.id}`}
@@ -125,7 +125,7 @@ function PlanCard({ plan }: { plan: PlanSummary }) {
         { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.8 : 1 },
       ]}
     >
-      <View style={[styles.colorBar, { backgroundColor: plan.color }]} />
+      <View style={[styles.colorBar, { backgroundColor: planColor(plan.color) }]} />
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <AppText variant="heading" numberOfLines={1} style={styles.flex}>

@@ -15,7 +15,7 @@ import {
   Button,
   Card,
   IconButton,
-  planPalette,
+  planColorKeys,
   Screen,
   spacing,
   TextField,
@@ -60,7 +60,7 @@ export function PlanEditor({ id }: { id: string }) {
 }
 
 function EditorBody({ plan }: { plan: PlanEditorData }) {
-  const { colors } = useTheme();
+  const { colors, planColor } = useTheme();
   // Text fields keep local state; DB writes are debounced (300 ms) and flushed on blur.
   const [name, setName] = useState(plan.name);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -102,7 +102,7 @@ function EditorBody({ plan }: { plan: PlanEditorData }) {
       <View style={styles.section}>
         <AppText variant="muted">{t.color}</AppText>
         <View style={styles.colors} accessibilityRole="radiogroup">
-          {planPalette.map((c, i) => {
+          {planColorKeys.map((c, i) => {
             const selected = plan.color === c;
             return (
               <Pressable
@@ -117,7 +117,10 @@ function EditorBody({ plan }: { plan: PlanEditorData }) {
                 <View
                   style={[
                     styles.swatch,
-                    { backgroundColor: c, borderColor: selected ? colors.text : 'transparent' },
+                    {
+                      backgroundColor: planColor(c),
+                      borderColor: selected ? colors.text : 'transparent',
+                    },
                   ]}
                 />
               </Pressable>
