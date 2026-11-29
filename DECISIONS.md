@@ -442,3 +442,13 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Plik: `Paths.document/widget-snapshot.json` (nowe API `expo-file-system`, nie `documentDirectory`). `readSnapshot` nigdy nie rzuca (brak/uszkodzony/obca wersja → `null`).
 - `useWidgetSync` (root layout): debounce 1 s po zmianie danych (klucz = JSON wejścia, bez `generatedAt`) + natychmiast przy `AppState → background`; zapis pliku i `requestWidgetUpdate` dla obu widżetów; błędy połykane.
 - `renderWidget(name, snapshot, now)` wspólne dla handlera headless i `requestWidgetUpdate`; do V3.3 nadal zwraca widżet „hello”.
+
+## 2026-11-29 — V3.3 Wygląd widżetów i deep linki
+
+- Logika stanów wydzielona i przetestowana: `features/widget/model.ts` (`todayModel`: aktywny trening > plan do zrobienia > wykonano > odpoczynek > pusty/stary snapshot; `weekDots`: 7 kropek tygodnia snapshotu, done > missed > planned > brak). Render: `TodayWidget` (2×2), `WeekWidget` (4×2: góra = ten sam `TodayBody`, dół = kropki pn–nd, „3/4 w tym tygodniu”, ostatni trening), wspólne `renderWidget(name, snapshot, now)`; „dziś” liczone z `now`, więc po północy widżet pokazuje nowy dzień ze starego snapshotu.
+- **React Compiler vs biblioteka widżetów:** biblioteka wywołuje komponenty poza renderem Reacta, a kompilator dodaje do nich pamięć podręczną (hook) → „Invalid hook call”. Pliki `TodayWidget.tsx` i `WeekWidget.tsx` mają dyrektywę `"use no memo"`; test `renderWidget.test.tsx` buduje drzewo przez prawdziwy `buildWidgetTree` biblioteki.
+- Warianty light/dark (motyw systemu) zamiast „ciemny domyślnie”. Kolory planów rozwiązywane `getPlanColor(key, scheme)`.
+- Deep linki: `gymapp://workout/active` (już istniał) i `gymapp://workout/start?planId=…` — nowa trasa `src/app/workout/start.tsx` → `startFromLink` (`startWorkout` z opcjami `open`/`onAbort`: `router.replace('/workout/active')`, a przy błędzie/anulowaniu `router.replace('/')`, żeby „wstecz” nie lądowało na pustym ekranie startu). Strażnik `useRef` chroni przed podwójnym startem w strict mode.
+- Objętość w widżetach zawsze w kg (snapshot nie niesie jednostki wagi).
+- `previewImage` nadal pominięty (brak grafik podglądu) — widżet w pickerze pokaże układ początkowy.
+- Test ręczny: „Rozpocznij” z widżetu przy zamkniętej aplikacji, postęp serii po wyjściu z aplikacji (≤ kilka s), nowy dzień po północy.

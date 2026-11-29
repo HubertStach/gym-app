@@ -168,7 +168,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - Plugin, `index.ts`, handler (`src/features/widget`), prebuild OK. **Niezbudowane/niesprawdzone na urządzeniu.** [ ] test ręczny: oba widżety da się dodać na ekran główny i pokazują tekst testowy.
 - [x] V3.2 Snapshot danych widżetu
   - `widgetSnapshot.ts` + testy (dziś, dzień odpoczynku, aktywna sesja, stary snapshot, północ), `widgetStore`, `useWidgetSync`. Odstępstwa: DECISIONS.md.
-- [ ] V3.3 Wygląd widżetów i deep linki
+- [x] V3.3 Wygląd widżetów i deep linki
+  - `model.ts`, `TodayWidget`, `WeekWidget`, trasa `workout/start` + `startFromLink` (testy), render przez prawdziwy `buildWidgetTree`. **Niesprawdzone na urządzeniu.** [ ] test ręczny: Rozpocznij na widżecie przy zamkniętej aplikacji otwiera trening z właściwego planu; po ✓ serii widżet pokazuje postęp; po północy nowy dzień.
 
 ## FAZA V4 — Inteligentny trening
 - [ ] V4.1 Migracja B i ustawienia

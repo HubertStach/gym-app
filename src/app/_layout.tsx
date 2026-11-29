@@ -130,6 +130,7 @@ function AppStack() {
             name="workout/active"
             options={{ headerShown: false, presentation: 'fullScreenModal' }}
           />
+          <Stack.Screen name="workout/start" options={{ headerShown: false }} />
           <Stack.Screen
             name="workout/summary/[id]"
             options={{ title: pl.workout.summary.title, headerBackVisible: false }}
