@@ -101,7 +101,7 @@ object WorkoutNotifications {
 
   /** Opens the system screen where the user enables Live Updates for this app. */
   fun openPromotedSettings(ctx: Context) {
-    val promoted = Intent(Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS)
+    val promoted = Intent("android.settings.MANAGE_APP_PROMOTED_NOTIFICATIONS") // literal: the constant is missing from the compile SDK
       .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
