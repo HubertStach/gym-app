@@ -47,7 +47,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 - [x] T4.1 Repozytorium planów
   - Dodatkowo `unarchive`. Usunięcie planu czyści też `schedule_rules.planIds` (JSON bez FK) — DECISIONS.md.
-- [ ] T4.2 Lista planów
+- [x] T4.2 Lista planów
+  - Trasa `plans/[id]` jako placeholder do T4.4. Dodatkowo chip „Pokaż zarchiwizowane” + „Przywróć” w menu. Test RNTL: pusty stan, tworzenie, kolor z palety, menu (duplikuj/archiwizuj/usuń).
 - [ ] T4.3 Picker ćwiczeń
 - [ ] T4.4 Edytor planu
 

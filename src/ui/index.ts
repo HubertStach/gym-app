@@ -1,4 +1,5 @@
 export * from './theme';
+export { actionMenu, type MenuAction } from './actionMenu';
 export { AppText, type AppTextVariant } from './AppText';
 export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';

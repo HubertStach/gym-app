@@ -62,6 +62,7 @@ function AppStack() {
         <Stack.Screen name="body/edit" options={{ title: pl.body.editTitle }} />
         <Stack.Screen name="exercises/[id]" options={{ title: pl.exercises.detailsTitle }} />
         <Stack.Screen name="exercises/edit" options={{ title: pl.exercises.newTitle }} />
+        <Stack.Screen name="plans/[id]" options={{ title: pl.plans.editorTitle }} />
         <Stack.Screen name="dev-ui" />
       </Stack.Protected>
     </Stack>

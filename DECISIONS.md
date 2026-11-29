@@ -124,3 +124,14 @@ Szablon wpisu:
 - Domyślna przerwa: ustawienie `defaultRestSec`, fallback `DEFAULT_REST_SEC = 120` (jak domyślna kolumny).
 - Dodano `unarchive` (inaczej zarchiwizowanego planu nie da się przywrócić).
 - Zmiany ćwiczeń planu aktualizują `workout_plans.updatedAt`.
+
+## 2026-11-29 — T4.2 Lista planów
+
+- `useLiveQuery` odświeża się tylko przy zmianie **głównej** tabeli zapytania (`query.config.table`), więc `usePlanList` ma osobne subskrypcje: plany, `plan_exercises`, `exercise_muscles`, sesje (ostatnio wykonany). Join liczony w JS (`buildPlanList`), ta sama funkcja w `planRepo.list`.
+- Menu karty = `actionMenu()` na `Alert.alert` (`src/ui/actionMenu.ts`). Android pokazuje maks. 3 przyciski — Anuluj tylko na iOS, na Androidzie tap poza okno.
+- Kolor nowego planu: `planPalette[liczba planów (z zarchiwizowanymi) % 8]`.
+- Zarchiwizowane plany: chip „Pokaż zarchiwizowane” (widoczny, gdy jakieś są) i „Przywróć” w menu — bez tego archiwizacja byłaby nieodwracalna z UI.
+- „Ostatnio wykonany” = data ostatniej **zakończonej** sesji planu.
+- Odmiana liczebników: `plural()` w `src/domain/text.ts`.
+- Trasa `plans/[id]` jako placeholder (typowane trasy wymagają istniejącego pliku); edytor w T4.4.
+- Typy tras (`.expo/types/router.d.ts`) regenerują się przy `npx expo start`.

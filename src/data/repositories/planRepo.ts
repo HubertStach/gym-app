@@ -1,23 +1,24 @@
-import { and, asc, eq, gt, inArray, lt, max, desc } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, lt, max } from 'drizzle-orm';
 
 import { pl } from '@/i18n/pl';
 
 import { newId } from '../ids';
-import {
-  exerciseMuscles,
-  exercises,
-  muscleGroups,
-  planExercises,
-  scheduleRules,
-  workoutPlans,
-} from '../schema';
-import type { AppDb, Exercise, PlanExercise, TrackingType, WorkoutPlan } from '../types';
+import { exercises, planExercises, scheduleRules, workoutPlans, workoutSessions } from '../schema';
+import type {
+  AppDb,
+  Exercise,
+  MuscleRole,
+  PlanExercise,
+  TrackingType,
+  WorkoutPlan,
+} from '../types';
 import {
   planExerciseTargetsSchema,
   planInputSchema,
   type PlanExerciseTargets,
   type PlanInput,
 } from './planInput';
+import { exerciseRepo } from './exerciseRepo';
 import { DEFAULT_REST_SEC, settingsRepo } from './settingsRepo';
 
 export class PlanNotFoundError extends Error {
@@ -28,7 +29,12 @@ export class PlanNotFoundError extends Error {
 }
 
 export type PlanMuscle = { muscleGroupId: string; namePl: string };
-export type PlanSummary = WorkoutPlan & { exerciseCount: number; primaryMuscles: PlanMuscle[] };
+export type PlanSummary = WorkoutPlan & {
+  exerciseCount: number;
+  primaryMuscles: PlanMuscle[];
+  /** Date key of the last finished session of this plan. */
+  lastDoneDate: string | null;
+};
 export type PlanExerciseWithExercise = PlanExercise & { exercise: Exercise };
 export type PlanWithExercises = WorkoutPlan & { exercises: PlanExerciseWithExercise[] };
 export type PlanExercisePatch = Partial<PlanExerciseTargets>;
@@ -40,69 +46,72 @@ const plansQuery = (db: AppDb, includeArchived = false) =>
     .where(includeArchived ? undefined : eq(workoutPlans.isArchived, false))
     .orderBy(asc(workoutPlans.sortOrder));
 
-/** One row per (plan exercise × primary muscle); muscle null when the exercise has none. */
-const planMusclesQuery = (db: AppDb) =>
+/** Plan exercise ids (for counts/muscles); separate from muscles so live hooks see each table. */
+const planExerciseRefsQuery = (db: AppDb) =>
   db
     .select({
+      id: planExercises.id,
       planId: planExercises.planId,
-      planExerciseId: planExercises.id,
-      muscleGroupId: muscleGroups.id,
-      namePl: muscleGroups.namePl,
-      sortOrder: muscleGroups.sortOrder,
+      exerciseId: planExercises.exerciseId,
     })
-    .from(planExercises)
-    .leftJoin(
-      exerciseMuscles,
-      and(
-        eq(exerciseMuscles.exerciseId, planExercises.exerciseId),
-        eq(exerciseMuscles.role, 'primary'),
-      ),
-    )
-    .leftJoin(muscleGroups, eq(muscleGroups.id, exerciseMuscles.muscleGroupId));
+    .from(planExercises);
 
-type PlanMuscleRow = {
-  planId: string;
-  planExerciseId: string;
-  muscleGroupId: string | null;
-  namePl: string | null;
-  sortOrder: number | null;
+/** Date of the last finished session per plan. */
+const lastDoneQuery = (db: AppDb) =>
+  db
+    .select({ planId: workoutSessions.planId, date: max(workoutSessions.date) })
+    .from(workoutSessions)
+    .where(and(isNotNull(workoutSessions.planId), isNotNull(workoutSessions.finishedAt)))
+    .groupBy(workoutSessions.planId);
+
+type PlanExerciseRef = { id: string; planId: string; exerciseId: string };
+type MuscleRow = {
+  exerciseId: string;
+  muscleGroupId: string;
+  namePl: string;
+  role: MuscleRole;
+  sortOrder: number;
 };
 
-/** Pure: attaches exercise count and distinct primary muscles (body order) — shared with the live hook. */
+/**
+ * Pure: attaches exercise count, distinct primary muscles (body order) and last done
+ * date — shared with the live hook.
+ */
 function buildPlanList(
   plans: readonly WorkoutPlan[],
-  rows: readonly PlanMuscleRow[],
+  refs: readonly PlanExerciseRef[],
+  muscleRows: readonly MuscleRow[],
+  lastDone: readonly { planId: string | null; date: string | null }[] = [],
 ): PlanSummary[] {
-  const byPlan = new Map<
-    string,
-    { ids: Set<string>; muscles: Map<string, PlanMuscle & { o: number }> }
-  >();
-  for (const r of rows) {
-    const p = byPlan.get(r.planId) ?? { ids: new Set(), muscles: new Map() };
-    p.ids.add(r.planExerciseId);
-    if (r.muscleGroupId && r.namePl != null) {
-      p.muscles.set(r.muscleGroupId, {
-        muscleGroupId: r.muscleGroupId,
-        namePl: r.namePl,
-        o: r.sortOrder ?? 0,
-      });
-    }
-    byPlan.set(r.planId, p);
+  const primaries = new Map<string, MuscleRow[]>();
+  for (const m of muscleRows) {
+    if (m.role !== 'primary') continue;
+    primaries.set(m.exerciseId, [...(primaries.get(m.exerciseId) ?? []), m]);
   }
+  const lastByPlan = new Map(lastDone.map((r) => [r.planId, r.date]));
   return plans.map((plan) => {
-    const p = byPlan.get(plan.id);
+    const own = refs.filter((r) => r.planId === plan.id);
+    const muscles = new Map<string, MuscleRow>();
+    for (const r of own)
+      for (const m of primaries.get(r.exerciseId) ?? []) muscles.set(m.muscleGroupId, m);
     return {
       ...plan,
-      exerciseCount: p?.ids.size ?? 0,
-      primaryMuscles: [...(p?.muscles.values() ?? [])]
-        .sort((a, b) => a.o - b.o)
+      exerciseCount: own.length,
+      primaryMuscles: [...muscles.values()]
+        .sort((a, b) => a.sortOrder - b.sortOrder)
         .map(({ muscleGroupId, namePl }) => ({ muscleGroupId, namePl })),
+      lastDoneDate: lastByPlan.get(plan.id) ?? null,
     };
   });
 }
 
 function list(db: AppDb, { includeArchived = false } = {}): PlanSummary[] {
-  return buildPlanList(plansQuery(db, includeArchived).all(), planMusclesQuery(db).all());
+  return buildPlanList(
+    plansQuery(db, includeArchived).all(),
+    planExerciseRefsQuery(db).all(),
+    exerciseRepo.musclesQuery(db).all(),
+    lastDoneQuery(db).all(),
+  );
 }
 
 const planQuery = (db: AppDb, id: string) =>
@@ -358,7 +367,8 @@ function reorderPlans(db: AppDb, ids: readonly string[]): void {
 export const planRepo = {
   buildPlanList,
   plansQuery,
-  planMusclesQuery,
+  planExerciseRefsQuery,
+  lastDoneQuery,
   planQuery,
   planExercisesQuery,
   list,

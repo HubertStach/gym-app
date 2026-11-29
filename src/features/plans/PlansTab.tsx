@@ -4,7 +4,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { ExerciseList } from '@/features/exercises/ExerciseList';
 import { pl } from '@/i18n/pl';
-import { EmptyState, Fab, SegmentedControl, spacing, useTheme } from '@/ui';
+import { Fab, SegmentedControl, spacing, useTheme } from '@/ui';
+
+import { PlanList } from './PlanList';
 
 const t = pl.plansTab;
 type Segment = 'plans' | 'exercises';
@@ -26,12 +28,7 @@ export function PlansTab() {
         />
       </View>
       {segment === 'plans' ? (
-        // shortcut: placeholder until the plan list (T4.2).
-        <EmptyState
-          icon="clipboard-list-outline"
-          title={t.plansComingTitle}
-          message={t.plansComingMessage}
-        />
+        <PlanList />
       ) : (
         <>
           <ExerciseList onPressExercise={(x) => router.push(`/exercises/${x.id}`)} />

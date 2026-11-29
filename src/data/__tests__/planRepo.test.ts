@@ -57,12 +57,34 @@ describe('create / update / list', () => {
       [push, 'Push', 0, 3],
       [empty, 'Nogi', 1, 0],
     ]);
-    // distinct primaries, body order (chest before triceps before side delts per seed order)
-    expect(plans[0]!.primaryMuscles.map((m) => m.muscleGroupId)).toEqual(
-      expect.arrayContaining(['chest', 'triceps', 'side_delts']),
-    );
-    expect(plans[0]!.primaryMuscles).toHaveLength(3);
+    // distinct primaries (chest from bench + dips), body order
+    expect(plans[0]!.primaryMuscles.map((m) => m.muscleGroupId)).toEqual([
+      'chest',
+      'side_delts',
+      'triceps',
+    ]);
     expect(plans[1]!.primaryMuscles).toEqual([]);
+    expect(plans.map((p) => p.lastDoneDate)).toEqual([null, null]);
+  });
+
+  it('reports the last finished session date per plan', () => {
+    const db = createTestDb();
+    const id = planRepo.create(db, { name: 'Push', color: '#EF4444' }, now);
+    const session = (sid: string, date: string, finished: boolean) => ({
+      id: sid,
+      planId: id,
+      date,
+      startedAt: now,
+      finishedAt: finished ? now : null,
+    });
+    db.insert(workoutSessions)
+      .values([
+        session('a', '2026-11-20', true),
+        session('b', '2026-11-25', true),
+        session('c', '2026-11-29', false), // in progress — not "done"
+      ])
+      .run();
+    expect(planRepo.list(db)[0]!.lastDoneDate).toBe('2026-11-25');
   });
 
   it('validates name and color', () => {

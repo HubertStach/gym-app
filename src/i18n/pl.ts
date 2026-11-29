@@ -1,3 +1,5 @@
+import { plural } from '@/domain/text';
+
 export const pl = {
   common: {
     appName: 'GymApp',
@@ -58,8 +60,6 @@ export const pl = {
   plansTab: {
     plans: 'Plany',
     exercises: 'Ćwiczenia',
-    plansComingTitle: 'Plany treningowe',
-    plansComingMessage: 'Tworzenie planów pojawi się wkrótce.',
   },
   profileScreen: {
     title: 'Profil',
@@ -188,6 +188,28 @@ export const pl = {
   },
   plans: {
     copyName: (name: string) => `${name} (kopia)`,
+    newPlanName: 'Nowy plan',
+    newPlan: 'Nowy plan',
+    editorTitle: 'Plan',
+    exerciseCount: (n: number) => `${n} ${plural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}`,
+    lastDone: (date: string) => `Ostatnio: ${date}`,
+    neverDone: 'Jeszcze nie wykonany',
+    archived: 'Zarchiwizowany',
+    showArchived: 'Pokaż zarchiwizowane',
+    menu: (name: string) => `Opcje planu ${name}`,
+    duplicate: 'Duplikuj',
+    archive: 'Archiwizuj',
+    unarchive: 'Przywróć',
+    deleteTitle: 'Usunąć plan?',
+    deleteMessage: 'Historia treningów z tym planem zostanie zachowana.',
+    emptyTitle: 'Nie masz jeszcze planów',
+    emptyMessage: 'Stwórz pierwszy plan, np. Push, Pull, Nogi.',
+    emptyArchivedMessage: 'Brak planów do wyświetlenia.',
+    createFirst: 'Stwórz plan',
+    actionError: 'Nie udało się wykonać operacji',
+    // shortcut: placeholder until the plan editor (T4.4).
+    editorComing: 'Edytor planu pojawi się wkrótce.',
+    notFound: 'Nie znaleziono planu',
     errors: {
       nameLength: 'Nazwa musi mieć 1–60 znaków',
       colorInvalid: 'Nieprawidłowy kolor',
