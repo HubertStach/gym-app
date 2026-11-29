@@ -186,6 +186,19 @@ export const pl = {
       trackingTypeLocked: 'Nie można zmienić typu rejestracji ćwiczenia z historią treningów',
     },
   },
+  plans: {
+    copyName: (name: string) => `${name} (kopia)`,
+    errors: {
+      nameLength: 'Nazwa musi mieć 1–60 znaków',
+      colorInvalid: 'Nieprawidłowy kolor',
+      setsRange: 'Serie: 1–20',
+      repsRange: 'Powtórzenia: 1–100',
+      repsOrder: 'Minimum powtórzeń nie może być większe niż maksimum',
+      restRange: 'Przerwa: 0–900 s',
+      durationRange: 'Czas: 1–3600 s',
+      weightInvalid: 'Nieprawidłowy ciężar',
+    },
+  },
   onboarding: {
     welcome: 'Witaj w GymApp',
     stepOf: (step: number, total: number) => `Krok ${step} z ${total}`,

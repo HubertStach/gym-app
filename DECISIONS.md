@@ -116,3 +116,11 @@ Szablon wpisu:
 - Wbudowane ćwiczenie: „Edytuj” otwiera ten sam ekran w trybie „tylko notatki”.
 - „Usuń” dla użytego ćwiczenia: Alert z sugestią ukrycia (bez usuwania). Status użycia z hooka `useExerciseUsage` (live).
 - Sekcje „Rekordy” i „Ostatnie wykonania” — placeholdery do T7.3.
+
+## 2026-11-29 — T4.1 Repozytorium planów
+
+- `schedule_rules.planIds` to JSON bez FK, więc `planRepo.delete` sam usuwa id planu z reguł; reguła bez planów jest usuwana. Wpisy `schedule_entries` kasują się przez FK, sesje zostają (`planId → null`, snapshot nazwy).
+- Walidacja celów (`planExerciseTargetsSchema`) na wierszu scalonym z patchem — `repsMin ≤ repsMax` sprawdzane także przy zmianie jednego pola. Ciężar docelowy może być ujemny (asysta przy ćwiczeniach z masą ciała).
+- Domyślna przerwa: ustawienie `defaultRestSec`, fallback `DEFAULT_REST_SEC = 120` (jak domyślna kolumny).
+- Dodano `unarchive` (inaczej zarchiwizowanego planu nie da się przywrócić).
+- Zmiany ćwiczeń planu aktualizują `workout_plans.updatedAt`.

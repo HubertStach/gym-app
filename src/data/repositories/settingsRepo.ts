@@ -12,6 +12,9 @@ export type Settings = {
 };
 export type SettingKey = keyof Settings;
 
+/** Fallback for `defaultRestSec` (same as the plan_exercises column default). */
+export const DEFAULT_REST_SEC = 120;
+
 /** Stored JSON → value; missing or corrupt → fallback. */
 export function parseSettingValue<K extends SettingKey>(
   raw: string | undefined,
