@@ -2,7 +2,7 @@ import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Body, { type ExtendedBodyPart, type Slug } from 'react-native-body-highlighter';
 
-import type { MapEntry } from '@/domain/muscleMap';
+import { heatLabels, type MapEntry } from '@/domain/muscleMap';
 import { pl } from '@/i18n/pl';
 
 import { AppText } from './AppText';
@@ -75,11 +75,20 @@ export const MuscleMap = memo(function MuscleMap({
 });
 
 /** Legend: exercise → main / secondary, heat → 5 steps with set counts. */
-export function MuscleLegend({ mode }: { mode: 'exercise' | 'heat' }) {
+export function MuscleLegend({
+  mode,
+  thresholds,
+  caption = t.heatCaption,
+}: {
+  mode: 'exercise' | 'heat';
+  /** Heat thresholds the map was built with (default weekly). */
+  thresholds?: readonly number[];
+  caption?: string;
+}) {
   const { scheme, colors } = useTheme();
   const items =
     mode === 'heat'
-      ? t.heat.map((label, i) => ({ label, color: heatScale[scheme][i]! }))
+      ? heatLabels(thresholds).map((label, i) => ({ label, color: heatScale[scheme][i]! }))
       : [
           { label: t.secondary, color: heatScale[scheme][1] },
           { label: t.primary, color: colors.primary },
@@ -92,7 +101,7 @@ export function MuscleLegend({ mode }: { mode: 'exercise' | 'heat' }) {
           <AppText variant="caption">{it.label}</AppText>
         </View>
       ))}
-      {mode === 'heat' ? <AppText variant="caption">{t.heatCaption}</AppText> : null}
+      {mode === 'heat' ? <AppText variant="caption">{caption}</AppText> : null}
     </View>
   );
 }

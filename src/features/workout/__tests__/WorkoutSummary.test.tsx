@@ -54,6 +54,7 @@ test('stats match the domain summary; records and comparison with the previous p
   expect(expected.totalVolumeKg).toBe(80 * 5 * 3 + 90 * 5 * 3);
   expect(screen.getByTestId('summary-volume')).toHaveTextContent('2550 kg');
   expect(screen.getByTestId('summary-sets')).toHaveTextContent('6');
+  expect(screen.getByTestId('summary-muscle-map')).toBeTruthy();
   expect(screen.getByTestId('summary-reps')).toHaveTextContent('30');
   expect(screen.getByTestId('summary-duration')).toHaveTextContent('1:02:05');
   expect(screen.getByTestId('summary-vs-previous')).toHaveTextContent(t.vsPrevious('+37,5 kg'));

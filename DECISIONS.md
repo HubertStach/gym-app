@@ -373,3 +373,10 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Plan: mini-mapa (`size="sm"`) w wierszu listy tylko przy ≥ 55 fps w profilerze na długiej liście.
 - Decyzja: pominięta. Powód: pomiaru na urządzeniu nie da się wykonać w tym środowisku, a ~30 ścieżek SVG × 20+ wierszy to realne ryzyko dla płynności listy. Do ponownej oceny po teście na telefonie.
 - Mapa w szczegółach ćwiczenia: dotknięcie partii zaznacza pasujące chipy (ponowne dotknięcie — odznacza); grupy bez reprezentacji (Kondycja, Odwodziciele) wymienione tekstem pod chipami.
+
+## 2026-11-29 — V1.4 Mapy objętości
+
+- Wspólne źródło liczb: `muscleSetStats` (domena) zasila i wykres słupkowy, i mapę; zniknęło duplikowanie liczenia w `VolumeSection`.
+- Arkusz po dotknięciu partii: „najwięcej serii” liczy wagi 1 / 0,5 (główna / pomocnicza); ćwiczenie trafiające w kilka grup tego slugu liczy się raz, w najsilniejszej roli. W trybie „Ostatni tydzień” ranking obejmuje tylko ten tydzień.
+- Legenda heat liczona z progów (`heatLabels`), więc podsumowanie/plan (progi na jeden trening) mają poprawne opisy zamiast tygodniowych „1–4 … 20+”.
+- Mapa w podsumowaniu ukryta, gdy trening nie ma ukończonych serii roboczych z mapowanymi partiami.

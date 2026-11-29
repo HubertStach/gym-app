@@ -1,4 +1,11 @@
-import { exerciseMapData, MUSCLE_TO_SLUGS, slugToMuscleGroups, volumeMapData } from '../muscleMap';
+import {
+  exerciseMapData,
+  heatLabels,
+  MUSCLE_TO_SLUGS,
+  PER_WORKOUT_THRESHOLDS,
+  slugToMuscleGroups,
+  volumeMapData,
+} from '../muscleMap';
 import { seedMuscleGroups } from '@/data/seed/muscleGroups';
 
 const sorted = <T extends { slug: string }>(a: T[]) =>
@@ -86,4 +93,9 @@ test('slugToMuscleGroups', () => {
   ]);
   expect(slugToMuscleGroups('upper-back').sort()).toEqual(['lats', 'upper_back']);
   expect(slugToMuscleGroups('head')).toEqual([]);
+});
+
+test('heatLabels follow the thresholds', () => {
+  expect(heatLabels()).toEqual(['1–4', '5–9', '10–14', '15–20', '20+']);
+  expect(heatLabels(PER_WORKOUT_THRESHOLDS)).toEqual(['1–2', '3–5', '6–8', '9–12', '12+']);
 });

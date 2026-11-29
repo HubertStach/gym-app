@@ -5,17 +5,12 @@ import { useMuscleGroups } from '@/data/hooks/useExercises';
 import { useWeightUnit } from '@/data/hooks/useSetting';
 import type { WorkingSetRow } from '@/data/repositories/analyticsRepo';
 import { weeklyVolume } from '@/domain/analytics';
-import {
-  addDaysKey,
-  daysBetweenKeys,
-  formatShort,
-  startOfWeekKey,
-  type DateKey,
-} from '@/domain/dates';
-import { setsPerMuscle, weeklySetsPerMuscle } from '@/domain/muscleVolume';
+import { addDaysKey, formatShort, startOfWeekKey, type DateKey } from '@/domain/dates';
+import { muscleSetStats } from '@/domain/muscleVolume';
 import { pl } from '@/i18n/pl';
 import { EmptyState, spacing } from '@/ui';
 
+import { MuscleHeatMap } from './MuscleHeatMap';
 import { BarChartCard, type Bar } from './charts/BarChartCard';
 import { fmtCount, weightFormatter } from './format';
 
@@ -31,17 +26,11 @@ export function VolumeSection({ rows, from, to, weekStartsOn }: Props) {
   if (rows.length === 0) {
     return <EmptyState icon="chart-bar" title={t.emptyTitle} message={t.emptyWorkout} />;
   }
-  const weekStart = startOfWeekKey(to, weekStartsOn);
-  const thisWeek = weeklySetsPerMuscle(rows, muscles.data, weekStart);
-  const weeks = Math.max(1, (daysBetweenKeys(from, to) + 1) / 7);
-  const total = setsPerMuscle(
-    rows.map((r) => ({ exerciseId: r.exerciseId, sets: 1 })),
-    muscles.data,
-  );
+  const { thisWeek, average } = muscleSetStats(rows, muscles.data, from, to, weekStartsOn);
 
   const muscleBars: Bar[] = groups.data.flatMap((g) => {
     const now = thisWeek.get(g.id) ?? 0;
-    const avg = (total.get(g.id) ?? 0) / weeks;
+    const avg = average.get(g.id) ?? 0;
     if (!now && !avg) return [];
     const short = g.namePl.slice(0, 4);
     return [
@@ -60,6 +49,7 @@ export function VolumeSection({ rows, from, to, weekStartsOn }: Props) {
 
   return (
     <View style={styles.root}>
+      <MuscleHeatMap rows={rows} from={from} to={to} weekStartsOn={weekStartsOn} />
       <BarChartCard
         testID="chart-muscles"
         title={t.setsPerMuscle}

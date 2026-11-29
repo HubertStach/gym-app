@@ -115,3 +115,21 @@ test('volume and regularity with data; charts render in both themes', async () =
     await unmount();
   }
 });
+
+test('volume: body map follows the average / last-week switch (same data as the bars)', async () => {
+  // sessions 28.10 … 30.11 every 3 days → the last week (30.11 …) has one bench session
+  seedHistory(db, {
+    count: 12,
+    startDate: '2026-10-28',
+    everyDays: 3,
+    exerciseKeys: ['bench_press'],
+  });
+  await renderWithSafeArea(<AnalyticsScreen />);
+  await screen.findByTestId(`strength-row-${ex('bench_press')}`);
+  await section('volume');
+  await layout('chart-muscles-plot');
+  const label = () => String(screen.getByTestId('muscle-map').props.accessibilityLabel);
+  expect(label()).toContain('Klatka piersiowa');
+  await fireEvent.press(screen.getByText(t.mapLastWeek));
+  expect(label()).toContain('Klatka piersiowa');
+});

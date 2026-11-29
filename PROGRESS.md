@@ -148,7 +148,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `src/ui/MuscleMap.tsx` (`MuscleMap`, `MuscleLegend`, `genderForSex`), galeria w `/dev-ui`. Test dotknięcia na zamockowanej bibliotece (ścieżki SVG gubią handlery w Jest). [ ] test ręczny: mapa w galerii w obu motywach.
 - [x] V1.3 Mapa w szczegółach ćwiczenia
   - Mapa + legenda + zaznaczanie chipów po dotknięciu, tekst dla partii bez mapy; mini-mapa na liście pominięta (DECISIONS.md). [ ] test ręczny: dotknięcie partii na telefonie.
-- [ ] V1.4 Mapa w analityce, podsumowaniu i edytorze planu
+- [x] V1.4 Mapa w analityce, podsumowaniu i edytorze planu
+  - Analityka → Objętość: `MuscleHeatMap` (przełącznik średnia/ostatni tydzień, arkusz z partiami i 3 ćwiczeniami); wykres słupkowy i mapa liczą z jednej funkcji `muscleSetStats` (test domeny). Podsumowanie i edytor planu: mapa z progami `PER_WORKOUT_THRESHOLDS` [0,2,5,8,12], legenda liczona z progów (`heatLabels`). [ ] test ręczny: mapy w analityce/podsumowaniu/planie na telefonie.
 
 ## FAZA V2 — Timer przerwy na ekranie blokady
 - [ ] V2.1 Szkielet modułu natywnego

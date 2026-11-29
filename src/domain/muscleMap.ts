@@ -56,10 +56,22 @@ export function exerciseMapData(
   );
 }
 
+/** Thresholds for one workout / one plan execution (the default ones are weekly). */
+export const PER_WORKOUT_THRESHOLDS = [0, 2, 5, 8, 12] as const;
+export const WEEKLY_THRESHOLDS = [0, 4, 9, 14, 20] as const;
+
+/** Legend labels for thresholds: [0,4,9,14,20] → 1–4, 5–9, 10–14, 15–20, 20+. */
+export function heatLabels(thresholds: readonly number[] = WEEKLY_THRESHOLDS): string[] {
+  return thresholds
+    .slice(1)
+    .map((hi, i) => `${thresholds[i]! + 1}–${hi}`)
+    .concat(`${thresholds.at(-1)}+`);
+}
+
 /** Sets per muscle → intensity 1..5: (t0,t1] → 1, (t1,t2] → 2 … > t4 → 5; 0 → no entry. */
 export function volumeMapData(
   setsPerMuscle: ReadonlyMap<MuscleGroupId, number>,
-  thresholds: readonly number[] = [0, 4, 9, 14, 20],
+  thresholds: readonly number[] = WEEKLY_THRESHOLDS,
 ): MapEntry[] {
   const entries: MapEntry[] = [];
   for (const [id, sets] of setsPerMuscle) {

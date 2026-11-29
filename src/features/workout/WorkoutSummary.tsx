@@ -1,10 +1,14 @@
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { useExerciseMuscles } from '@/data/hooks/useAnalytics';
+import { useProfile } from '@/data/hooks/useProfile';
 import { useSessionFull, useSessionInsights } from '@/data/hooks/useSession';
 import { sessionRepo, type SessionFull } from '@/data/repositories/sessionRepo';
 import { runRepo } from '@/data/run';
+import { PER_WORKOUT_THRESHOLDS, volumeMapData } from '@/domain/muscleMap';
+import { setsPerMuscle } from '@/domain/muscleVolume';
 import { sessionSummary } from '@/domain/stats';
 import { formatSignedWeight, formatWeight } from '@/domain/units';
 import { formatRecord } from '@/features/analytics/ExerciseHistoryCards';
@@ -14,6 +18,9 @@ import {
   AppText,
   Button,
   Card,
+  genderForSex,
+  MuscleLegend,
+  MuscleMap,
   Screen,
   spacing,
   TextField,
@@ -57,6 +64,22 @@ function SummaryBody({ session }: { session: SessionFull }) {
     .flatMap((e) => e.sets.map((s) => `${s.id}:${s.weightKg}:${s.reps}:${s.isCompleted}`))
     .join('|');
   const insights = useSessionInsights(session.id, version);
+  const muscles = useExerciseMuscles();
+  const profile = useProfile();
+  const mapData = useMemo(
+    () =>
+      volumeMapData(
+        setsPerMuscle(
+          session.exercises.map((e) => ({
+            exerciseId: e.exerciseId,
+            sets: e.sets.filter((s) => s.kind === 'working' && s.isCompleted).length,
+          })),
+          muscles.data,
+        ),
+        PER_WORKOUT_THRESHOLDS,
+      ),
+    [session.exercises, muscles.data],
+  );
   const [notes, setNotes] = useState(session.notes ?? '');
   const saveNotes = useDebouncedCommit((v: string) =>
     runRepo(sessionRepo.updateNotes, session.id, v),
@@ -88,6 +111,20 @@ function SummaryBody({ session }: { session: SessionFull }) {
         <AppText variant="muted" testID="summary-vs-previous">
           {delta == null ? t.noPrevious : t.vsPrevious(formatSignedWeight(delta, unit, 1))}
         </AppText>
+      ) : null}
+
+      {mapData.length ? (
+        <Card testID="summary-muscle-map">
+          <AppText variant="heading">{t.muscles}</AppText>
+          <View style={styles.center}>
+            <MuscleMap mode="heat" data={mapData} gender={genderForSex(profile.data?.sex)} />
+          </View>
+          <MuscleLegend
+            mode="heat"
+            thresholds={PER_WORKOUT_THRESHOLDS}
+            caption={pl.muscleMap.perWorkoutCaption}
+          />
+        </Card>
       ) : null}
 
       <Card>

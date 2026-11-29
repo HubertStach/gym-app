@@ -50,6 +50,9 @@ describe('PlanEditor', () => {
     // bench: chest 1, triceps 0.5; dips: chest 1, triceps 1 → × 3 sets
     expect(screen.getByTestId('plan-muscle-chest')).toHaveTextContent('6');
     expect(screen.getByTestId('plan-muscle-triceps')).toHaveTextContent('4,5');
+    const label = String(screen.getByTestId('plan-muscle-map').props.accessibilityLabel);
+    expect(label).toContain('Klatka piersiowa');
+    expect(label).toContain('Triceps');
   });
 
   test('name, color and description save to the DB; empty name is rejected', async () => {

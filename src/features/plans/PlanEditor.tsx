@@ -4,8 +4,10 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-nat
 import { ZodError } from 'zod';
 
 import { usePlan, type PlanEditorData } from '@/data/hooks/usePlans';
+import { useProfile } from '@/data/hooks/useProfile';
 import { planRepo, type PlanExerciseWithExercise } from '@/data/repositories/planRepo';
 import { runRepo } from '@/data/run';
+import { PER_WORKOUT_THRESHOLDS, volumeMapData } from '@/domain/muscleMap';
 import { formatDecimal } from '@/domain/units';
 import { usePickerResult } from '@/features/exercises/usePickerResult';
 import { useWeightUnit } from '@/data/hooks/useSetting';
@@ -14,7 +16,10 @@ import {
   AppText,
   Button,
   Card,
+  genderForSex,
   IconButton,
+  MuscleLegend,
+  MuscleMap,
   planColorKeys,
   Screen,
   spacing,
@@ -61,6 +66,7 @@ export function PlanEditor({ id }: { id: string }) {
 
 function EditorBody({ plan }: { plan: PlanEditorData }) {
   const { colors, planColor } = useTheme();
+  const profile = useProfile();
   // Text fields keep local state; DB writes are debounced (300 ms) and flushed on blur.
   const [name, setName] = useState(plan.name);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -165,6 +171,23 @@ function EditorBody({ plan }: { plan: PlanEditorData }) {
         <Card>
           <AppText variant="heading">{t.musclesHeader}</AppText>
           <AppText variant="caption">{t.musclesHint}</AppText>
+          <View style={styles.mapBox}>
+            <MuscleMap
+              testID="plan-muscle-map"
+              mode="heat"
+              size="sm"
+              data={volumeMapData(
+                new Map(plan.muscleSets.map((m) => [m.muscleGroupId, m.sets])),
+                PER_WORKOUT_THRESHOLDS,
+              )}
+              gender={genderForSex(profile.data?.sex)}
+            />
+            <MuscleLegend
+              mode="heat"
+              thresholds={PER_WORKOUT_THRESHOLDS}
+              caption={pl.muscleMap.perWorkoutCaption}
+            />
+          </View>
           {plan.muscleSets.map((m) => (
             <View key={m.muscleGroupId} style={styles.muscleRow}>
               <AppText style={styles.flex}>{m.namePl}</AppText>
@@ -227,6 +250,7 @@ function ExerciseRow({
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   section: { gap: spacing.sm },
+  mapBox: { alignItems: 'center', gap: spacing.sm },
   colors: { flexDirection: 'row', flexWrap: 'wrap' },
   colorHit: {
     width: touchTarget,
