@@ -89,7 +89,7 @@ test('list renders rows with the PR icon and opens details', async () => {
   await render(<SessionHistory />);
   expect(await screen.findByText('listopad 2026')).toBeTruthy();
   expect(screen.getByTestId(`session-record-${b}`)).toBeTruthy();
-  expect(screen.getAllByText(`1:00:00 · ${t.setCount(3)} · ${t.volume('1200')}`)).toHaveLength(1);
+  expect(screen.getAllByText(`1:00:00 · ${t.setCount(3)} · ${'1200 kg'}`)).toHaveLength(1);
   await fireEvent.press(screen.getByTestId(`session-row-${b}`));
   expect(router.push).toHaveBeenCalledWith({ pathname: '/sessions/[id]', params: { id: b } });
 });
@@ -108,7 +108,7 @@ test('details: preview, edit changes records at once, add set, delete', async ()
   await render(<SessionDetails id={b} />);
   expect(await screen.findByText(`1. 80 × 5`)).toBeTruthy();
   expect(screen.getByTestId('session-stats')).toHaveTextContent(
-    `1:00:00 · ${t.setCount(3)} · ${t.volume('1200')}`,
+    `1:00:00 · ${t.setCount(3)} · ${'1200 kg'}`,
   );
 
   await fireEvent.press(screen.getByTestId('session-edit'));

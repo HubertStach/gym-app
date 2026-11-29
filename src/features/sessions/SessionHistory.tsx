@@ -5,8 +5,9 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useSessionHistory, type HistoryItem } from '@/data/hooks/useSession';
 import { formatDayLong, formatMonthYear } from '@/domain/dates';
-import { formatDecimal } from '@/domain/units';
+import { formatWeight } from '@/domain/units';
 import { formatElapsed } from '@/features/workout/format';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { pl } from '@/i18n/pl';
 import { AppText, EmptyState, spacing, touchTarget, useTheme } from '@/ui';
 
@@ -62,6 +63,7 @@ export function SessionHistory() {
 
 function SessionRow({ item }: { item: HistoryItem }) {
   const { colors } = useTheme();
+  const unit = useWeightUnit();
   const name = item.planNameSnapshot ?? pl.workout.emptyWorkout;
   return (
     <Pressable
@@ -81,7 +83,7 @@ function SessionRow({ item }: { item: HistoryItem }) {
           {[
             formatElapsed(item.durationSec * 1000),
             t.setCount(item.setCount),
-            t.volume(formatDecimal(item.volumeKg, 1)),
+            formatWeight(item.volumeKg, unit, 1),
           ].join(' · ')}
         </AppText>
       </View>

@@ -280,3 +280,13 @@ Szablon wpisu:
 - Walidacja: zod (koperta + komórki string/number/null), znane tabele i kolumny (`pragma_table_info`), potem import w jednej transakcji; każdy błąd (też naruszenie FK) → `BackupInvalidError` i rollback.
 - Import zastępuje wszystko, także katalog ćwiczeń i ustawienia (z kopii).
 - Ekran `settings` powstaje teraz z sekcją backupu; link „Ustawienia” w Profilu.
+
+## 2026-11-29 — T8.2 Ustawienia
+
+- Baza zawsze w kg. Prezentacja: formattery dostają `unit` (domyślnie `'kg'`), komponenty biorą go z `useWeightUnit()`. Wpisywanie: `WeightField` (pokazuje w jednostce użytkownika, zaokrąglone do 0,01; zwraca kg bez zaokrąglania). W tabeli serii ta sama konwersja w polu ciężaru; nagłówki kolumn „kg”/„lb”, „+kg”/„+lb”.
+- Wykresy dostają wartości w kg, a `formatValue` przelicza (oś Y i podpowiedź) — skala liniowa, więc wystarczy formatowanie.
+- **Onboarding zostaje w kg** (waga wpisywana zanim użytkownik wybierze jednostkę w kroku 3). Komunikaty walidacji zakresów wagi podają kg.
+- Motyw: `ThemeSchemeContext` w root layout (`system` = za systemem). Kalendarz używa `weekStartsOn` (`firstDay`).
+- „Usuń wszystkie dane”: dwa potwierdzenia → `backupService.deleteAll` (czyści wszystkie tabele i odtwarza katalog seedem); brak profilu przełącza aplikację na onboarding.
+- Wersja z `expo-constants` (`expoConfig.version`).
+- Przypomnienia dojdą do Ustawień w T8.3.

@@ -56,7 +56,7 @@ test('stats match the domain summary; records and comparison with the previous p
   expect(screen.getByTestId('summary-sets')).toHaveTextContent('6');
   expect(screen.getByTestId('summary-reps')).toHaveTextContent('30');
   expect(screen.getByTestId('summary-duration')).toHaveTextContent('1:02:05');
-  expect(screen.getByTestId('summary-vs-previous')).toHaveTextContent(t.vsPrevious('+37,5'));
+  expect(screen.getByTestId('summary-vs-previous')).toHaveTextContent(t.vsPrevious('+37,5 kg'));
 
   expect(screen.getByText('🏆 Wyciskanie sztangi na ławce płaskiej')).toBeTruthy();
   expect(screen.getByText(`${t.recordTypes.max_weight}: 80 kg (77,5 kg)`)).toBeTruthy();

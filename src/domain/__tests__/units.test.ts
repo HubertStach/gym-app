@@ -1,8 +1,12 @@
 import {
   formatDecimal,
   formatSignedDecimal,
+  formatSignedWeight,
   formatWeight,
+  formatWeightValue,
+  fromUnit,
   kgToLb,
+  toUnit,
   lbToKg,
   parseDecimal,
   roundToIncrement,
@@ -67,5 +71,21 @@ describe('roundToIncrement', () => {
     expect(roundToIncrement(81.65, 1.25)).toBe(81.25);
     expect(roundToIncrement(0.1 + 0.2, 0.1)).toBe(0.3);
     expect(roundToIncrement(5, 0)).toBe(5);
+  });
+});
+
+describe('display unit conversion', () => {
+  test('AC: 180 lb entered → 81,65 kg stored (not rounded)', () => {
+    const kg = fromUnit(180, 'lb');
+    expect(kg).toBeCloseTo(81.6466, 4);
+    expect(formatWeight(kg, 'kg')).toBe('81,65 kg');
+    expect(formatWeight(kg, 'lb')).toBe('180 lb');
+  });
+  test('kg is identity; signed and bare values', () => {
+    expect(toUnit(82.5, 'kg')).toBe(82.5);
+    expect(fromUnit(82.5, 'kg')).toBe(82.5);
+    expect(formatWeightValue(100, 'lb', 1)).toBe('220,5');
+    expect(formatSignedWeight(10, 'kg')).toBe('+10 kg');
+    expect(formatSignedWeight(-0.5, 'lb', 1)).toBe('−1,1 lb');
   });
 });

@@ -1,19 +1,23 @@
 import type { StrengthMetric } from '@/domain/analytics';
-import { formatDecimal, formatSignedDecimal } from '@/domain/units';
+import { formatDecimal, formatSignedDecimal, formatWeight, type WeightUnit } from '@/domain/units';
 import { pl } from '@/i18n/pl';
 
 const t = pl.analytics;
 
-// shortcut: kg only; lb display arrives with the unit setting in T8.2.
-export const fmtKg = (v: number) => t.valueKg(formatDecimal(v, 1));
+/** Weight formatter in the display unit (values are kg). */
+export const weightFormatter = (unit: WeightUnit) => (kg: number) => formatWeight(kg, unit, 1);
 export const fmtCm = (v: number) => t.valueCm(formatDecimal(v, 1));
 export const fmtPct = (v: number) => t.valuePct(formatDecimal(v, 1));
 export const fmtCount = (v: number) => formatDecimal(v, 1);
 
-export function formatMetric(metric: StrengthMetric, value: number): string {
+export function formatMetric(
+  metric: StrengthMetric,
+  value: number,
+  unit: WeightUnit = 'kg',
+): string {
   if (metric === 'duration') return t.valueSec(formatDecimal(value, 0));
   if (metric === 'reps') return formatDecimal(value, 0);
-  return fmtKg(value);
+  return formatWeight(value, unit, 1);
 }
 
 export const metricLabel: Record<StrengthMetric, string> = {

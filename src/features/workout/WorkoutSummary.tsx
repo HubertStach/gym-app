@@ -5,9 +5,10 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSessionFull, useSessionInsights } from '@/data/hooks/useSession';
 import { sessionRepo, type SessionFull } from '@/data/repositories/sessionRepo';
 import { runRepo } from '@/data/run';
-import type { RecordType } from '@/domain/records';
 import { sessionSummary } from '@/domain/stats';
-import { formatDecimal, formatSignedDecimal } from '@/domain/units';
+import { formatSignedWeight, formatWeight } from '@/domain/units';
+import { formatRecord } from '@/features/analytics/ExerciseHistoryCards';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { pl } from '@/i18n/pl';
 import {
   AppText,
@@ -23,18 +24,6 @@ import {
 import { formatElapsed } from './format';
 
 const t = pl.workout.summary;
-
-/** Record value for display (kg / reps / s). shortcut: kg only until T8.2. */
-function formatRecord(type: RecordType, value: number): string {
-  switch (type) {
-    case 'max_reps':
-      return `${value}`;
-    case 'max_duration':
-      return `${value} s`;
-    default:
-      return `${formatDecimal(value, 1)} kg`;
-  }
-}
 
 export function WorkoutSummary({ id }: { id: string }) {
   const { colors } = useTheme();
@@ -59,6 +48,7 @@ export function WorkoutSummary({ id }: { id: string }) {
 }
 
 function SummaryBody({ session }: { session: SessionFull }) {
+  const unit = useWeightUnit();
   const summary = sessionSummary(
     session,
     session.exercises.map((e) => ({ trackingType: e.exercise.trackingType, sets: e.sets })),
@@ -90,13 +80,13 @@ function SummaryBody({ session }: { session: SessionFull }) {
         <Tile label={t.reps} value={`${summary.totalReps}`} testID="summary-reps" />
         <Tile
           label={t.volume}
-          value={t.volumeKg(formatDecimal(summary.totalVolumeKg, 1))}
+          value={formatWeight(summary.totalVolumeKg, unit, 1)}
           testID="summary-volume"
         />
       </View>
       {session.planId ? (
         <AppText variant="muted" testID="summary-vs-previous">
-          {delta == null ? t.noPrevious : t.vsPrevious(formatSignedDecimal(delta, 1))}
+          {delta == null ? t.noPrevious : t.vsPrevious(formatSignedWeight(delta, unit, 1))}
         </AppText>
       ) : null}
 
@@ -108,7 +98,7 @@ function SummaryBody({ session }: { session: SessionFull }) {
             <AppText>🏆 {e.name}</AppText>
             {e.records.map((r) => (
               <AppText key={r.type} variant="muted" testID={`record-${r.type}`}>
-                {`${t.recordTypes[r.type]}: ${formatRecord(r.type, r.value)} (${formatRecord(r.type, r.previous)})`}
+                {`${t.recordTypes[r.type]}: ${formatRecord(r.type, r.value, unit)} (${formatRecord(r.type, r.previous, unit)})`}
               </AppText>
             ))}
           </View>

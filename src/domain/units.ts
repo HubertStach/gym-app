@@ -32,8 +32,29 @@ export function formatSignedDecimal(value: number, maxFractionDigits = 2): strin
   return `${value > 0 ? '+' : '−'}${s}`;
 }
 
-export function formatWeight(kg: number, unit: WeightUnit): string {
-  return `${formatDecimal(unit === 'lb' ? kgToLb(kg) : kg)} ${unit}`;
+/** kg → the display unit (storage is always kg). */
+export function toUnit(kg: number, unit: WeightUnit): number {
+  return unit === 'lb' ? kgToLb(kg) : kg;
+}
+
+/** Display unit → kg (for inputs). Not rounded: rounding is presentation only. */
+export function fromUnit(value: number, unit: WeightUnit): number {
+  return unit === 'lb' ? lbToKg(value) : value;
+}
+
+/** 82.5 kg → "82,5 kg" / "181,88 lb". */
+export function formatWeight(kg: number, unit: WeightUnit, maxFractionDigits = 2): string {
+  return `${formatDecimal(toUnit(kg, unit), maxFractionDigits)} ${unit}`;
+}
+
+/** Number only (no unit), e.g. table cells and chart axes. */
+export function formatWeightValue(kg: number, unit: WeightUnit, maxFractionDigits = 2): string {
+  return formatDecimal(toUnit(kg, unit), maxFractionDigits);
+}
+
+/** Changes / extra load: "+10 kg", "−0,5 lb". */
+export function formatSignedWeight(kg: number, unit: WeightUnit, maxFractionDigits = 2): string {
+  return `${formatSignedDecimal(toUnit(kg, unit), maxFractionDigits)} ${unit}`;
 }
 
 export function roundToIncrement(value: number, inc: number): number {

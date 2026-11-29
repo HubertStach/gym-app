@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } fro
 
 import { usePlanList } from '@/data/hooks/usePlans';
 import { useSchedule, type ScheduledOccurrence } from '@/data/hooks/useSchedule';
+import { useSetting } from '@/data/hooks/useSetting';
 import { scheduleRepo } from '@/data/repositories/scheduleRepo';
 import { runRepo } from '@/data/run';
 import { addDaysKey, formatDayLong, toDateKey, type DateKey } from '@/domain/dates';
@@ -35,6 +36,7 @@ function attempt(fn: () => void) {
 export function CalendarScreen() {
   const { colors } = useTheme();
   const today = toDateKey(new Date());
+  const weekStartsOn = useSetting('weekStartsOn', 1);
   const [month, setMonth] = useState(monthStartOf(today));
   const [selected, setSelected] = useState(today);
   const [from, to] = rangeFor(month);
@@ -63,6 +65,7 @@ export function CalendarScreen() {
           dots={dots}
           onSelect={setSelected}
           onMonthChange={setMonth}
+          weekStartsOn={weekStartsOn}
         />
         <AppText variant="caption">{t.legend}</AppText>
 
@@ -138,6 +141,7 @@ export function CalendarScreen() {
           testID="move-calendar"
           initialDate={moving?.date ?? today}
           selected={null}
+          weekStartsOn={weekStartsOn}
           onSelect={(date) => {
             const occ = moving;
             setMoving(null);

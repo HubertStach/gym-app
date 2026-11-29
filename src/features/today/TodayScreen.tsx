@@ -6,7 +6,7 @@ import { usePlanList } from '@/data/hooks/usePlans';
 import { useProfile } from '@/data/hooks/useProfile';
 import { useSchedule } from '@/data/hooks/useSchedule';
 import { useSessionHistory, useSessionInsights, type HistoryItem } from '@/data/hooks/useSession';
-import { useSetting } from '@/data/hooks/useSetting';
+import { useSetting, useWeightUnit } from '@/data/hooks/useSetting';
 import {
   addDaysKey,
   formatDayLong,
@@ -15,7 +15,7 @@ import {
   startOfWeekKey,
   toDateKey,
 } from '@/domain/dates';
-import { formatDecimal } from '@/domain/units';
+import { formatWeight } from '@/domain/units';
 import { dayDots } from '@/features/calendar/dots';
 import { ResumeBanner } from '@/features/workout/ResumeBanner';
 import { formatElapsed } from '@/features/workout/format';
@@ -190,6 +190,7 @@ export function TodayScreen() {
 }
 
 function LastWorkout({ item }: { item: HistoryItem }) {
+  const unit = useWeightUnit();
   const insights = useSessionInsights(item.id, `${item.id}:${item.volumeKg}:${item.setCount}`);
   const prs = insights.newRecords.reduce((n, e) => n + e.records.length, 0);
   return (
@@ -203,7 +204,7 @@ function LastWorkout({ item }: { item: HistoryItem }) {
         {[
           formatDayLong(item.date),
           formatElapsed(item.durationSec * 1000),
-          pl.sessions.volume(formatDecimal(item.volumeKg, 1)),
+          formatWeight(item.volumeKg, unit, 1),
           prs ? t.prCount(prs) : null,
         ]
           .filter(Boolean)

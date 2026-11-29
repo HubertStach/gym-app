@@ -93,7 +93,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
 
 - [x] T8.1 Backup (eksport/import)
   - `backupService` (surowe wiersze wszystkich tabel), sekcja w nowym ekranie `settings` (reszta ustawień w T8.2), link w Profilu. Testy: round-trip przez JSON (AC), uszkodzone pliki i naruszenie FK nie zmieniają bazy (AC), UI eksportu/importu. Udostępnianie i wybór pliku na urządzeniu — do sprawdzenia na telefonie.
-- [ ] T8.2 Ustawienia
+- [x] T8.2 Ustawienia
+  - Jednostka kg/lb w całej prezentacji i wpisywaniu (`useWeightUnit`, `WeightField`, formattery z `unit`); domyślna przerwa, pierwszy dzień tygodnia (też w kalendarzu), motyw (root layout), backup, „Usuń wszystkie dane” (podwójne potwierdzenie, przywraca katalog), wersja. Przypomnienia — w T8.3. Testy: zapis ustawień, usuwanie, AC 180 lb → 81,65 kg (seria, pomiar), cele planu w lb.
 - [ ] T8.3 Powiadomienia
 - [ ] T8.4 Jakość UX
 - [ ] T8.5 Scenariusze E2E

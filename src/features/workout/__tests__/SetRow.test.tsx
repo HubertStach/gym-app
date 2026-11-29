@@ -77,7 +77,7 @@ test('weight × reps: ✓ disabled without reps; blur saves', async () => {
 test('bodyweight: extra load may be negative (assistance)', async () => {
   const set = firstSet('bodyweight_reps');
   await render(<SetRow set={set} type="bodyweight_reps" />);
-  expect(screen.getByLabelText(`${t.setLabel(1)}, ${t.columns.extraKg}`)).toBeTruthy();
+  expect(screen.getByLabelText(`${t.setLabel(1)}, ${t.columns.extraWeight('kg')}`)).toBeTruthy();
   await type('set-0-weight', '-20');
   await fireEvent.press(screen.getByTestId('set-0-check'));
   expect(stored(set.id)).toMatchObject({ weightKg: -20, reps: 12, isCompleted: true });

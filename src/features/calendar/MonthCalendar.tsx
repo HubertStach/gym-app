@@ -16,6 +16,7 @@ type Props = {
   dots?: ReadonlyMap<DateKey, DayDot[]>;
   onSelect: (date: DateKey) => void;
   onMonthChange?: (monthStart: DateKey) => void;
+  weekStartsOn?: 1 | 7;
   testID?: string;
 };
 
@@ -28,6 +29,7 @@ export function MonthCalendar({
   dots,
   onSelect,
   onMonthChange,
+  weekStartsOn = 1,
   testID,
 }: Props) {
   const { scheme, colors } = useTheme();
@@ -90,7 +92,7 @@ export function MonthCalendar({
       key={scheme}
       testID={testID}
       current={initialDate}
-      firstDay={1}
+      firstDay={weekStartsOn === 7 ? 0 : 1}
       enableSwipeMonths
       dayComponent={Day}
       onMonthChange={(m: DateData) => onMonthChange?.(`${m.dateString.slice(0, 7)}-01`)}

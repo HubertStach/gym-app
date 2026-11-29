@@ -128,3 +128,14 @@ describe('AC: a broken file gives an error and leaves the DB intact', () => {
 test('file name', () => {
   expect(backupService.backupFileName('2026-11-29')).toBe('gymapp-backup-2026-11-29.json');
 });
+
+test('deleteAll wipes user data and restores the catalog', () => {
+  const db = fullDb();
+  backupService.deleteAll(db, now);
+  const fresh = backupService.exportAll(createTestDb(), now).data;
+  const after = backupService.exportAll(db, now).data;
+  expect(after.workout_sessions).toEqual([]);
+  expect(after.user_profile).toEqual([]);
+  expect(after.exercises!.length).toBe(fresh.exercises!.length);
+  expect(after.muscle_groups!.length).toBe(fresh.muscle_groups!.length);
+});

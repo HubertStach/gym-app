@@ -3,15 +3,16 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAllMeasurements } from '@/data/hooks/useMeasurements';
 import { useProfile } from '@/data/hooks/useProfile';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import type { BodyMeasurement } from '@/data/types';
 import { bmi, movingAverage, weightChange, type DatePoint } from '@/domain/bodyMetrics';
 import type { DateKey } from '@/domain/dates';
-import { formatDecimal, formatSignedDecimal } from '@/domain/units';
+import { formatDecimal, formatSignedDecimal, formatSignedWeight } from '@/domain/units';
 import { pl } from '@/i18n/pl';
 import { AppText, Card, Chip, EmptyState, spacing } from '@/ui';
 
 import { LineChartCard } from './charts/LineChartCard';
-import { fmtCm, fmtKg, fmtPct } from './format';
+import { fmtCm, fmtPct, weightFormatter } from './format';
 
 const t = pl.analytics;
 const METRICS = ['waistCm', 'chestCm', 'hipsCm', 'armCm', 'thighCm', 'bodyFatPct'] as const;
@@ -25,6 +26,7 @@ export function BodySection({ from, to }: { from: DateKey; to: DateKey }) {
   const all = useAllMeasurements(); // newest first
   const profile = useProfile();
   const [metric, setMetric] = useState<Metric>('waistCm');
+  const unit = useWeightUnit();
   if (all.isLoading) return null;
   if (all.data.length === 0) {
     return <EmptyState icon="scale-bathroom" title={t.emptyTitle} message={t.emptyBody} />;
@@ -37,7 +39,7 @@ export function BodySection({ from, to }: { from: DateKey; to: DateKey }) {
   const bmiValue = bmi(latest?.value, profile.data?.heightCm);
   const change = (days: number) => {
     const c = weightChange(weights, days, to);
-    return c ? `${formatSignedDecimal(c.absKg, 1)} kg (${formatSignedDecimal(c.pct, 1)}%)` : '—';
+    return c ? `${formatSignedWeight(c.absKg, unit, 1)} (${formatSignedDecimal(c.pct, 1)}%)` : '—';
   };
 
   return (
@@ -47,7 +49,7 @@ export function BodySection({ from, to }: { from: DateKey; to: DateKey }) {
         title={t.weight}
         points={rangeWeights}
         secondary={movingAverage(rangeWeights, 7)}
-        formatValue={fmtKg}
+        formatValue={weightFormatter(unit)}
       />
       <View style={styles.tiles}>
         <Tile label={t.change30} value={change(30)} testID="body-change-30" />

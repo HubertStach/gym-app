@@ -1,5 +1,5 @@
 import type { PlanExercise, TrackingType } from '@/data/types';
-import { formatDecimal, formatSignedDecimal } from '@/domain/units';
+import { formatSignedWeight, formatWeight, type WeightUnit } from '@/domain/units';
 
 /** 90 → "1:30", 120 → "2:00", 45 → "0:45". */
 export function formatRest(sec: number): string {
@@ -14,7 +14,6 @@ export function formatRepsRange(min: number | null, max: number | null): string 
 
 /**
  * Target summary for a plan row, e.g. "3 × 8–12 · 80 kg · 2:00", "3 × 60 s · 1:30".
- * shortcut: kg only; lb display arrives with the unit setting in T8.2.
  */
 export function formatTargets(
   pe: Pick<
@@ -22,6 +21,7 @@ export function formatTargets(
     'targetSets' | 'repsMin' | 'repsMax' | 'targetWeightKg' | 'targetDurationSec' | 'restSec'
   >,
   type: TrackingType,
+  unit: WeightUnit = 'kg',
 ): string {
   const per =
     type === 'duration'
@@ -33,11 +33,11 @@ export function formatTargets(
         : formatRepsRange(pe.repsMin, pe.repsMax);
   const parts = [per ? `${pe.targetSets} × ${per}` : `${pe.targetSets} ×`];
   if (pe.targetWeightKg != null && type !== 'duration' && type !== 'distance_duration') {
-    const w =
+    parts.push(
       type === 'bodyweight_reps'
-        ? formatSignedDecimal(pe.targetWeightKg)
-        : formatDecimal(pe.targetWeightKg);
-    parts.push(`${w} kg`);
+        ? formatSignedWeight(pe.targetWeightKg, unit)
+        : formatWeight(pe.targetWeightKg, unit),
+    );
   }
   parts.push(formatRest(pe.restSec));
   return parts.join(' · ');

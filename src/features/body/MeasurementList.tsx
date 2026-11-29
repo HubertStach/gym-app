@@ -6,6 +6,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useAllMeasurements } from '@/data/hooks/useMeasurements';
 import { weightDeltas } from '@/domain/bodyMetrics';
 import { formatDayLong } from '@/domain/dates';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { pl } from '@/i18n/pl';
 import { AppText, EmptyState, Fab, ListItem, spacing, useTheme } from '@/ui';
 
@@ -16,6 +17,7 @@ const openNew = () => router.push('/body/edit');
 
 export function MeasurementList() {
   const { colors } = useTheme();
+  const unit = useWeightUnit();
   const { data, isLoading, error } = useAllMeasurements();
   const deltas = useMemo(() => weightDeltas(data), [data]);
 
@@ -44,7 +46,7 @@ export function MeasurementList() {
             testID={`measurement-row-${item.date}`}
             title={formatDayLong(item.date)}
             subtitle={[
-              [formatMeasurementWeight(item), formatWeightDelta(deltas.get(item.date))]
+              [formatMeasurementWeight(item, unit), formatWeightDelta(deltas.get(item.date), unit)]
                 .filter(Boolean)
                 .join('  '),
               formatMeasurementDetails(item),

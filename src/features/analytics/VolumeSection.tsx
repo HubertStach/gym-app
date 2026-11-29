@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useExerciseMuscles } from '@/data/hooks/useAnalytics';
 import { useMuscleGroups } from '@/data/hooks/useExercises';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import type { WorkingSetRow } from '@/data/repositories/analyticsRepo';
 import { weeklyVolume } from '@/domain/analytics';
 import {
@@ -16,7 +17,7 @@ import { pl } from '@/i18n/pl';
 import { EmptyState, spacing } from '@/ui';
 
 import { BarChartCard, type Bar } from './charts/BarChartCard';
-import { fmtCount, fmtKg } from './format';
+import { fmtCount, weightFormatter } from './format';
 
 const t = pl.analytics;
 
@@ -26,6 +27,7 @@ type Props = { rows: readonly WorkingSetRow[]; from: DateKey; to: DateKey; weekS
 export function VolumeSection({ rows, from, to, weekStartsOn }: Props) {
   const muscles = useExerciseMuscles();
   const groups = useMuscleGroups();
+  const unit = useWeightUnit();
   if (rows.length === 0) {
     return <EmptyState icon="chart-bar" title={t.emptyTitle} message={t.emptyWorkout} />;
   }
@@ -67,9 +69,9 @@ export function VolumeSection({ rows, from, to, weekStartsOn }: Props) {
       />
       <BarChartCard
         testID="chart-volume"
-        title={t.weeklyVolume}
+        title={t.weeklyVolume(unit)}
         bars={volume}
-        formatValue={fmtKg}
+        formatValue={weightFormatter(unit)}
       />
     </View>
   );

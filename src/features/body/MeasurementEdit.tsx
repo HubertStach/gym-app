@@ -5,12 +5,22 @@ import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator } from 'react-native';
 
 import { useMeasurementByDate } from '@/data/hooks/useMeasurements';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { bodyRepo, MEASUREMENT_FIELDS } from '@/data/repositories/bodyRepo';
 import { runRepo } from '@/data/run';
 import type { BodyMeasurement } from '@/data/types';
 import { formatDisplayDate, parseDisplayDate, toDateKey, type DateKey } from '@/domain/dates';
 import { pl } from '@/i18n/pl';
-import { AppText, Button, confirmDialog, NumberField, Screen, TextField, useTheme } from '@/ui';
+import {
+  AppText,
+  Button,
+  confirmDialog,
+  NumberField,
+  Screen,
+  TextField,
+  useTheme,
+  WeightField,
+} from '@/ui';
 
 import { makeMeasurementSchema, type MeasurementFormValues } from './measurementSchema';
 
@@ -47,6 +57,7 @@ function MeasurementForm({
   const { colors } = useTheme();
   const todayKey = useMemo(() => toDateKey(new Date()), []);
   const schema = useMemo(() => makeMeasurementSchema(todayKey), [todayKey]);
+  const unit = useWeightUnit();
   const { control, handleSubmit } = useForm<MeasurementFormValues>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
@@ -119,17 +130,30 @@ function MeasurementForm({
           key={f}
           control={control}
           name={f}
-          render={({ field, fieldState }) => (
-            <NumberField
-              testID={`measurement-${f}`}
-              label={t.fields[f]}
-              value={field.value}
-              onChangeValue={field.onChange}
-              onBlur={field.onBlur}
-              commitOn="change"
-              error={fieldState.error?.message}
-            />
-          )}
+          render={({ field, fieldState }) =>
+            f === 'weightKg' ? (
+              <WeightField
+                testID={`measurement-${f}`}
+                label={t.weightLabel(unit)}
+                unit={unit}
+                valueKg={field.value}
+                onChangeKg={field.onChange}
+                onBlur={field.onBlur}
+                commitOn="change"
+                error={fieldState.error?.message}
+              />
+            ) : (
+              <NumberField
+                testID={`measurement-${f}`}
+                label={t.fields[f]}
+                value={field.value}
+                onChangeValue={field.onChange}
+                onBlur={field.onBlur}
+                commitOn="change"
+                error={fieldState.error?.message}
+              />
+            )
+          }
         />
       ))}
       <Controller

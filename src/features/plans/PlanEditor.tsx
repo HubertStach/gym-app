@@ -8,6 +8,7 @@ import { planRepo, type PlanExerciseWithExercise } from '@/data/repositories/pla
 import { runRepo } from '@/data/run';
 import { formatDecimal } from '@/domain/units';
 import { usePickerResult } from '@/features/exercises/usePickerResult';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { pl } from '@/i18n/pl';
 import {
   AppText,
@@ -183,6 +184,7 @@ function ExerciseRow({
   isLast: boolean;
 }) {
   const { colors } = useTheme();
+  const unit = useWeightUnit();
   const name = pe.exercise.name;
   return (
     <View style={[styles.row, { borderBottomColor: colors.border }]}>
@@ -195,7 +197,7 @@ function ExerciseRow({
         }
       >
         <AppText numberOfLines={2}>{name}</AppText>
-        <AppText variant="muted">{formatTargets(pe, pe.exercise.trackingType)}</AppText>
+        <AppText variant="muted">{formatTargets(pe, pe.exercise.trackingType, unit)}</AppText>
       </Pressable>
       <IconButton
         icon="chevron-up"

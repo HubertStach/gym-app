@@ -7,9 +7,10 @@ import { sessionRepo, type SessionFull } from '@/data/repositories/sessionRepo';
 import { runRepo } from '@/data/run';
 import { formatDayLong } from '@/domain/dates';
 import { isCountedSet, sessionSummary } from '@/domain/stats';
-import { formatDecimal } from '@/domain/units';
+import { formatWeight } from '@/domain/units';
 import { SetTable } from '@/features/workout/ExerciseCard';
 import { formatElapsed, formatPrevious } from '@/features/workout/format';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { pl } from '@/i18n/pl';
 import { AppText, Button, Card, confirmDialog, Screen, spacing, useTheme } from '@/ui';
 
@@ -39,6 +40,7 @@ export function SessionDetails({ id }: { id: string }) {
 
 /** Preview of a finished session; "Edit" switches to the same set table as the workout. */
 function DetailsBody({ session }: { session: SessionFull }) {
+  const unit = useWeightUnit();
   const [editing, setEditing] = useState(false);
   const summary = sessionSummary(
     session,
@@ -65,7 +67,7 @@ function DetailsBody({ session }: { session: SessionFull }) {
         {[
           formatElapsed(summary.durationSec * 1000),
           t.setCount(summary.totalSets),
-          t.volume(formatDecimal(summary.totalVolumeKg, 1)),
+          formatWeight(summary.totalVolumeKg, unit, 1),
         ].join(' · ')}
       </AppText>
       {session.notes ? <AppText variant="muted">{session.notes}</AppText> : null}
@@ -109,6 +111,7 @@ function DetailsBody({ session }: { session: SessionFull }) {
 }
 
 function SetList({ exercise }: { exercise: SessionFull['exercises'][number] }) {
+  const unit = useWeightUnit();
   const sets = exercise.sets.filter((s) => s.isCompleted);
   if (!sets.length) return <AppText variant="muted">{t.noSets}</AppText>;
   let n = 0;
@@ -118,7 +121,7 @@ function SetList({ exercise }: { exercise: SessionFull['exercises'][number] }) {
         const label = isCountedSet(s) ? `${++n}.` : pl.workout.warmupShort;
         return (
           <AppText key={s.id} variant="muted">
-            {`${label} ${formatPrevious(s, exercise.exercise.trackingType) ?? '—'}`}
+            {`${label} ${formatPrevious(s, exercise.exercise.trackingType, unit) ?? '—'}`}
           </AppText>
         );
       })}

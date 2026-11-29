@@ -54,7 +54,7 @@ export const touchTarget = 48;
 
 export type Theme = { scheme: ColorScheme; colors: ThemeColors };
 
-/** Forces a scheme for a subtree (app theme setting in T8.2, dev gallery). null = follow system. */
+/** Forces a scheme for a subtree (theme setting in the root layout, dev gallery). null = follow system. */
 export const ThemeSchemeContext = createContext<ColorScheme | null>(null);
 
 export function useTheme(): Theme {

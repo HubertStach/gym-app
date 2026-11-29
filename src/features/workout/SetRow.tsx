@@ -3,15 +3,18 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { sessionRepo, type SetPatch } from '@/data/repositories/sessionRepo';
 import { runRepo } from '@/data/run';
 import type { SetEntry, TrackingType } from '@/data/types';
+import { fromUnit, toUnit } from '@/domain/units';
 import { pl } from '@/i18n/pl';
 import { actionMenu, AppText, NumberField, radius, spacing, touchTarget, useTheme } from '@/ui';
 
 import { formatPrevious } from './format';
 
 const t = pl.workout;
+const round2 = (v: number) => Math.round(v * 100) / 100;
 
 export type SetValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>;
 
@@ -51,6 +54,7 @@ type Props = {
 export function SetRow({ set, type, previous, onCompleted }: Props) {
   const { colors } = useTheme();
   const [draft, setDraft] = useState<SetValues>(() => valuesOf(set));
+  const unit = useWeightUnit();
   const n = set.setIndex + 1;
   const label = set.kind === 'warmup' ? t.warmupLabel : t.setLabel(n);
 
@@ -88,7 +92,7 @@ export function SetRow({ set, type, previous, onCompleted }: Props) {
       },
     ]);
 
-  const prevText = previous ? formatPrevious(previous, type) : null;
+  const prevText = previous ? formatPrevious(previous, type, unit) : null;
   const copyPrevious = () => {
     if (!previous) return;
     const v = valuesOf(previous);
@@ -152,9 +156,9 @@ export function SetRow({ set, type, previous, onCompleted }: Props) {
         <>
           {field(
             'weight',
-            type === 'bodyweight_reps' ? t.columns.extraKg : t.columns.kg,
-            draft.weightKg,
-            (v) => patchDraft({ weightKg: v }),
+            type === 'bodyweight_reps' ? t.columns.extraWeight(unit) : t.columns.weight(unit),
+            draft.weightKg == null ? null : round2(toUnit(draft.weightKg, unit)),
+            (v) => patchDraft({ weightKg: v == null ? null : fromUnit(v, unit) }),
             type === 'bodyweight_reps',
           )}
           {field('reps', t.columns.reps, draft.reps, (v) => patchDraft({ reps: v }))}

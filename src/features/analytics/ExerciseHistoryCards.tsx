@@ -4,22 +4,23 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { toSetHistory, type ExerciseSession } from '@/domain/analytics';
 import { formatDayLong, formatDisplayDate } from '@/domain/dates';
 import { computeRecords, RECORD_TYPES, type RecordType } from '@/domain/records';
-import { formatDecimal } from '@/domain/units';
+import { formatDecimal, formatWeight, type WeightUnit } from '@/domain/units';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { formatPrevious } from '@/features/workout/format';
 import { pl } from '@/i18n/pl';
 import { AppText, Card, spacing, touchTarget, useTheme } from '@/ui';
 
 const t = pl.analytics;
 
-/** shortcut: kg only until T8.2. */
-function formatRecord(type: RecordType, value: number): string {
+export function formatRecord(type: RecordType, value: number, unit: WeightUnit): string {
   if (type === 'max_reps') return `${value}`;
   if (type === 'max_duration') return t.valueSec(formatDecimal(value, 0));
-  return t.valueKg(formatDecimal(value, 1));
+  return formatWeight(value, unit, 1);
 }
 
 /** All-time bests of an exercise with the date they were set. */
 export function RecordsCard({ history }: { history: readonly ExerciseSession[] }) {
+  const unit = useWeightUnit();
   const records = computeRecords(toSetHistory(history));
   const shown = RECORD_TYPES.filter((type) => records[type]);
   return (
@@ -32,7 +33,7 @@ export function RecordsCard({ history }: { history: readonly ExerciseSession[] }
           <View key={type} style={styles.row}>
             <AppText style={styles.flex}>{t.recordTypes[type]}</AppText>
             <AppText testID={`record-${type}`} variant="muted">
-              {t.recordValue(formatRecord(type, r.value), formatDisplayDate(r.date))}
+              {t.recordValue(formatRecord(type, r.value, unit), formatDisplayDate(r.date))}
             </AppText>
           </View>
         );
@@ -50,6 +51,7 @@ export function RecentSessionsCard({
   limit?: number;
 }) {
   const { colors } = useTheme();
+  const unit = useWeightUnit();
   const recent = [...history].reverse().slice(0, limit);
   return (
     <Card testID="recent-card">
@@ -68,7 +70,7 @@ export function RecentSessionsCard({
         >
           <AppText variant="caption">{formatDayLong(h.date)}</AppText>
           <AppText variant="muted">
-            {h.sets.map((s) => formatPrevious(s, h.trackingType) ?? '—').join(', ')}
+            {h.sets.map((s) => formatPrevious(s, h.trackingType, unit) ?? '—').join(', ')}
           </AppText>
         </Pressable>
       ))}

@@ -3,8 +3,9 @@ import { ActivityIndicator } from 'react-native';
 
 import { useDatabaseReady } from '@/data/hooks/useDatabaseReady';
 import { useProfile } from '@/data/hooks/useProfile';
+import { useSetting } from '@/data/hooks/useSetting';
 import { pl } from '@/i18n/pl';
-import { AppText, Screen, useTheme } from '@/ui';
+import { AppText, Screen, ThemeSchemeContext, useTheme } from '@/ui';
 
 function Loading() {
   const { colors } = useTheme();
@@ -30,8 +31,18 @@ export default function RootLayout() {
   const { ready, error } = useDatabaseReady();
   if (error) return <ErrorScreen title={pl.db.migrationError} error={error} />;
   if (!ready) return <Loading />;
-  // Mounted only after migrations, so profile queries never hit missing tables.
-  return <AppStack />;
+  // Mounted only after migrations, so profile/settings queries never hit missing tables.
+  return <ThemedApp />;
+}
+
+/** Applies the theme setting (system = follow the OS) to every screen below. */
+function ThemedApp() {
+  const theme = useSetting('theme', 'system');
+  return (
+    <ThemeSchemeContext.Provider value={theme === 'system' ? null : theme}>
+      <AppStack />
+    </ThemeSchemeContext.Provider>
+  );
 }
 
 function AppStack() {

@@ -4,28 +4,29 @@ import { ActivityIndicator } from 'react-native';
 
 import { useExerciseHistory } from '@/data/hooks/useAnalytics';
 import { useExercise } from '@/data/hooks/useExercises';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import {
   progressMetrics,
   progressSeries,
   type ExerciseSession,
   type ProgressMetric,
 } from '@/domain/analytics';
-import { formatDecimal } from '@/domain/units';
+import { formatDecimal, type WeightUnit } from '@/domain/units';
 import { pl } from '@/i18n/pl';
 import { AppText, EmptyState, Screen, SegmentedControl, useTheme } from '@/ui';
 
 import { LineChartCard } from './charts/LineChartCard';
 import { RecentSessionsCard, RecordsCard } from './ExerciseHistoryCards';
-import { fmtKg } from './format';
+import { weightFormatter } from './format';
 
 const t = pl.analytics;
 
-const formatFor = (metric: ProgressMetric) => (v: number) =>
+const formatFor = (metric: ProgressMetric, unit: WeightUnit) => (v: number) =>
   metric === 'reps'
     ? formatDecimal(v, 0)
     : metric === 'duration'
       ? t.valueSec(formatDecimal(v, 0))
-      : fmtKg(v);
+      : weightFormatter(unit)(v);
 
 /** Progress of one exercise: metric switch, chart, records, recent sessions. */
 export function ExerciseProgress({ id }: { id: string }) {
@@ -53,6 +54,7 @@ export function ExerciseProgress({ id }: { id: string }) {
 
 function ProgressBody({ name, history }: { name: string; history: ExerciseSession[] }) {
   const metrics = progressMetrics(history);
+  const unit = useWeightUnit();
   const [chosen, setChosen] = useState<ProgressMetric | null>(null);
   const metric = chosen && metrics.includes(chosen) ? chosen : metrics[0]!;
   const bwWithoutWeight = history[0]?.trackingType === 'bodyweight_reps' && metrics[0] === 'reps';
@@ -76,7 +78,7 @@ function ProgressBody({ name, history }: { name: string; history: ExerciseSessio
           <LineChartCard
             testID="progress-chart"
             points={progressSeries(history, metric)}
-            formatValue={formatFor(metric)}
+            formatValue={formatFor(metric, unit)}
           />
         </>
       )}

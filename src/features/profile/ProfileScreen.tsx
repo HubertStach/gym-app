@@ -7,6 +7,7 @@ import { bmi } from '@/domain/bodyMetrics';
 import { ageOn, formatDayLong, toDateKey } from '@/domain/dates';
 import { formatDecimal } from '@/domain/units';
 import { formatMeasurementDetails, formatMeasurementWeight } from '@/features/body/format';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { pl } from '@/i18n/pl';
 import { AppText, Button, Card, ListItem, Screen, useTheme } from '@/ui';
 
@@ -14,6 +15,7 @@ const t = pl.profileScreen;
 
 export function ProfileScreen() {
   const { colors } = useTheme();
+  const unit = useWeightUnit();
   const profile = useProfile();
   const latest = useLatestMeasurement();
   const latestWeight = useLatestWeight();
@@ -61,7 +63,7 @@ export function ProfileScreen() {
         {m ? (
           <>
             <AppText variant="muted">{formatDayLong(m.date)}</AppText>
-            <AppText testID="profile-latest-weight">{formatMeasurementWeight(m)}</AppText>
+            <AppText testID="profile-latest-weight">{formatMeasurementWeight(m, unit)}</AppText>
             {formatMeasurementDetails(m) ? (
               <AppText variant="muted">{formatMeasurementDetails(m)}</AppText>
             ) : null}

@@ -6,8 +6,10 @@ import {
   type LastPerformance,
   type SessionExerciseFull,
 } from '@/data/repositories/sessionRepo';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { runRepo } from '@/data/run';
 import type { SetEntry, TrackingType } from '@/data/types';
+import type { WeightUnit } from '@/domain/units';
 import { formatRepsRange } from '@/features/plans/format';
 import { pl } from '@/i18n/pl';
 import {
@@ -26,13 +28,13 @@ import { SET_ROW_COLUMNS, SetRow } from './SetRow';
 
 const t = pl.workout;
 
-function columns(type: TrackingType): string[] {
+function columns(type: TrackingType, unit: WeightUnit): string[] {
   const c = t.columns;
   switch (type) {
     case 'weight_reps':
-      return [c.kg, c.reps];
+      return [c.weight(unit), c.reps];
     case 'bodyweight_reps':
-      return [c.extraKg, c.reps];
+      return [c.extraWeight(unit), c.reps];
     case 'duration':
       return [c.durationSec];
     case 'distance_duration':
@@ -49,6 +51,7 @@ type Props = {
 /** Set table with column headers for the exercise's tracking type. */
 export function SetTable({ exercise, previous, onSetCompleted }: Props) {
   const type = exercise.exercise.trackingType;
+  const unit = useWeightUnit();
   const last = previous?.sets ?? [];
   return (
     <View>
@@ -59,7 +62,7 @@ export function SetTable({ exercise, previous, onSetCompleted }: Props) {
         <AppText variant="caption" style={styles.prevCol}>
           {t.columns.previous}
         </AppText>
-        {columns(type).map((c) => (
+        {columns(type, unit).map((c) => (
           <AppText key={c} variant="caption" style={styles.col}>
             {c}
           </AppText>

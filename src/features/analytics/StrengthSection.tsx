@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { WorkingSetRow } from '@/data/repositories/analyticsRepo';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { analyticsRepo } from '@/data/repositories/analyticsRepo';
 import { metricSeries, seriesChangePct, strengthMetric } from '@/domain/analytics';
 import { pl } from '@/i18n/pl';
@@ -15,6 +16,7 @@ const t = pl.analytics;
 /** Exercises done in the range with their main metric trend; tap → exercise progress. */
 export function StrengthSection({ rows }: { rows: readonly WorkingSetRow[] }) {
   const { colors } = useTheme();
+  const unit = useWeightUnit();
   if (rows.length === 0) {
     return <EmptyState icon="arm-flex-outline" title={t.emptyTitle} message={t.emptyWorkout} />;
   }
@@ -46,7 +48,7 @@ export function StrengthSection({ rows }: { rows: readonly WorkingSetRow[] }) {
               <AppText variant="caption">
                 {[
                   t.sessions(e.sessionCount),
-                  last ? `${metricLabel[metric]} ${formatMetric(metric, last.value)}` : null,
+                  last ? `${metricLabel[metric]} ${formatMetric(metric, last.value, unit)}` : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}

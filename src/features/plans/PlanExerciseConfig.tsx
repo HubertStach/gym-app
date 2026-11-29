@@ -5,6 +5,7 @@ import { ZodError } from 'zod';
 
 import { usePlanExercise, type PlanExerciseDetail } from '@/data/hooks/usePlans';
 import { planRepo, type PlanExercisePatch } from '@/data/repositories/planRepo';
+import { useWeightUnit } from '@/data/hooks/useSetting';
 import { runRepo } from '@/data/run';
 import { pl } from '@/i18n/pl';
 import {
@@ -17,6 +18,7 @@ import {
   TextField,
   useDebouncedCommit,
   useTheme,
+  WeightField,
 } from '@/ui';
 
 import { formatRest } from './format';
@@ -51,6 +53,7 @@ export function PlanExerciseConfig({ id }: { id: string }) {
 /** Every change is written at once (text: debounced); invalid values show an error and are not saved. */
 function ConfigForm({ pe }: { pe: PlanExerciseDetail }) {
   const type = pe.exercise.trackingType;
+  const unit = useWeightUnit();
   const hasReps = type === 'weight_reps' || type === 'bodyweight_reps';
   const [errors, setErrors] = useState<FieldErrors>({});
   // Rejected values stay in their fields and are retried with the next change, so
@@ -132,13 +135,14 @@ function ConfigForm({ pe }: { pe: PlanExerciseDetail }) {
       ) : null}
 
       {hasReps ? (
-        <NumberField
+        <WeightField
           testID="config-weight"
-          label={type === 'bodyweight_reps' ? t.extraWeight : t.weight}
+          label={type === 'bodyweight_reps' ? t.extraWeight(unit) : t.weight(unit)}
           placeholder={t.optional}
-          value={pe.targetWeightKg}
+          unit={unit}
+          valueKg={pe.targetWeightKg}
           allowNegative={type === 'bodyweight_reps'}
-          onChangeValue={(v) => save({ targetWeightKg: v })}
+          onChangeKg={(v) => save({ targetWeightKg: v })}
           error={errors.targetWeightKg}
         />
       ) : null}

@@ -2,6 +2,7 @@ import { getTableName, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 
 import * as schema from '../schema';
+import { runSeed } from '../seed/runSeed';
 import type { AppDb } from '../types';
 
 /** Parents before children: insert in this order, delete in reverse (FK order). */
@@ -113,7 +114,15 @@ export function importAll(db: AppDb, backup: BackupFile): void {
   }
 }
 
+/** Deletes ALL user data and restores the built-in catalog (fresh install state). */
+export function deleteAll(db: AppDb, now: Date = new Date()): void {
+  db.transaction((tx) => {
+    for (const table of [...TABLES].reverse()) tx.run(sql`delete from ${sql.identifier(table)}`);
+    runSeed(tx, now);
+  });
+}
+
 /** "gymapp-backup-2026-11-29.json" */
 export const backupFileName = (dateKey: string) => `gymapp-backup-${dateKey}.json`;
 
-export const backupService = { exportAll, parseBackup, importAll, backupFileName };
+export const backupService = { exportAll, parseBackup, importAll, deleteAll, backupFileName };
