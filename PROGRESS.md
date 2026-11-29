@@ -164,7 +164,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - Kontroler + hook + ustawienia; usunięty alert przerwy z `expo-notifications`; testy (kontroler, `buildLiveContent`, hook, ustawienia). [ ] test ręczny: pełny trening z zablokowanym telefonem między seriami (patrz testy ręczne V2.2–V2.4).
 
 ## FAZA V3 — Widżet
-- [ ] V3.1 Instalacja i widżet „hello”
+- [x] V3.1 Instalacja i widżet „hello”
+  - Plugin, `index.ts`, handler (`src/features/widget`), prebuild OK. **Niezbudowane/niesprawdzone na urządzeniu.** [ ] test ręczny: oba widżety da się dodać na ekran główny i pokazują tekst testowy.
 - [ ] V3.2 Snapshot danych widżetu
 - [ ] V3.3 Wygląd widżetów i deep linki
 

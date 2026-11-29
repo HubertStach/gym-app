@@ -425,3 +425,12 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Usunięto z v1 (T8.3a): `scheduleRestEnd/cancelRestEnd/REST_ID`, kanał `rest`, ustawienie `restAlerts` i jego teksty (przypomnienia T8.3b zostają). Nowe ustawienia: `liveNotificationEnabled` (domyślnie włączone), `liveNotificationAsked`.
 - Zgoda na powiadomienia: przy pierwszym treningu `Alert` z wyjaśnieniem → `ensurePermission()` (raz; przełącznik w ustawieniach pyta ponownie). Na Androidzie 16+ wiersz „Live Update” w ustawieniach pojawia się, gdy `canPostPromoted()` = false.
 - Testu `hide` po `discard` w komponencie nie ma — `useLiveQuery` w Jest nie powiadamia o zmianach; zakończenie sesji → `hide` pokryte testem kontrolera.
+
+## 2026-11-29 — V3.1 Widżety: biblioteka i widżet „hello”
+
+- `react-native-android-widget` 0.26.0 (peer `expo >= 54`, zgodna z SDK 58); plan B (`expo-widgets`) niepotrzebny. Config plugin w `app.json`: `TodayWidget` (2×2) i `WeekWidget` (4×2), `updatePeriodMillis` 1 800 000 (plugin i tak wymusza ≥ 30 min), opisy PL, zmiana rozmiaru w obu osiach. Prebuild generuje klasy `.widget.*`, receivery i XML-e providerów.
+- Wejście: `index.ts` (`expo-router/entry` + `registerWidgetTaskHandler`), `"main": "index.ts"`.
+- Task handler zwraca `{ light, dark }` — launcher wybiera wariant wg motywu systemu (lepiej niż „ciemny domyślnie” z planu); kolory z `palette` przez `widgetColors()` (typ `#${string}` wymagany przez bibliotekę).
+- `previewImage` pominięty na tym etapie (brak grafik; system pokaże układ początkowy) — do dodania razem z wyglądem w V3.3.
+- Brak `try/catch` w handlerze V3.1 (jedyny render to statyczny tekst); obsługa błędów i widok „Otwórz GymApp” dochodzi w V3.2/V3.3, gdy handler zacznie czytać plik snapshotu.
+- Ikona aplikacji (`scripts/make-icons.py`) nadal ma niebieski placeholder — do wymiany osobno.

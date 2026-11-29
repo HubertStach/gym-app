@@ -625,6 +625,10 @@ export const pl = {
     finish: 'Zaczynamy',
     saveError: 'Nie udało się zapisać profilu',
   },
+  widget: {
+    title: 'GymApp',
+    hello: (name: string) => `Widżet ${name} działa`,
+  },
   muscleMap: {
     label: (parts: string) => `Mapa mięśni: ${parts}`,
     labelEmpty: 'Mapa mięśni: brak podświetlonych partii',
