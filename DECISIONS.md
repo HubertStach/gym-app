@@ -195,3 +195,11 @@ Szablon wpisu:
 - Nowy rekord = **ściśle** lepszy od historii sprzed tej sesji (sesje rozpoczęte wcześniej). Pierwsze wykonanie ćwiczenia nie daje rekordów (nie ma czego pobić).
 - e1RM liczony też powyżej 12 powtórzeń (`isReliable1RM` do oznaczenia w UI analityki).
 - Podsumowanie: liczby serii/powtórzeń/objętość tylko z ukończonych serii roboczych; porównanie z poprzednią zakończoną sesją tego samego planu.
+
+## 2026-11-29 — T5.5 Start treningu i wznawianie
+
+- `startWorkout(planId|null)` to zwykła funkcja (nie potrzebuje stanu Reacta), plik nazwany jak w planie. Przy `SessionInProgressError` Alert: Anuluj / Odrzuć i zacznij nowy / Wznów (3 przyciski — limit Androida).
+- Start nowego treningu zeruje timer przerwy.
+- Tymczasowe „Dziś”: baner + lista planów z „Rozpocznij” + „Pusty trening” (link do galerii UI w `__DEV__` zostaje). Pełna wersja w T6.4.
+- Karta planu: ikona ▶ „Rozpocznij” (ukryta dla zarchiwizowanych).
+- Test `smoke` z T0.2 sprawdza teraz nowy ekran „Dziś” (z bazą testową).

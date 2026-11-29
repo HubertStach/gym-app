@@ -6,6 +6,7 @@ import { usePlanList } from '@/data/hooks/usePlans';
 import { planRepo, type PlanSummary } from '@/data/repositories/planRepo';
 import { runRepo } from '@/data/run';
 import { formatDisplayDate } from '@/domain/dates';
+import { startWorkout } from '@/features/workout/useStartWorkout';
 import { pl } from '@/i18n/pl';
 import {
   actionMenu,
@@ -130,6 +131,15 @@ function PlanCard({ plan }: { plan: PlanSummary }) {
           <AppText variant="heading" numberOfLines={1} style={styles.flex}>
             {plan.name}
           </AppText>
+          {plan.isArchived ? null : (
+            <IconButton
+              testID={`plan-start-${plan.id}`}
+              icon="play-circle-outline"
+              color={colors.primary}
+              accessibilityLabel={pl.today.startPlan(plan.name)}
+              onPress={() => startWorkout(plan.id)}
+            />
+          )}
           <IconButton
             testID={`plan-menu-${plan.id}`}
             icon="dots-vertical"
