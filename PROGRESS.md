@@ -146,7 +146,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `src/domain/muscleMap.ts` + testy (pokrycie wszystkich grup z seeda). Odstępstwa: DECISIONS.md.
 - [x] V1.2 Komponent `MuscleMap`
   - `src/ui/MuscleMap.tsx` (`MuscleMap`, `MuscleLegend`, `genderForSex`), galeria w `/dev-ui`. Test dotknięcia na zamockowanej bibliotece (ścieżki SVG gubią handlery w Jest). [ ] test ręczny: mapa w galerii w obu motywach.
-- [ ] V1.3 Mapa w szczegółach ćwiczenia
+- [x] V1.3 Mapa w szczegółach ćwiczenia
+  - Mapa + legenda + zaznaczanie chipów po dotknięciu, tekst dla partii bez mapy; mini-mapa na liście pominięta (DECISIONS.md). [ ] test ręczny: dotknięcie partii na telefonie.
 - [ ] V1.4 Mapa w analityce, podsumowaniu i edytorze planu
 
 ## FAZA V2 — Timer przerwy na ekranie blokady

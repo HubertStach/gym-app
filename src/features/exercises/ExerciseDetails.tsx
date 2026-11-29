@@ -1,13 +1,33 @@
 import { router, Stack } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import { useExerciseHistory } from '@/data/hooks/useAnalytics';
 import { useExercise, useExerciseUsage } from '@/data/hooks/useExercises';
+import { useProfile } from '@/data/hooks/useProfile';
 import { exerciseRepo, type ExerciseWithMuscles } from '@/data/repositories/exerciseRepo';
 import { runRepo } from '@/data/run';
 import { RecentSessionsCard, RecordsCard } from '@/features/analytics/ExerciseHistoryCards';
+import {
+  exerciseMapData,
+  MUSCLE_TO_SLUGS,
+  slugToMuscleGroups,
+  type Slug,
+} from '@/domain/muscleMap';
 import { pl } from '@/i18n/pl';
-import { AppText, Button, Card, Chip, confirmDialog, Screen, spacing, useTheme } from '@/ui';
+import {
+  AppText,
+  Button,
+  Card,
+  Chip,
+  confirmDialog,
+  genderForSex,
+  MuscleLegend,
+  MuscleMap,
+  Screen,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 const t = pl.exercises;
 
@@ -16,6 +36,9 @@ export function ExerciseDetails({ id }: { id: string }) {
   const { data: exercise, isLoading, error } = useExercise(id);
   const usage = useExerciseUsage(id);
   const history = useExerciseHistory(id);
+  const profile = useProfile();
+  const [selectedSlug, setSelectedSlug] = useState<Slug | null>(null);
+  const mapData = useMemo(() => exerciseMapData(exercise?.muscles ?? []), [exercise]);
 
   if (isLoading) {
     return (
@@ -32,6 +55,10 @@ export function ExerciseDetails({ id }: { id: string }) {
     );
   }
 
+  const highlighted = new Set(selectedSlug ? slugToMuscleGroups(selectedSlug) : []);
+  const unmapped = exercise.muscles.filter(
+    (m) => !(MUSCLE_TO_SLUGS as Record<string, readonly string[]>)[m.muscleGroupId]?.length,
+  );
   const primary = exercise.muscles.filter((m) => m.role === 'primary');
   const secondary = exercise.muscles.filter((m) => m.role === 'secondary');
 
@@ -72,8 +99,23 @@ export function ExerciseDetails({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <MuscleSection title={t.primary} muscles={primary} />
-        <MuscleSection title={t.secondary} muscles={secondary} />
+        <View style={styles.map}>
+          <MuscleMap
+            testID="exercise-muscle-map"
+            mode="exercise"
+            data={mapData}
+            gender={genderForSex(profile.data?.sex)}
+            onMusclePress={(slug) => setSelectedSlug((s) => (s === slug ? null : slug))}
+          />
+          <MuscleLegend mode="exercise" />
+        </View>
+        <MuscleSection title={t.primary} muscles={primary} highlighted={highlighted} />
+        <MuscleSection title={t.secondary} muscles={secondary} highlighted={highlighted} />
+        {unmapped.length ? (
+          <AppText variant="caption" testID="exercise-not-on-map">
+            {t.notOnMap(unmapped.map((m) => m.namePl).join(', '))}
+          </AppText>
+        ) : null}
       </Card>
 
       <Card>
@@ -100,9 +142,11 @@ export function ExerciseDetails({ id }: { id: string }) {
 function MuscleSection({
   title,
   muscles,
+  highlighted,
 }: {
   title: string;
   muscles: ExerciseWithMuscles['muscles'];
+  highlighted: ReadonlySet<string>;
 }) {
   return (
     <View style={styles.section}>
@@ -110,7 +154,11 @@ function MuscleSection({
       {muscles.length ? (
         <View style={styles.chips}>
           {muscles.map((m) => (
-            <Chip key={m.muscleGroupId} label={m.namePl} />
+            <Chip
+              key={m.muscleGroupId}
+              label={m.namePl}
+              selected={highlighted.has(m.muscleGroupId)}
+            />
           ))}
         </View>
       ) : (
@@ -150,6 +198,7 @@ function Actions({ exercise, onDelete }: { exercise: ExerciseWithMuscles; onDele
 }
 
 const styles = StyleSheet.create({
+  map: { gap: spacing.sm, alignItems: 'center' },
   section: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

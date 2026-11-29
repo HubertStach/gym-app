@@ -1,5 +1,6 @@
 import type { Slug } from 'react-native-body-highlighter';
 
+export type { Slug };
 export type MuscleGroupId = string;
 export type MapEntry = { slug: Slug; intensity: number };
 

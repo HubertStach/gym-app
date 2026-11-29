@@ -367,3 +367,9 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - `react-native-body-highlighter` 3.2.0 zainstalowana przez `npm i` (`npx expo install` zawodzi na tym Windows — jak w T0.2). Jej `Slug` nie ma `abductors` → `abductors: []` (brak reprezentacji na mapie; widoczny tylko na liście tekstowej).
 - Intensywność w trybie `exercise` (V1.2: `colors = [heatScale[1], primary]`, indeks = intensity − 1): **secondary = 1, primary = 2** (stałe `EXERCISE_SECONDARY/PRIMARY`). PLAN-v2 mówił „secondary = poziom 2”, ale to odnosiło się do koloru `heatScale[1]`, czyli pierwszego elementu tablicy.
 - `MUSCLE_TO_SLUGS` jest typowane `satisfies Record<…, Slug[]>` (błąd kompilacji dla nieistniejącego slugu) + test runtime na assetach biblioteki.
+
+## 2026-11-29 — V1.3 Mini-mapa w wierszu listy ćwiczeń pominięta
+
+- Plan: mini-mapa (`size="sm"`) w wierszu listy tylko przy ≥ 55 fps w profilerze na długiej liście.
+- Decyzja: pominięta. Powód: pomiaru na urządzeniu nie da się wykonać w tym środowisku, a ~30 ścieżek SVG × 20+ wierszy to realne ryzyko dla płynności listy. Do ponownej oceny po teście na telefonie.
+- Mapa w szczegółach ćwiczenia: dotknięcie partii zaznacza pasujące chipy (ponowne dotknięcie — odznacza); grupy bez reprezentacji (Kondycja, Odwodziciele) wymienione tekstem pod chipami.

@@ -138,6 +138,7 @@ export const pl = {
     primary: 'Partie główne',
     secondary: 'Partie pomocnicze',
     noSecondary: 'Brak',
+    notOnMap: (names: string) => `Bez reprezentacji na mapie: ${names}`,
     name: 'Nazwa',
     notes: 'Notatki',
     noNotes: 'Brak notatek',
