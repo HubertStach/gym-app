@@ -142,4 +142,26 @@ npx eas-cli@latest build --profile preview --platform android
 
 Po zakończeniu EAS pokaże link/QR do pobrania APK. Development build: `--profile development`, potem `npm start`.
 
+Lokalnie (bez EAS, wymaga Android SDK i JDK 17+): `npx expo run:android --variant release` buduje i instaluje
+wersję wydaniową na podłączonym telefonie.
+
+## Instalacja i aktualizacja bez utraty danych
+
+Dane (baza SQLite) leżą w pamięci aplikacji. Android zachowuje je przy aktualizacji, **jeśli nowy APK ma ten sam
+`android.package` (`com.hubertstach.gymapp`) i jest podpisany tym samym kluczem** co zainstalowana wersja.
+Inaczej system każe najpierw odinstalować aplikację — a to kasuje dane.
+
+1. **Przed aktualizacją zrób kopię:** Profil → Ustawienia → Kopia zapasowa → eksport JSON, i zapisz plik poza telefonem.
+   W GymApp 2.0 zmienił się schemat bazy, więc kopie z wersji 1.x nie wczytają się do 2.0 — po aktualizacji zrób nową.
+2. **Klucz podpisu:** EAS przechowuje keystore sam (`npx eas-cli@latest credentials` pokazuje go i pozwala pobrać kopię).
+   Przy buildzie lokalnym trzymaj keystore **poza repozytorium** (`*.jks` jest w `.gitignore`) i zrób jego kopię — bez niego
+   nie zaktualizujesz aplikacji.
+3. **Build:** `npx eas-cli@latest build --profile preview --platform android`, pobierz APK z linku EAS na telefon i otwórz go
+   (zezwól na instalację z tego źródła). Android zainstaluje się „na wierzch” i zachowa dane.
+4. **Po instalacji sprawdź:** ekran „Dziś” i historia są na miejscu, aplikacja prosi o zgodę na powiadomienia przy pierwszym
+   treningu (timer na ekranie blokady), widżety dodaj od nowa, jeśli system je usunął.
+
+Numer wersji: `expo.version` w `app.json` (widoczny w Ustawieniach); numer builda podbija EAS (`autoIncrement` w profilu
+`production`).
+
 Ikona i splash: placeholder (sztanga) w `assets/icon.svg`; PNG generuje `python scripts/make-icons.py assets/images`.

@@ -190,4 +190,5 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
 ## FAZA V5 — Domknięcie
 - [x] V5.1 Regresja i E2E
   - Pokrycie domeny 99,7 %, superserie w szczegółach sesji, test wykluczenia rozgrzewki z analityki, Maestro 06–08 (**nieuruchomione**), README. Odstępstwa: DECISIONS.md. [ ] test ręczny: przegląd ekranów v1 w trybie ciemnym; uruchom `maestro test maestro/` na emulatorze.
-- [ ] V5.2 Build APK i instalacja
+- [x] V5.2 Build APK i instalacja
+  - Wersja 2.0.0, README (budowanie, aktualizacja bez utraty danych, keystore, backup). **APK do zbudowania przez Ciebie** (`npx eas-cli@latest build --profile preview --platform android`). [ ] test ręczny: pełna lista z PLAN-v2 V5.2 (widżety, timer na zablokowanym ekranie, akcje +15/Pomiń, mapy mięśni, superseria, szablon PPL, progresja, talerze, brak niebieskiego).

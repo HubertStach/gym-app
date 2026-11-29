@@ -517,3 +517,8 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Maestro `06_superset`, `07_template`, `08_progression` dopisane do `config.yaml`; **nie uruchamiane** (brak emulatora). Zakładają stan po 01–05 (plan „Push” z wyciskaniem i dipami); `08` najpierw rozdziela superserię z `06`. Wiersze o tym samym `id` w dwóch kartach (np. `set-0-check` dipów) wybierane przez `index: 1`.
 - Przegląd kolorów v1: literały hex tylko w `theme.ts` i celowych testach; nakładka `Sheet` to `rgba` (nie jest kolorem motywu). Wygląd w trybie ciemnym i długie nazwy w widżecie wymagają sprawdzenia na telefonie.
 - README: sekcja „Funkcje wymagające telefonu” (timer na ekranie blokady, uprawnienia, Live Update, bateria, widżety, deep linki).
+
+## 2026-11-29 — V5.2 Build APK i instalacja
+
+- Wersja aplikacji `2.0.0` (`app.json`). Profil `preview` (APK) bez zmian; opis budowania i aktualizacji bez utraty danych w README (ten sam `android.package`, ten sam klucz podpisu, kopia zapasowa przed instalacją, kopie z wersji 1.x się nie wczytają — schemat bazy zmienił się w V0.3/V4.1).
+- **Build nie został uruchomiony** (wymaga konta Expo i `eas init` — wykonuje człowiek). W środowisku agenta brak Android SDK, więc nie powstał też build lokalny; Kotlin z V2 nadal nie był kompilowany.
