@@ -24,6 +24,8 @@ export type Settings = {
   plateInventory: PlateStock[];
   /** Progression step per equipment (an exercise can override it). Partial = defaults fill in. */
   defaultIncrements: Partial<Record<Equipment, number>>;
+  /** Stagnation hints snoozed per exercise id: the first day they may reappear (YYYY-MM-DD). */
+  stagnationDismissed: Record<string, string>;
   /** Write the progression suggestion into the sets at the start of a workout. */
   progressionAutoFill: boolean;
   /** Reminder on training days at `reminderTime` ("HH:mm"). */

@@ -184,7 +184,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `superset.ts` (normalizacja, etykiety, `nextStepAfterSet`, `nextWorkingSet`), repo (join/split/normalizacja w planie i sesji), edytor planu (zaznaczanie), trening (ramka, rundy, przerwa, fokus), powiadomienie rundami. Odstępstwa: DECISIONS.md. [ ] test ręczny: superseria w treningu (fokus klawiatury po ✓).
 - [x] V4.6 Szablony programów
   - `programs.ts`, `templateRepo.applyTemplate` (testy: liczby planów/ćwiczeń, rotacja, konflikty nazw, pominięte, rollback), kreator + wejście z listy planów. Odstępstwa: DECISIONS.md.
-- [ ] V4.7 Wykrywanie stagnacji
+- [x] V4.7 Wykrywanie stagnacji
+  - `stagnation.ts` + testy (szum < 1 %, za mało sesji/dni, porzucone ćwiczenie, wiele ćwiczeń → deload), `useStagnation`, karta w "Dziś" z usypianiem, odznaka i linia w analityce, chip w treningu. Odstępstwa: DECISIONS.md.
 
 ## FAZA V5 — Domknięcie
 - [ ] V5.1 Regresja i E2E

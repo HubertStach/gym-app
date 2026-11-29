@@ -8,9 +8,13 @@ import { useWeightUnit } from '@/data/hooks/useSetting';
 import {
   progressMetrics,
   progressSeries,
+  metricSeries,
+  strengthMetric,
   type ExerciseSession,
   type ProgressMetric,
 } from '@/domain/analytics';
+import { formatDisplayDate, toDateKey } from '@/domain/dates';
+import { detectStagnation } from '@/domain/stagnation';
 import { formatDecimal, type WeightUnit } from '@/domain/units';
 import { pl } from '@/i18n/pl';
 import { AppText, EmptyState, Screen, SegmentedControl, useTheme } from '@/ui';
@@ -53,10 +57,15 @@ export function ExerciseProgress({ id }: { id: string }) {
 }
 
 function ProgressBody({ name, history }: { name: string; history: ExerciseSession[] }) {
+  const { colors } = useTheme();
   const metrics = progressMetrics(history);
   const unit = useWeightUnit();
   const [chosen, setChosen] = useState<ProgressMetric | null>(null);
   const metric = chosen && metrics.includes(chosen) ? chosen : metrics[0]!;
+  const stagnation = detectStagnation(
+    metricSeries(history, strengthMetric(history)),
+    toDateKey(new Date()),
+  );
   const bwWithoutWeight = history[0]?.trackingType === 'bodyweight_reps' && metrics[0] === 'reps';
 
   return (
@@ -74,11 +83,17 @@ function ProgressBody({ name, history }: { name: string; history: ExerciseSessio
               onChange={setChosen}
             />
           ) : null}
+          {stagnation.stagnant ? (
+            <AppText testID="progress-stagnation" style={{ color: colors.warning }}>
+              {pl.stagnation.since(formatDisplayDate(stagnation.bestDate))}
+            </AppText>
+          ) : null}
           {bwWithoutWeight ? <AppText variant="caption">{t.noBodyweightHint}</AppText> : null}
           <LineChartCard
             testID="progress-chart"
             points={progressSeries(history, metric)}
             formatValue={formatFor(metric, unit)}
+            markerDate={stagnation.stagnant ? stagnation.bestDate : undefined}
           />
         </>
       )}

@@ -99,3 +99,58 @@ export function seedHistory(
   });
   return sessionIds;
 }
+
+/**
+ * Finished sessions of ONE exercise on the given dates, each one set of `weight × reps`
+ * (e.g. a flat history to test stagnation). Returns the session ids.
+ */
+export function seedExerciseSessions(
+  db: AppDb,
+  exerciseKey: string,
+  sessions: readonly (readonly [date: string, weightKg: number, reps: number])[],
+): string[] {
+  const exerciseId = exId(db, exerciseKey);
+  return sessions.map(([date, weightKg, reps]) => {
+    const id = newId();
+    const seId = newId();
+    const start = fromDateKey(date);
+    start.setHours(18);
+    db.insert(workoutSessions)
+      .values({
+        id,
+        date,
+        startedAt: start,
+        finishedAt: new Date(start.getTime() + 3_600_000),
+        bodyweightKg: 80,
+      })
+      .run();
+    db.insert(sessionExercises)
+      .values({ id: seId, sessionId: id, exerciseId, sortOrder: 0, restSec: 120 })
+      .run();
+    db.insert(setEntries)
+      .values({
+        id: newId(),
+        sessionExerciseId: seId,
+        setIndex: 0,
+        kind: 'working',
+        weightKg,
+        reps,
+        durationSec: null,
+        isCompleted: true,
+        completedAt: start,
+      })
+      .run();
+    return id;
+  });
+}
+
+/** Bench press: a best on `bestDate`, then four flat weekly sessions → stagnant on 2.12.2026. */
+export function seedStagnantBench(db: AppDb, bestDate = '2026-10-20') {
+  return seedExerciseSessions(db, 'bench_press', [
+    [bestDate, 110, 5],
+    ['2026-11-10', 100, 5],
+    ['2026-11-17', 100, 5],
+    ['2026-11-24', 100, 5],
+    ['2026-11-30', 100, 5],
+  ]);
+}

@@ -18,6 +18,7 @@ import {
 import { formatWeight } from '@/domain/units';
 import { dayDots } from '@/features/calendar/dots';
 import { ResumeBanner } from '@/features/workout/ResumeBanner';
+import { StagnationCard } from './StagnationCard';
 import { formatElapsed } from '@/features/workout/format';
 import { startWorkout } from '@/features/workout/useStartWorkout';
 import { pl } from '@/i18n/pl';
@@ -134,6 +135,8 @@ export function TodayScreen() {
           {t.weekProgress(weekDone, weekPlanned)}
         </AppText>
       </Card>
+
+      <StagnationCard />
 
       <Card>
         <AppText variant="heading">{t.upcoming}</AppText>

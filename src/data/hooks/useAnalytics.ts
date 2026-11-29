@@ -2,13 +2,15 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
 import type { ExerciseSession } from '@/domain/analytics';
-import type { DateKey } from '@/domain/dates';
+import { toDateKey, type DateKey } from '@/domain/dates';
+import { findStagnant, isSnoozed, type StagnantExercise } from '@/domain/stagnation';
 
 import { db } from '../db';
 import { analyticsRepo, type WorkingSetRow } from '../repositories/analyticsRepo';
 import { exerciseRepo } from '../repositories/exerciseRepo';
 import type { WorkoutSession } from '../types';
 import { liveResult, type LiveResult } from './liveResult';
+import { useSetting } from './useSetting';
 
 /** Completed working sets of finished sessions in [from, to] (optionally one exercise). */
 export function useWorkingSets(
@@ -40,4 +42,33 @@ export function useExerciseHistory(exerciseId: string): LiveResult<ExerciseSessi
     [rows.data, exerciseId],
   );
   return { ...rows, data };
+}
+
+/**
+ * Exercises with no progress for weeks. `all` = every stagnant exercise (chips, advice);
+ * `visible` = those not snoozed on the Today screen, longest-stuck first.
+ */
+export function useStagnation(): {
+  all: StagnantExercise[];
+  visible: StagnantExercise[];
+  isLoading: boolean;
+} {
+  const rows = useWorkingSets('0000-01-01', '9999-12-31');
+  const dismissed = useSetting('stagnationDismissed', {});
+  return useMemo(() => {
+    const names = new Map(rows.data.map((r) => [r.exerciseId, r.exerciseName]));
+    const histories = new Map(
+      [...analyticsRepo.groupByExercise(rows.data)].map(([id, sessions]) => [
+        id,
+        { name: names.get(id) ?? '', sessions },
+      ]),
+    );
+    const all = findStagnant(histories, toDateKey(new Date()));
+    const today = toDateKey(new Date());
+    return {
+      all,
+      visible: all.filter((x) => !isSnoozed(dismissed[x.exerciseId], today)),
+      isLoading: rows.isLoading,
+    };
+  }, [rows.data, rows.isLoading, dismissed]);
 }

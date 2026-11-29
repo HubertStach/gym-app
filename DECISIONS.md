@@ -499,3 +499,12 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Kolory planów w szablonach: orange / teal (FBW), orange / emerald (U/L), orange / violet / emerald (PPL).
 - Kreator (`/plans/from-template`, wejście: przycisk „Z szablonu” nad listą planów): karty programów z opisem i mapą `heat` **średniego tygodnia** (serie planów × liczba dni tygodnia / liczba planów; zmienia się z wybranymi dniami), dni tygodnia (domyślne z szablonu), data startu (DD.MM.RRRR, jak w regułach), podgląd 6 najbliższych treningów (`expandSchedule` na regule roboczej), „Utwórz program”. Po utworzeniu: ostrzeżenie o pominiętych ćwiczeniach i powrót do listy.
 - Przycisk wejścia jest zawsze widoczny (także przy istniejących planach), bo szablon można dodać w każdej chwili.
+
+## 2026-11-29 — V4.7 Wykrywanie stagnacji
+
+- `detectStagnation` wg planu: ≥ 4 sesje i ≥ 21 dni od najlepszego wyniku, ostatnia sesja ≤ 14 dni temu. „Najlepszy” przesuwa się tylko, gdy nowa wartość przebija dotychczasowy o ≥ 1 % (mniejsza różnica = szum, punkt odniesienia zostaje wcześniejszy). Historia jest sortowana po dacie. `stagnationAdvice`: ≥ 3 ćwiczenia → `deload`, inaczej `variation`.
+- `findStagnant` (domena) używa tej samej metryki co wykres postępu (`strengthMetric`: e1RM / max powtórzeń / czas), sortuje od najdłużej stojącego. „Ćwiczenie z ostatnich 8 tygodni” załatwia warunek aktywności (≤ 14 dni) — dodatkowy filtr 8 tygodni byłby zbędny.
+- `useStagnation()` (data/hooks): `all` (wszystkie stagnujące — chip w treningu i dobór porady) i `visible` (bez uśpionych — karta „Dziś”). Ładuje całą historię serii roboczych (jedno zapytanie live) — przy tysiącach serii to kilka ms; paginacja nie jest potrzebna.
+- Karta „Dziś” (`StagnationCard`, kolor `warning`): max 3 pozycje „Wyciskanie — brak progresu od 6 tyg. (4 treningi)” + porada; „Ukryj na 2 tygodnie” zapisuje w `app_settings.stagnationDismissed` dzień powrotu (dziś + 14, ukryte do dnia poprzedzającego go). Przycisk usypia pokazane pozycje, więc po uśpieniu mogą wejść kolejne.
+- Analityka → ćwiczenie: odznaka „Stagnacja od <data najlepszego>” i pionowa linia (`showVerticalLine` punktu danych) w dniu ostatniego rekordu — tylko gdy ćwiczenie stoi w miejscu. Karta ćwiczenia w treningu: chip „stagnacja”.
+- Helpery testowe `seedExerciseSessions` / `seedStagnantBench` w `src/test/factories.ts`.

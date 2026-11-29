@@ -8,6 +8,7 @@ import { sessionRepo } from '@/data/repositories/sessionRepo';
 import { exercises, workoutSessions } from '@/data/schema';
 import { ExerciseDetails } from '@/features/exercises/ExerciseDetails';
 import { pl } from '@/i18n/pl';
+import { seedExerciseSessions, seedStagnantBench } from '@/test/factories';
 
 import { ExerciseProgress } from '../ExerciseProgress';
 
@@ -105,4 +106,25 @@ test('no history: empty state; exercise details link to progress and show record
     pathname: '/analytics/exercise/[id]',
     params: { id: ex('deadlift') },
   });
+});
+
+test('stagnation: badge "since" the last best; none while progressing', async () => {
+  seedStagnantBench(db); // best 20.10.2026, today (fake) 2.12.2026
+  await render(<ExerciseProgress id={ex('bench_press')} />);
+  expect(await screen.findByTestId('progress-stagnation')).toHaveTextContent(
+    pl.stagnation.since('20.10.2026'),
+  );
+});
+
+test('no stagnation badge for a progressing exercise', async () => {
+  seedExerciseSessions(db, 'bench_press', [
+    ['2026-11-03', 80, 5],
+    ['2026-11-10', 85, 5],
+    ['2026-11-17', 90, 5],
+    ['2026-11-24', 95, 5],
+    ['2026-11-30', 100, 5],
+  ]);
+  await render(<ExerciseProgress id={ex('bench_press')} />);
+  await screen.findByTestId('progress-chart');
+  expect(screen.queryByTestId('progress-stagnation')).toBeNull();
 });

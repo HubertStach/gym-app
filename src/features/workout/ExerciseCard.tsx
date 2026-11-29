@@ -18,6 +18,7 @@ import {
   AppText,
   Button,
   Card,
+  Chip,
   confirmDialog,
   IconButton,
   spacing,
@@ -102,6 +103,8 @@ type CardProps = Props & {
   suggestion?: Suggestion;
   /** "A1", "A2"… when the exercise is part of a superset. */
   supersetLabel?: string;
+  /** No progress for weeks (see domain/stagnation). */
+  stagnant?: boolean;
 };
 
 /** Runs a repo write; a failure shows an alert (live queries keep the UI in sync). */
@@ -173,6 +176,7 @@ export function ExerciseCard({
   onSwap,
   suggestion,
   supersetLabel,
+  stagnant,
 }: CardProps) {
   const name = exercise.exercise.name;
   const range = formatRepsRange(exercise.targetRepsMin, exercise.targetRepsMax);
@@ -244,6 +248,14 @@ export function ExerciseCard({
         <View style={styles.flex}>
           <AppText variant="heading">{supersetLabel ? `${supersetLabel} · ${name}` : name}</AppText>
           {range ? <AppText variant="muted">{t.repsTarget(range)}</AppText> : null}
+          {stagnant ? (
+            <View style={styles.chipRow}>
+              <Chip
+                label={pl.stagnation.chip}
+                testID={`stagnation-chip-${exercise.exercise.seedKey ?? exercise.exerciseId}`}
+              />
+            </View>
+          ) : null}
         </View>
         <IconButton
           icon="chevron-up"
@@ -322,6 +334,7 @@ const styles = StyleSheet.create({
   numCol: { width: SET_ROW_COLUMNS.num, textAlign: 'center' },
   prevCol: { width: SET_ROW_COLUMNS.prev },
   col: { flex: 1, textAlign: 'center' },
+  chipRow: { flexDirection: 'row', marginTop: spacing.xs },
   titleRow: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   addSet: { flexDirection: 'row' },

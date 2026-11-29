@@ -678,6 +678,19 @@ export const pl = {
     finish: 'Zaczynamy',
     saveError: 'Nie udało się zapisać profilu',
   },
+  stagnation: {
+    title: 'Brak progresu',
+    item: (name: string, weeks: number, sessions: number) =>
+      `${name} — brak progresu od ${weeks} tyg. (${sessions} ${plural(sessions, 'trening', 'treningi', 'treningów')})`,
+    advice: {
+      deload:
+        'Kilka ćwiczeń stoi w miejscu: rozważ tydzień rozładowania — o 10% mniej ciężaru i o około jedną trzecią mniej serii.',
+      variation: 'Zmień zakres powtórzeń lub wariant ćwiczenia.',
+    },
+    hide: 'Ukryj na 2 tygodnie',
+    since: (date: string) => `Stagnacja od ${date}`,
+    chip: 'stagnacja',
+  },
   templates: {
     title: 'Program z szablonu',
     hint: 'Wybierz gotowy program: plany, ćwiczenia i harmonogram powstaną same. Potem możesz wszystko zmienić.',

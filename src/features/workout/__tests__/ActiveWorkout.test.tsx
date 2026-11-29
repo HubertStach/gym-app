@@ -9,6 +9,7 @@ import { planRepo } from '@/data/repositories/planRepo';
 import { sessionRepo } from '@/data/repositories/sessionRepo';
 import { exercises, workoutSessions } from '@/data/schema';
 import { pl } from '@/i18n/pl';
+import { seedStagnantBench } from '@/test/factories';
 import { usePickerStore } from '@/stores/pickerStore';
 import { useWorkoutUiStore } from '@/stores/workoutUiStore';
 
@@ -337,4 +338,19 @@ describe('superset in a workout', () => {
     expect(useWorkoutUiStore.getState().restEndsAt).not.toBeNull();
     expect(requestFocus).not.toHaveBeenCalled();
   });
+});
+
+test('stagnation chip on an exercise with no progress for weeks (only that one)', async () => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 2, 12), doNotFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    seedStagnantBench(db);
+    const planId = planRepo.create(db, { name: 'Mix', color: 'red' });
+    planRepo.addExercises(db, planId, [ex('bench_press'), ex('plank')]);
+    sessionRepo.start(db, { planId, now: new Date(2026, 11, 2, 18) });
+    await renderScreen();
+    expect(await screen.findByTestId('stagnation-chip-bench_press')).toBeTruthy();
+    expect(screen.queryByTestId('stagnation-chip-plank')).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
 });

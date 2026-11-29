@@ -19,6 +19,8 @@ type Props = {
   /** Second line on the same dates (e.g. moving average). */
   secondary?: readonly ChartPoint[];
   formatValue: (value: number) => string;
+  /** A vertical line at this date (e.g. the last personal best of a stagnating exercise). */
+  markerDate?: DateKey;
   emptyText?: string;
   height?: number;
   testID?: string;
@@ -30,6 +32,7 @@ export function LineChartCard({
   points,
   secondary,
   formatValue,
+  markerDate,
   emptyText = t.emptyChart,
   height = 180,
   testID,
@@ -46,6 +49,9 @@ export function LineChartCard({
   const data = points.map((p, i) => ({
     value: p.value,
     label: i % step === 0 || i === n - 1 ? formatShort(p.date) : '',
+    ...(p.date === markerDate
+      ? { showVerticalLine: true, verticalLineColor: colors.warning, verticalLineThickness: 2 }
+      : {}),
   }));
   const byDate = new Map(secondary?.map((p) => [p.date, p.value]));
   const data2 = secondary

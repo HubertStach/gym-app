@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useStagnation } from '@/data/hooks/useAnalytics';
 import {
   useActiveSessionRow,
   useLastPerformances,
@@ -141,6 +142,7 @@ function WorkoutBody({ session }: { session: SessionFull }) {
     });
 
   const last = session.exercises.length - 1;
+  const stagnantIds = new Set(useStagnation().all.map((x) => x.exerciseId));
   const labels = supersetLabels(
     session.exercises.map((e) => ({ id: e.id, supersetGroup: e.supersetGroup })),
   );
@@ -207,6 +209,7 @@ function WorkoutBody({ session }: { session: SessionFull }) {
                 previous={previous.get(e.exerciseId)}
                 suggestion={suggestions.get(e.id)}
                 supersetLabel={labels.get(e.id)}
+                stagnant={stagnantIds.has(e.exerciseId)}
                 isFirst={e.id === session.exercises[0]!.id}
                 isLast={e.id === session.exercises[last]!.id}
                 onSwap={(x) => openPicker(x.id)}
