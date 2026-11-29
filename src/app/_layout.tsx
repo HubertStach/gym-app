@@ -4,6 +4,7 @@ import { ActivityIndicator } from 'react-native';
 import { useDatabaseReady } from '@/data/hooks/useDatabaseReady';
 import { useProfile } from '@/data/hooks/useProfile';
 import { useSetting } from '@/data/hooks/useSetting';
+import { NotificationSync } from '@/features/notifications/NotificationSync';
 import { pl } from '@/i18n/pl';
 import { AppText, Screen, ThemeSchemeContext, useTheme } from '@/ui';
 
@@ -40,6 +41,7 @@ function ThemedApp() {
   const theme = useSetting('theme', 'system');
   return (
     <ThemeSchemeContext.Provider value={theme === 'system' ? null : theme}>
+      <NotificationSync />
       <AppStack />
     </ThemeSchemeContext.Provider>
   );

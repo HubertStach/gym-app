@@ -95,7 +95,8 @@ Kolejność wg PLAN.md (sekcja 9). Notatki o odstępstwach pod zadaniem.
   - `backupService` (surowe wiersze wszystkich tabel), sekcja w nowym ekranie `settings` (reszta ustawień w T8.2), link w Profilu. Testy: round-trip przez JSON (AC), uszkodzone pliki i naruszenie FK nie zmieniają bazy (AC), UI eksportu/importu. Udostępnianie i wybór pliku na urządzeniu — do sprawdzenia na telefonie.
 - [x] T8.2 Ustawienia
   - Jednostka kg/lb w całej prezentacji i wpisywaniu (`useWeightUnit`, `WeightField`, formattery z `unit`); domyślna przerwa, pierwszy dzień tygodnia (też w kalendarzu), motyw (root layout), backup, „Usuń wszystkie dane” (podwójne potwierdzenie, przywraca katalog), wersja. Przypomnienia — w T8.3. Testy: zapis ustawień, usuwanie, AC 180 lb → 81,65 kg (seria, pomiar), cele planu w lb.
-- [ ] T8.3 Powiadomienia
+- [x] T8.3 Powiadomienia
+  - `expo-notifications` (plugin w app.json). (a) koniec przerwy na `restEndsAt` (anulowane przy skip/końcu, przy otwartej aplikacji bez banera), (b) przypomnienia w dni treningowe o wybranej godzinie na 14 dni do przodu (`reminderSchedule` w domenie). Przełączniki w Ustawieniach, zgoda dopiero przy włączeniu. Testy na mockach. **AC (powiadomienie przy zablokowanym ekranie) — do sprawdzenia na development buildzie (T8.6).**
 - [ ] T8.4 Jakość UX
 - [ ] T8.5 Scenariusze E2E
 - [ ] T8.6 Build i dystrybucja

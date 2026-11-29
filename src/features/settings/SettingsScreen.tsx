@@ -20,6 +20,7 @@ import {
 } from '@/ui';
 
 import { BackupSection } from './BackupSection';
+import { NotificationsSection } from './NotificationsSection';
 
 const t = pl.settings;
 const REST_PRESETS = [60, 90, 120, 180] as const;
@@ -116,6 +117,8 @@ export function SettingsScreen() {
           onChange={(v) => save('theme', v)}
         />
       </Card>
+
+      <NotificationsSection />
 
       <BackupSection />
 

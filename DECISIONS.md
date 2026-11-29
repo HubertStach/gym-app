@@ -290,3 +290,13 @@ Szablon wpisu:
 - „Usuń wszystkie dane”: dwa potwierdzenia → `backupService.deleteAll` (czyści wszystkie tabele i odtwarza katalog seedem); brak profilu przełącza aplikację na onboarding.
 - Wersja z `expo-constants` (`expoConfig.version`).
 - Przypomnienia dojdą do Ustawień w T8.3.
+
+## 2026-11-29 — T8.3 Powiadomienia
+
+- `expo-notifications@~58.1.10` (`npm i`, wersja z SDK) + plugin w `app.json`. Wymaga development buildu.
+- Koniec przerwy: `NotificationSync` (root layout) śledzi `restEndsAt` — każda zmiana (start/±15 s) zastępuje powiadomienie o stałym id, skip/koniec je anuluje. Zamiast anulowania „przy powrocie do aplikacji” handler na pierwszym planie nie pokazuje powiadomienia przerwy (pasek w aplikacji wibruje sam) — prościej i bez wyścigu z AppState.
+- Dostarczanie `bestEffort` (Android może lekko opóźnić). Dokładny czas wymagałby uprawnienia `SCHEDULE_EXACT_ALARM` (Android 14 domyślnie odmawia) — świadomie pominięte w MVP.
+- Przypomnienia: jedno powiadomienie na dzień treningowy (lista planów) o `reminderTime`, 14 dni do przodu, id `reminder-YYYY-MM-DD`; synchronizacja przy każdej zmianie harmonogramu/ustawień (anuluje wszystkie `reminder-*` i planuje od nowa). Domyślna godzina 17:00.
+- Ustawienia: `restAlerts`, `reminderEnabled`, `reminderTime` (domyślnie wyłączone). Zgoda proszona dopiero przy włączeniu; odmowa → przełącznik zostaje wyłączony + komunikat.
+- Kanały Android: „Timer przerwy” (HIGH, wibracja) i „Przypomnienia o treningu”.
+- Błędy API powiadomień są wyciszane — nigdy nie psują aplikacji.

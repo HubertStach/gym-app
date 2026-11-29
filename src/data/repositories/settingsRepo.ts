@@ -9,7 +9,14 @@ export type Settings = {
   weekStartsOn: 1 | 7;
   theme: 'system' | 'light' | 'dark';
   seedVersion: number;
+  /** Local notification when a rest ends while the app is in the background. */
+  restAlerts: boolean;
+  /** Reminder on training days at `reminderTime` ("HH:mm"). */
+  reminderEnabled: boolean;
+  reminderTime: string;
 };
+
+export const DEFAULT_REMINDER_TIME = '17:00';
 export type SettingKey = keyof Settings;
 
 /** Fallback for `defaultRestSec` (same as the plan_exercises column default). */
