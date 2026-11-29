@@ -36,6 +36,7 @@
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
     "react-native": "0.88.1",
+    "react-native-body-highlighter": "^3.2.0",
     "react-native-calendars": "^1.1314.0",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-gifted-charts": "^1.4.81",

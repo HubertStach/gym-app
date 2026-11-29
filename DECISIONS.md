@@ -361,3 +361,9 @@ Rozbieżności względem `PLAN.md` i założeń `PLAN-v2.md`:
 - Backup: `schemaVersion` = liczba migracji (teraz 3) — kopie z v1 (schema 2) nie wczytają się (istniejące, ścisłe porównanie). Zrób nową kopię po aktualizacji.
 - `shadowColor` (`#000000`) wyeksportowany z `theme.ts` (cienie FAB/pasek przerwy).
 - Ikona/splash (PNG, placeholder) nadal mają dawną barwę — tło splash/adaptive icon ustawione na `#0E0E10`; grafika do wymiany osobno.
+
+## 2026-11-29 — V1.1 Mapa mięśni: biblioteka i mapowanie
+
+- `react-native-body-highlighter` 3.2.0 zainstalowana przez `npm i` (`npx expo install` zawodzi na tym Windows — jak w T0.2). Jej `Slug` nie ma `abductors` → `abductors: []` (brak reprezentacji na mapie; widoczny tylko na liście tekstowej).
+- Intensywność w trybie `exercise` (V1.2: `colors = [heatScale[1], primary]`, indeks = intensity − 1): **secondary = 1, primary = 2** (stałe `EXERCISE_SECONDARY/PRIMARY`). PLAN-v2 mówił „secondary = poziom 2”, ale to odnosiło się do koloru `heatScale[1]`, czyli pierwszego elementu tablicy.
+- `MUSCLE_TO_SLUGS` jest typowane `satisfies Record<…, Slug[]>` (błąd kompilacji dla nieistniejącego slugu) + test runtime na assetach biblioteki.

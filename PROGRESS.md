@@ -142,7 +142,8 @@ Kolejność: V0.1 → V5.2. Zadania z kodem natywnym wymagają ręcznego testu n
   - `theme.ts` wg §2.1 (`palette`, `planColors`, `heatScale`, `getPlanColor`), migracja 0002 (klucze), motyw React Navigation, kalendarz, `Switch` w motywie, kursor pól, app.json. Test kontrastu (`theme.test.ts`). Odstępstwa: DECISIONS.md. [ ] test ręczny: przejrzyj taby w trybie ciemnym — nigdzie niebieskiego.
 
 ## FAZA V1 — Mapa mięśni
-- [ ] V1.1 Biblioteka i mapowanie
+- [x] V1.1 Biblioteka i mapowanie
+  - `src/domain/muscleMap.ts` + testy (pokrycie wszystkich grup z seeda). Odstępstwa: DECISIONS.md.
 - [ ] V1.2 Komponent `MuscleMap`
 - [ ] V1.3 Mapa w szczegółach ćwiczenia
 - [ ] V1.4 Mapa w analityce, podsumowaniu i edytorze planu
